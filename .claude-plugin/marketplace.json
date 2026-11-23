@@ -1,0 +1,48 @@
+{
+  "name": "helloretail",
+  "owner": {
+    "name": "Hello Retail D&TS",
+    "email": "support@helloretail.com"
+  },
+  "metadata": {
+    "description": "Hello Retail Claude Code plugins — skills that build and QA managed Hello Retail designs and feeds, skills that build custom frontends against the public REST APIs, and the Hello Retail knowledge base.",
+    "version": "1.0.0"
+  },
+  "plugins": [
+    {
+      "name": "hello-retail",
+      "displayName": "Hello Retail",
+      "source": "./plugins/hello-retail",
+      "description": "Hello Retail for AI agents: build and QA Search, Recommendations, Pages, newsletter and triggered-email designs as drafts, set up product feeds, and answer Hello Retail questions from the bundled knowledge base.",
+      "category": "ecommerce",
+      "keywords": [
+        "hello-retail",
+        "ecommerce",
+        "site-search",
+        "product-recommendations",
+        "product-feeds",
+        "liquid",
+        "qa",
+        "knowledge-base"
+      ]
+    },
+    {
+      "name": "hello-retail-rest-api",
+      "displayName": "Hello Retail (REST API)",
+      "source": "./plugins/hello-retail-rest-api",
+      "description": "Hello Retail's public REST APIs for AI agents: the intricacies and edge cases of Search, Recommendations, Pages and the four tracking endpoints, so a customer's own frontend calls them correctly. The unmanaged counterpart to the hello-retail plugin — it builds no Hello Retail design and writes no configuration.",
+      "category": "ecommerce",
+      "keywords": [
+        "hello-retail",
+        "ecommerce",
+        "rest-api",
+        "site-search",
+        "product-recommendations",
+        "click-tracking",
+        "conversion-tracking",
+        "frontend",
+        "unmanaged"
+      ]
+    }
+  ]
+}

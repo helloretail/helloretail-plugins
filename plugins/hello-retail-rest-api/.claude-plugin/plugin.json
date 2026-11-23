@@ -1,0 +1,26 @@
+{
+  "name": "hello-retail-rest-api",
+  "displayName": "Hello Retail (REST API)",
+  "version": "1.1.10",
+  "description": "Skills and reference docs that teach AI coding assistants the intricacies and edge cases of Hello Retail's public REST APIs, for building custom frontend solutions.",
+  "author": {
+    "name": "Hello Retail",
+    "email": "support@helloretail.com"
+  },
+  "homepage": "https://developer.helloretail.com",
+  "repository": "https://github.com/helloretail/plugins",
+  "license": "UNLICENSED",
+  "keywords": [
+    "skills",
+    "hello-retail",
+    "rest-api",
+    "search",
+    "recommendations",
+    "pages",
+    "click-tracking",
+    "view-tracking",
+    "cart-tracking",
+    "conversion-tracking",
+    "frontend"
+  ]
+}
