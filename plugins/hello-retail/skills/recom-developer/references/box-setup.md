@@ -108,8 +108,9 @@ Then settle the rest of the placement from the same answer:
   container's class into the design (`slider-structure.md` → *Width — prefer placement*).
 
 - **`insertMode`** — "above / before" → `BEFORE`, "below / after" → `AFTER`, "inside, at the top /
-  bottom" → `PREPEND` / `APPEND`. **`REPLACE` removes the shop's own section** — only when the
-  operator said "replace", and confirm it once more.
+  bottom" → `PREPEND` / `APPEND`. **`REPLACE` empties the matched element and renders the box
+  inside it** — the shop's own content there is gone, so only when the operator said "replace", and
+  confirm it once more.
 - **`selectorMode`** — `NORMAL`, unless *Verify a selector* finds the anchor missing from the
   server HTML (a late-rendered app block or lazy section) → `LIVE_ONCE`; an anchor that
   re-renders (a cart drawer opened again) → `LIVE_MULTI`.
