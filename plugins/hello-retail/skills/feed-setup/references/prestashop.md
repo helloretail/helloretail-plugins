@@ -131,12 +131,21 @@ Check with the user if unsure.
 
 ---
 
+## Hidden products
+
+The transform opens with `if (product.visibility === "none") return null;`. `none` is a product
+the shop set to "not shown" (the normal value is `both`). Feed items are never null, so a
+`!product` check does nothing. Before activating, count the `visibility` values in the raw feed
+and name the dropped products: a full run deletes them from Hello Retail.
+
+---
+
 ## Example transform
 
 ```js
 function transform(product) {
 
-  if (!product) return null;
+  if (product.visibility === "none") return null;
 
 
   // ─── Helpers ─────────────────────────────────────────────────────────────────

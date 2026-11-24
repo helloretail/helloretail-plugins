@@ -102,6 +102,9 @@ Call `feeds_create` with:
 - `requestType: PAGE_BASED`
 - `pageBasedConfig` — see pagination defaults below
 - `transformationCode` — the transform you wrote
+- `deleteProductsMissingFromFeed` — `true` (the default) for a feed carrying the whole catalogue;
+  `false` for one that carries a subset or only enriches existing products, since `true` deletes
+  every product a full run does not return
 
 ### Step 5 — Confirm
 

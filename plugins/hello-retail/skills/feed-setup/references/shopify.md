@@ -84,12 +84,14 @@ but don't write template logic that tests for `oldPrice` merely being *present*.
 
 ### In-stock logic
 
-A Shopify product can be sellable with zero inventory, so stock is a three-tier fallback:
+A Shopify product can be sellable with zero inventory, so stock is an untracked check followed by a
+three-tier fallback:
 
 ```js
-inStock: (product.variants_sellable?.some(v => /^continue$/gi.test(v.inventory_policy) || v.inventory_quantity > 0)
+inStock: product.tracks_inventory === false
+       || ((product.variants_sellable?.some(v => /^continue$/gi.test(v.inventory_policy) || v.inventory_quantity > 0)
        ?? product.productvariants?.some(v => /^continue$/gi.test(v.inventory_policy) || v.inventory_quantity > 0))
-       ?? (/^continue$/gi.test(product.main_variant?.inventory_policy) || product.main_variant?.inventory_quantity > 0),
+       ?? (/^continue$/gi.test(product.main_variant?.inventory_policy) || product.main_variant?.inventory_quantity > 0)),
 ```
 
 - `variants_sellable` is the preferred source — Shopify has already filtered it to the
@@ -98,6 +100,13 @@ inStock: (product.variants_sellable?.some(v => /^continue$/gi.test(v.inventory_p
   kept. It only falls through when the array is **absent**.
 - `inventory_policy` is `"CONTINUE"` or `"DENY"` (a string, not a boolean). The default
   tests it case-insensitively with `/^continue$/gi` rather than `=== "CONTINUE"`.
+- **Untracked products are always in stock.** Shopify Bundles and made-to-order products carry
+  `tracks_inventory: false` with every quantity at 0, so the quantity test alone marks them out
+  of stock. `available_for_sale` cannot tell them apart from preorders: it is true for both.
+- **Preorders.** A `CONTINUE` variant at quantity 0 comes out in stock. If the shop's tile has its
+  own preorder label (an `extraData` flag tested *after* `inStock`), that label never shows —
+  check the tile Liquid, and drop the `CONTINUE` test for that shop if it does.
+- There is no product-level `inventory_quantity`; the product total is `total_inventory`.
 
 ---
 
@@ -604,7 +613,7 @@ function transform(product:any): TransformationResult {
 		oldPrice: product.contextual_pricing?.min_variant_pricing.compare_at_price?.amount ?? product.contextual_pricing?.min_variant_pricing.price.amount,
 		productNumber: product.legacy_resource_id,
 		variantProductNumbers: product.productvariants?.map(variant => variant.legacy_resource_id),
-		inStock: (product.variants_sellable?.some(v => /^continue$/gi.test(v.inventory_policy) || v.inventory_quantity > 0) ?? product.productvariants?.some(v => /^continue$/gi.test(v.inventory_policy) || v.inventory_quantity > 0)) ?? (/^continue$/gi.test(product.main_variant?.inventory_policy) || product.main_variant?.inventory_quantity > 0),
+		inStock: product.tracks_inventory === false || ((product.variants_sellable?.some(v => /^continue$/gi.test(v.inventory_policy) || v.inventory_quantity > 0) ?? product.productvariants?.some(v => /^continue$/gi.test(v.inventory_policy) || v.inventory_quantity > 0)) ?? (/^continue$/gi.test(product.main_variant?.inventory_policy) || product.main_variant?.inventory_quantity > 0)),
 		created: new Date(product.published_at),
 		keywords: product.tags?.join(" "),
 		hierarchies: product.hierarchies

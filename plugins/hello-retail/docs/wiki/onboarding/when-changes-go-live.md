@@ -41,6 +41,8 @@ No draft, no publish step, no undo. The change is serving the next request.
 - Content search engines.
 - Product Agents: per-agent state, channels, prompts, thresholds, filters, and the shared
   settings.
+- Product feeds (V2). A feed has no draft state: the next run of an ACTIVE feed uses the saved
+  transform and settings, and a manual run of an INACTIVE feed writes to the live catalog too.
 
 For search engines the blast radius is wider than it looks, because one engine normally serves
 every search surface on the website. Read `usedByConfigKeys` first — see

@@ -43,8 +43,8 @@ other field stays 1:1.
   check is the editor's test (no save). If the new feed was run anyway, `productData_getChanges` at the run's
   timestamp shows what changed; a manual run of the old feed restores it.
 - Copy the old feed's `runIntervalSeconds`, `cacheBusting`, `allowDeltaRuns` and `createProducts`. Set `format`
-  JSON, `itemsPath` `items`, `requestType` SINGLE_REQUEST, `headers` []. A V1 `deleteProductsMissingFromFeed` has no
-  V2 setting: V2 feeds always delete missing products on full runs.
+  JSON, `itemsPath` `items`, `requestType` SINGLE_REQUEST, `headers` []. Copy the old feed's `deleteProductsMissingFromFeed`
+  too: `feeds_create` defaults it to `true`, which deletes every product a full run does not return.
 - Every field the old feed stores comes out of the new transform under the **same name with the same value**.
   Never rename, drop, merge or "improve" one, even when it looks unused or odd.
 - Read V2 fields only. A guard or lookup on a legacy-only name (`product.variants`, `product.id`, `main_image`,
@@ -210,8 +210,8 @@ A spread also re-adds native fields the old code didn't set itself (e.g. `title`
 
 ## How Hello Retail stores values (what "the same" means)
 
-- extraData: strings; `true` → "true", `false` → "false"; `""` and `null` remove the key. Designs often compare
-  `== "true"`.
+- extraData: strings; `true` → "true", `false` → "false"; only `""` removes the key, while `null`,
+  `undefined` or a missing key keeps the value already stored. Designs often compare `== "true"`.
 - Native string fields are trimmed; an empty value counts as missing (a `.text()` that gave "" stored nothing).
 - extraDataList: primitive elements only; empty strings dropped (`[""]` is stored as `[]`).
 - `hierarchies`: a flat `["A", "B"]` becomes `[["A"], ["B"]]`; paths are stored deduplicated and sorted, so their
