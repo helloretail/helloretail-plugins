@@ -33,7 +33,7 @@ when the tile has one, and the struck old price colour. The price form below is 
 template's; write the Search tile's form in its place, the same one on all three prices.
 
 ```liquid
-{% if product.isOnSale and product.oldPrice > 0 %}
+{% if product.isOnSale %}
   {% assign discount_pct = product.oldPrice | minus: product.price | times: 100.0 | divided_by: product.oldPrice | round %}
   <span style="… badge styles …">Spara {{ discount_pct }}%</span>
 {% endif %}
