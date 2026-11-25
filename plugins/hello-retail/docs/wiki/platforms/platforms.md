@@ -18,6 +18,8 @@ There's also a **general guide** for custom / unsupported platforms: [General Gu
 
 For deployment-method choice (script vs API), see [../onboarding/implementation-methods.md](../onboarding/implementation-methods.md).
 
+**Customer moving to a new platform** (e.g. Shopify → Magento 2): keep or reset the product history, staging website, launch-day steps — see [platform-migration.md](./platform-migration.md).
+
 ## Platform pages
 
 One folder per platform. Those with an overview page (install pattern + gotchas):
