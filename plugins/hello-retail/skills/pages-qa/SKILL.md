@@ -275,6 +275,14 @@ say which ones you exercised. On every fixture page, run and record the same set
   report as its own FAIL naming the other design, the selector and the property — the fix is
   on the Pages side (`pages-developer` step 4m), never in the other design.
 
+**CSS in the markup field.** Once per run, read the design under test with `pages_getDesign`
+(it spills to a file: `jq -r .templateHtml <file> | grep -n -i '<style'`). Any hit is CSS written
+into `templateHtml` instead of `templateCss` — FAIL, with the line numbers and the fix "move the
+rules into `templateCss`" (`pages-developer` step 6). It renders, so no screenshot shows it, but the
+next build edits `templateCss` and never sees those rules. This one read is the only code check this
+skill makes; grade it from the design, not from `<style>` elements on the page, which can also
+carry the design's own stylesheet.
+
 **Facet lists legitimately differ between two categories.** Filter options are computed from the
 result set, so a different fixture page returning a different facet list is *not* a finding, and two
 runs that crawled different categories are not contradicting each other. Before recording a

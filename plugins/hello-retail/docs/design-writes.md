@@ -23,9 +23,11 @@ write rules.
    (`jq -r .<field> <spilled file> > <field file>`) and keep an untouched copy of each for the
    diff.
 3. **Edit only the regions the skill owns**, with tools that leave the rest byte-identical (the
-   skill's own scripts, targeted `sed` / `python` replacements).
+   skill's own scripts, targeted `sed` / `python` replacements). Every new CSS rule goes into the
+   stylesheet field, never into the markup — *Each language in its own field* below.
 4. **Show the diff.** Only the changed regions, labelled by field, against the untouched copy.
-   Offer the full files on request; never paste a whole field unasked.
+   Offer the full files on request; never paste a whole field unasked. Before you show it, run the
+   field check in *Each language in its own field* on the markup file you are about to send.
 5. **Ask — the `Push` gate.** `AskUserQuestion`, header `Push`, exactly two options: *Push as
    draft* / *Don't push*, plus the automatic *Other* for changes. Nothing else: no third option,
    no tool names or steps in the option descriptions, and neither option recommended — the
@@ -47,11 +49,45 @@ write rules.
    write drafted — and that **they publish it in the My Hello Retail dashboard**. The MCP cannot
    publish, and neither can you.
 
+## Each language in its own field
+
+A design has one field per language, and each change goes into the field for its language:
+
+| Product | Markup (HTML / Liquid) | Stylesheet (CSS) | Script (JS) |
+|---|---|---|---|
+| Pages | `templateHtml` | `templateCss` | `templateJs` |
+| Search | `resultTemplate`, `inputTemplate` | `resultStyles` | `initializationCode` |
+| Recoms | `templateCode` | `templateStyles` | — (scripts live in the markup) |
+
+**CSS goes only in the stylesheet field** — a new rule in the section that already styles the
+element (`${CLAUDE_PLUGIN_ROOT}/docs/wiki/base-templates/foundation-rules.md` → *Writing the CSS
+itself*). Never a `<style>` block in the markup, not even "just for the new rules": it is not in
+the stylesheet the next build reads and edits, it is not part of the CSS diff the operator
+reviews, and it is rendered again with every product list. The stylesheet field takes the same
+Liquid as the markup, so CSS that needs a design token or Liquid value still belongs there.
+
+Field case (2026-11): a Pages build added its new rules as a `<style>` block at the end of
+`templateHtml` instead of in `templateCss`. The mistake is easiest to make when the diff
+for a write contains only markup changes plus "a few rules" — the rules then ride along in
+the one field already being edited.
+
+**Before the diff, check the markup file you are about to send:**
+
+```bash
+grep -n -i '<style' <markup file>     # must print nothing
+```
+
+A hit is CSS in the wrong field: move the rules into the stylesheet file, then show the diff.
+If the `<style>` block was already in the design you read, tell the operator and move it as part
+of this change — the plugin's hook denies any `*_updateDesign` call whose markup field carries a
+`<style>` element, so it cannot be sent as it is.
+
 ## Check before you report
 
 - [ ] The diff of the changed regions was shown, labelled by field, with the full fields offered.
 - [ ] The `Push` answer came before the write.
 - [ ] Only the changed fields were written, raw, as a draft; nothing was published.
+- [ ] Every CSS change is in the stylesheet field; the markup field has no `<style>` element.
 - [ ] The operator was told what is a draft and that they publish it in the dashboard.
 - [ ] Nothing was written to disk beyond what *What never happens* allows.
 

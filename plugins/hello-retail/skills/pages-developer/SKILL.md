@@ -36,9 +36,9 @@ While you run this skill, watch for a step the hello-retail MCP cannot do: no to
 
 | Field | Meaning |
 |---|---|
-| `templateHtml` | The page's HTML/Liquid template — product grid, tile markup, chrome |
+| `templateHtml` | The page's HTML/Liquid template — product grid, tile markup, chrome. **No CSS here** — never a `<style>` block |
 | `templateJs` | The design's JavaScript |
-| `templateCss` | The design's stylesheet |
+| `templateCss` | The design's stylesheet — **every** CSS rule you add goes here, in the section that already styles the element |
 | `filtersEnabled` / `sortingEnabled` | Feature flags (a fresh design starts with both disabled) — separate facets, read/written via the dedicated filter/sorting tools |
 | `filterSettings` / `sortingSettings` | Filter/sorting configuration; filter types: LIST, OBJECT, BOOLEAN, RANGE — same dedicated tools |
 
@@ -394,7 +394,10 @@ hierarchies use the `$`-separated encoding (`kids$shoes` = Kids > Shoes).
 6. **Show the diff, get the go-ahead, then write EXACTLY.** Before every
    `pages_updateDesign` — the first write and every later fix round — show a diff of just
    the regions you changed, labelled by field (`templateHtml`, `templateCss`,
-   `templateJs`), against the last verified copy, and ask the `Push` gate: *Push as
+   `templateJs`), against the last verified copy. First, `grep -n -i '<style' <templateHtml
+   file>` must print nothing: new CSS lives in `templateCss` only, never in a `<style>` block
+   in `templateHtml` (`${CLAUDE_PLUGIN_ROOT}/docs/design-writes.md` → *Each language in its
+   own field*; the plugin's hook denies the write otherwise). Then ask the `Push` gate: *Push as
    draft* / *Don't push*, *Other* for changes, neither recommended
    (`${CLAUDE_PLUGIN_ROOT}/docs/design-writes.md` → *The sequence*, steps 4–5). *Don't push* ends
    without a write; *Other* carries a change — make it, show the new diff, ask again.
@@ -533,6 +536,8 @@ bootstrap) are in `${CLAUDE_PLUGIN_ROOT}/docs/wiki/cheat-sheets/pages/general.md
   prices: `${CLAUDE_PLUGIN_ROOT}/docs/tile-delegation.md` → *What the shell never does*.
 - Banner branch untouched (the one exception, a stray `</img>`: `${CLAUDE_PLUGIN_ROOT}/docs/tile-delegation.md` → *What the shell never
   does*).
+- CSS only in `templateCss` — never a `<style>` block in `templateHtml`, not even for a few
+  new rules (`${CLAUDE_PLUGIN_ROOT}/docs/design-writes.md` → *Each language in its own field*).
 - CSS authoring (one rule per selector, no re-declared values, the rule in the section that
   already styles the element): `${CLAUDE_PLUGIN_ROOT}/docs/wiki/base-templates/foundation-rules.md` → *Writing the CSS itself*
 - Settings from real fields + live tool schema — never from memory.
