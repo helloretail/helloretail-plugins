@@ -50,7 +50,7 @@ the file, start it again, and you are done; no `/plugin` commands needed.
     "helloretail": {
       // SSH, not HTTPS: the background refresh runs its `git pull` with credential helpers
       // disabled, so it cannot authenticate to a private repo over HTTPS.
-      "source": { "source": "git", "url": "git@github.com:helloretail/plugins.git" },
+      "source": { "source": "git", "url": "git@github.com:helloretail/helloretail-plugins.git" },
       // "Automatically update this marketplace and its installed plugins on startup."
       "autoUpdate": true
     }
@@ -74,6 +74,12 @@ managed settings override even that.
 **Edit `settings.json` with Claude Code closed.** A running app holds the plugin config in
 memory and rewrites both `settings.json` and `known_marketplaces.json` when it next saves,
 silently reverting edits made underneath it.
+
+**Installed from `helloretail/plugins` before?** That repository is archived and no longer
+updates. Remove the old marketplace with `claude plugin marketplace remove helloretail`, quit
+Claude Code, change the `url` in `settings.json` to the one above and start it again. Re-adding
+is needed because the new repository's history is unrelated to the old one, so the cached copy
+cannot pull from it.
 
 Once the repository is public, plain HTTPS works and the SSH requirement disappears. People
 without GitHub access use the claude.ai **organization plugin directory**, which an org admin
