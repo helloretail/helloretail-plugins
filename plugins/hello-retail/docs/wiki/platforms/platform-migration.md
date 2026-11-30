@@ -6,8 +6,11 @@ verified: 2026-11-25
 # Moving an existing customer to a new platform
 
 What to do on the Hello Retail side when a live customer rebuilds their shop on another platform,
-for example from Shopify to Magento 2. It applies to any pair of platforms. For a worked,
-platform-specific case see [Viskan — Moving an existing customer to NG](./viskan/ng-migration.md).
+for example from Shopify to Magento 2. It applies to any and all platforms, but is written mainly
+for a move between two different platforms. An upgrade within one platform family, such as
+Magento 1 to Magento 2 or Viskan S1/S2 to S3, may keep the product URLs, which makes Option 1
+simpler: see the note on unchanged URLs under Option 1. Check with the customer or their
+developers beforehand whether the product URLs will change.
 
 There are two ways to handle the switch. They share the same preparation and only differ from
 launch day on:
@@ -45,6 +48,13 @@ together, alternatives), scores, and what each shopper has bought or shown inter
 **Only works when every old product URL redirects to its new URL with HTTP 301.** Check a sample
 of old URLs on the new site before launch day. Without the redirects, the crawl in step 4 cannot
 link an old product to its new URL.
+
+> **When the product URLs stay the same:** sometimes the new platform keeps every product URL
+> exactly as it was. This is rare between different platforms, and more likely on an upgrade within
+> one platform family. There is then nothing to redirect or crawl: skip the 301 check and steps 3
+> and 4, and go straight from step 2 to step 5. The new feed matches the existing products by their
+> unchanged URLs. Compare a sample of product URLs from the new feed with the live products first,
+> so you know they really are identical.
 
 ### Before launch
 
