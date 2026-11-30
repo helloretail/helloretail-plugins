@@ -73,7 +73,7 @@ The slider is initialised through HR's wrapper on the `ADDWISH_PARTNER_NS` names
 _.util.swiper_slider("11.2.8", "#slider-{{ key }}", { /* options */ });
 ```
 
-The first argument pins the Swiper version (the base ships `"11.2.8"`) — bump it to upgrade. The third argument is a standard Swiper config (`loop`, `slidesPerView`, `slidesPerGroup`, `navigation`, `breakpoints`). See [../../cheat-sheets/recoms/general.md](../../cheat-sheets/recoms/general.md#_swiper-version--how-to-upgrade_).
+The first argument pins the Swiper version (the base ships `"11.2.8"`). Only the first version a page requests is loaded, so every box that can share a page must pin the same one. The third argument is a standard Swiper config (`loop`, `slidesPerView`, `slidesPerGroup`, `navigation`, `breakpoints`). See [../../cheat-sheets/recoms/general.md](../../cheat-sheets/recoms/general.md#_swiper-version--how-to-upgrade_).
 
 ## Editing rules
 

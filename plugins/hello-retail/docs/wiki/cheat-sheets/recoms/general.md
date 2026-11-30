@@ -50,10 +50,10 @@ document.querySelectorAll(".af_filter_content ul li input[type='checkbox']").for
 
 ### _Swiper version — how to upgrade_
 
-HR initialises sliders through its own wrapper, `_.util.swiper_slider(version, selector, options)` (called on the `ADDWISH_PARTNER_NS` namespace). The **first argument is the Swiper version** — bump it to upgrade Swiper for that slider, no other change required.
+HR initialises sliders through its own wrapper, `_.util.swiper_slider(version, selector, options)` (called on the `ADDWISH_PARTNER_NS` namespace). The **first argument is the Swiper version**. Hello Retail loads only the **first** Swiper version a page asks for: a box that asks for another version silently runs on the first one's JS and CSS, and a `6.5.6` box (`swiper-container`) under `11.2.8` CSS loses rules such as `overflow: hidden`. So every box that can render on the same page — cart drawer and upsell boxes included — must pin the same version: upgrade them together, or not at all.
 
 ```javascript
-// Pin a newer Swiper just by changing the version string:
+// Swiper 11, what the base template pins:
 _.util.swiper_slider("11.2.8", "#slider-{{ key }}");
 
 // Older slider on 6.5.6 (the version most existing templates ship with):
@@ -301,3 +301,4 @@ if (grandTotalNode !== null) {
 - 2026-09-25: Added the team's mouse-wheel method (Swiper 11 + root class `swiper` + `mousewheel: true`), used when the customer's own slider scrolls with the wheel and the operator opts in; `cssMode` stays the route for native scroll-container carousels.
 - 2026-09-25: Corrected the Swiper 11 pin to `"11.2.8"` throughout — Hello Retail serves no `"11.2.10"`.
 - 2026-11-12: Price formatting and currency symbol moved to [Liquid — Prices](../liquid/price-formatting.md), the one page for price rules in every template type.
+- 2026-11-24: Swiper version: only the first version a page requests is loaded, so every box that can share a page pins the same one — no longer "no other change required".
