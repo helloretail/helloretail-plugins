@@ -59,7 +59,7 @@ OPEN QUESTIONS):
 
 - **Render the HTML** (operator wants formatting preserved): `{{ product.extraData.shortDescription | rawHtml }}` — outputs the raw HTML as markup (`rawHtml` is the Hello Retail custom filter; there is no `raw` filter — the QA skills flag it as a FAIL). Only safe if the field is trusted and the element is not placed inside an existing `<a>`.
 
-- **Strip the HTML** (operator wants plain text): `{{ product.extraData.shortDescription | strip_html | truncate: 80 | escape }}` — order matters: `strip_html` (remove tags) → `truncate` (limit length) → `escape` (neutralize any residual `< > &`).
+- **Strip the HTML** (operator wants plain text): `{{ product.extraData.shortDescription | strip_html | truncate: 80 | escape }}` — order matters: `strip_html` (remove tags) → `truncate` (limit length) → `escape` (neutralize any residual `< > &`). In a recommendations design `strip_html` has been seen to leave the tags in place, so the trailing `| escape` is what keeps the box intact — never drop it, and never rely on `strip_html` alone. When a field carries HTML on many products, the lasting fix is stripping the tags in the feed transform.
 
 - **Attribute text** (`alt`, `aria-label`, `title` attributes): always `{{ product.title | escape }}` — never raw in an attribute (quotes/`&` break the attribute).
 
@@ -110,7 +110,8 @@ The rules that fail a build when missed:
 - Never `| money`, never a hardcoded currency (`kr`, `€`, `$`), never `replace` / `remove` on a
   formatted price. A separator or decimal count that differs from the native tile is a
   website-settings question for the operator (MISSING DATA).
-- The discount percentage is computed and guarded: `{% if product.isOnSale and product.oldPrice > 0 %}`.
+- The discount percentage is computed inside `{% if product.isOnSale %}` and nowhere else. `isOnSale`
+  is true only when `price` is below `oldPrice`, so no extra `oldPrice > 0` guard.
 - A "from" price or a price range uses the feed's minimum / maximum field when one exists; when it
   does not, render `product.price` with the native prefix word and add a MISSING DATA line.
 - A price element with no feed field (→ *Price elements with no standard field*) is never invented:
@@ -302,7 +303,7 @@ unverified live*. WooCommerce (`${CLAUDE_PLUGIN_ROOT}/docs/wiki/platforms/woocom
 
 ```liquid
 <li class="product … {% if product.isOnSale %} sale{% endif %} …">
-  <a …>{% if product.isOnSale and product.oldPrice > 0 %}<span class="onsale">-{{ product.oldPrice | minus: product.price | times: 100.0 | divided_by: product.oldPrice | round }}%</span>{% endif %}<img …>
+  <a …>{% if product.isOnSale %}<span class="onsale">-{{ product.oldPrice | minus: product.price | times: 100.0 | divided_by: product.oldPrice | round }}%</span>{% endif %}<img …>
 ```
 
 The shell restates the theme's `.price del`, `.price ins` and `.onsale` rules under the overlay

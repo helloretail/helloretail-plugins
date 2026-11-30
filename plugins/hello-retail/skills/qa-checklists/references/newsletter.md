@@ -118,8 +118,9 @@ is given.
       VAT next to `priceExVat`) → FAIL; a hardcoded VAT multiplier (`| times: 1.25`) → WARN,
       verify the rate and that the feed doesn't already carry both
 - [ ] Sale branch driven by `product.isOnSale` (not a look-alike `extraData.isOnSale` string
-      unless the card says so); `oldPrice` guarded; discount math
-      `oldPrice - price / oldPrice × 100 | round`; no divide-by-zero on `oldPrice = 0` → FAIL
+      unless the card says so); discount math `oldPrice - price / oldPrice × 100 | round` inside
+      the `isOnSale` branch, which already guarantees `oldPrice > price`; the same math outside
+      it divides by zero on `oldPrice = 0` → FAIL
 - [ ] [T] Sold-out branch present **only if** the storefront tile shows one; copy is the shop's
       own → FAIL on invented copy
 - [ ] Rating/reviews rendered **only** from a real feed field, as a number — never stars, never

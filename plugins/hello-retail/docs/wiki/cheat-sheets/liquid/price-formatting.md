@@ -67,18 +67,18 @@ The old price and the current price use the same form, and the pair is gated on 
 
 ## Discount percentage
 
-Always computed from the product, always guarded.
+Always computed from the product, inside the `isOnSale` branch.
 
 ```liquid
-{% if product.isOnSale and product.oldPrice > 0 %}
+{% if product.isOnSale %}
   {% assign discount_pct = product.oldPrice | minus: product.price | times: 100.0 | divided_by: product.oldPrice | round %}
   -{{ discount_pct }}%
 {% endif %}
 ```
 
-- **Keep the guard.** An empty or zero `oldPrice` divides by zero on a product that is not on sale.
+- **`isOnSale` is the guard.** Hello Retail sets it only when `price` is below `oldPrice`, so inside the branch `oldPrice` is above zero and the division is safe. A second `oldPrice > 0` or `oldPrice > price` check adds nothing. Never compute the percentage outside the branch: there an empty or zero `oldPrice` divides by zero.
 - **Multiply by `100.0` before dividing.** It keeps the division in decimals.
-- **A saved amount instead of a percentage:** `{{ product.oldPrice | minus: product.price | price }}`, inside the same guard.
+- **A saved amount instead of a percentage:** `{{ product.oldPrice | minus: product.price | price }}`, inside the same branch.
 - **Only when the shop's own sale tile shows a badge.** Many shops show the struck old price and no percentage.
 
 ## From prices and price ranges
@@ -147,3 +147,4 @@ The feed holds one price per product, and the price format is one setting per we
 ## Timeline
 
 - 2026-11-12: Page created. Price rules gathered from the recoms cheat sheet, the search templates page and the developer skills into one place; the email exception written down.
+- 2026-11-24: Discount percentage: `isOnSale` is the guard (it means `price` is below `oldPrice`); the extra `oldPrice > 0` check is gone.
