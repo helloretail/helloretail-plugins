@@ -127,6 +127,12 @@ Supervisor-adjacent checks without touching the Supervisor UI):
 - `recoms_getDesign(websiteUuid, key)` — the `templateCode`/`templateStyles` for each design
   under QA. The payload is large and **spills to a file — never read it whole**; extract only the
   regions you check (see `../recom-developer/references/mcp-flow.md`).
+- `recoms_getPlacement(websiteUuid, key)` and `recoms_getContextCrawlConfig(websiteUuid, key)`
+  for **every LIVE box** — the placement selector and the crawl settings feed the "Every LIVE
+  box can render" check in the Code QA checklist.
+- `feeds_list` + `feeds_getLatestRun` — the feed-health line for the report header
+  (`../qa-checklists/SKILL.md` Step 2.3). When the feed is failing, a price, sale-price or
+  stock mismatch on a tile points to the feed first, not to the design.
 
 **Delivery-mode detection** (`../qa-checklists/SKILL.md` Step 2): if every box points at an
 untouched shared standard design (`standard: true`) and the company has **zero custom designs**,
@@ -1068,6 +1074,15 @@ drawer → *then* enable Show). Judge it against the drawer, not the category gr
       that differs from its siblings is a finding
 - [ ] **Two ways before "not reproduced"** — an issue named in a manual report, card comment
       or QA chat is tested in at least two different ways before it is closed
+- [ ] **Every FAIL confirmed** — before a FAIL is written, the action was on the visible
+      control (hit-tested), the box or element was looked for in the whole page and in the
+      network response (not only inside its anchor), and the failure reproduced once more in
+      a clean browser context with real input; a result that only the probe produces goes to
+      "Appendix — ruled out"
+- [ ] **Widths around the shop's breakpoints** — besides the standard viewports, every box is
+      checked just below and just above each layout breakpoint of the shop and of the design:
+      it renders, its images keep their aspect ratio, tiles per view are sensible; a failure
+      is scoped to its band
 - [ ] **Same method on every domain** — on a multi-domain run, an item tested the stronger way
       on one domain (clock moved forward, lock state read via MCP, mobile viewport, rendered
       category page) is redone that way on every domain where it applies
@@ -1114,6 +1129,26 @@ Where the MCP exposes the same fact, verify it there; otherwise flag for a manua
 ### Code QA — read from `recoms_getDesign` (requires website-uuid)
 
 Checks against `templateCode` / `templateStyles` that the rendered pass can't see.
+
+- [ ] **Every LIVE box can render** — a box that is switched on but can never appear shows
+      nothing, so nobody notices. For each LIVE box in `recoms_list`, before the rendered
+      pass, all three hold:
+      1. **It has a design** — `designKey` is set and resolves to a design in
+         `recoms_listDesigns` that is not archived. A LIVE box with no design is a **FAIL**.
+      2. **Its placement exists on the page** — the selector from `recoms_getPlacement`
+         matches an element on the page type the box belongs to, in the state that page
+         needs (side cart open, non-empty cart). Search **inside shadow roots** as well
+         (`element.shadowRoot.querySelector`), since a cart drawer built as a web component
+         hides its content from `document.querySelector`. A selector that matches nothing in
+         any state is a **FAIL**; when the anchor is one the customer still has to add, it is
+         a customer-side note, not a design defect.
+      3. **Its crawl settings point at this shop** — the host and selectors in
+         `recoms_getContextCrawlConfig` belong to the domain under QA and match its current
+         markup. Another shop's host (a box copied from a sibling or source domain) or a
+         staging host on a production box is a **FAIL**: cart and upsell boxes then read the
+         wrong page and stop being cart-aware. A selector that no longer matches the shop's
+         markup is a **WARN** with the element it should target.
+      Record the three results per box in the Recom Box Inventory.
 
 - [ ] **Shopify cart id** (Shopify only) — every add-to-cart and wishlist button sends
       `{{ product.extraData.id }}`, the default variant id. `variantProductNumbers | first` or
@@ -1240,6 +1275,8 @@ card; graded against native only (../qa-checklists/SKILL.md Step 1.5; link the Q
 [Delivery mode: script-rendered / API-based (skipped) · Navigation: SPA (client-side routing) /
 full page loads · QA target: Draft/Internal Review / LIVE /
 mixed (see inventory) · Passes run: rendered + code / code only / rendered only (no website-uuid)]
+[Feed: OK — last run YYYY-MM-DD / FAILING — last good run YYYY-MM-DD, <error> / not readable
+via MCP (../qa-checklists/SKILL.md Step 2.3)]
 
 ## Per-viewport verdicts
 | Viewport | Verdict | Reason / notes |
