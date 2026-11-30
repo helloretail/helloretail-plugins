@@ -562,16 +562,24 @@ migration summary, where a reviewer reads it once.
 
 ### Guard clauses
 
-Open with a cheap guard, pass a metadata item straight back, and put any "this product is
-not published" rule here as a `return null` — never as a blanked field further down:
+Open with a cheap guard, and put any "this product is not published" rule here as a
+`return null` — never as a blanked field further down:
 
 ```js
 function transform(item) {
-  if (item && item.helloRetailMetaDataType) return item;
   if (!item) return null;
   // The Example Office Chair 100 Express listing is not published.
   if (/Example Office Chair 100 - Express/.test(item.title)) return null;
 ```
+
+- **No metadata pass-through by default.** `if (item.helloRetailMetaDataType) return item;`
+  belongs only in a transform for a custom feed the customer built, whose payload declares
+  `helloRetailMetaData`. Platform and feed-helper sources never send that item, and the line
+  only leaves the next maintainer wondering what it is for.
+- **PrestaShop module feeds** open with `if (item.visibility === "none") return null;`
+  instead of the null check: XML items are never null, and `none` is a product the shop has
+  hidden. V1 never filtered on it, so count the `visibility` values in the raw feed and name
+  the dropped products in the summary — the first full run deletes them.
 
 Never let the transform throw — one exception aborts the whole run and writes nothing.
 Guard against missing fields rather than assuming the shape: you have not seen this feed,
@@ -729,8 +737,13 @@ the operator's.
                        "sizeVariable": "pageSize", "sizeValue": 200},
    "stopIfFewerThanExpected": false,
    "stopIfMoreThanExpected": false,
+   "deleteProductsMissingFromFeed": true,
    "state": "INACTIVE"}
   ```
+
+  `deleteProductsMissingFromFeed` defaults to `true`. Copy the old feed's setting, and set
+  `false` on a feed that carries only part of the catalogue or only enriches existing
+  products — `true` there deletes every product the feed does not return.
 
 Leave `allowDeltaRuns` true. A source that never issues a `deltaToken` is unaffected; one
 that does gets real delta runs. Say in the notes whether a token was actually observed — a
@@ -935,8 +948,7 @@ code cannot speak, a `return null` for the one listing the shop does not publish
 
 ```js
 function transform(item) {
-  if (item && item.helloRetailMetaDataType) return item;
-  if (!item) return null;
+  if (item.visibility === "none") return null;
   // The Example Office Chair 100 Express listing is not published.
   if (/Example Office Chair 100 - Express/.test(item.title)) return null;
 
