@@ -1,5 +1,5 @@
 # ---------------------------------------------------------------------------
-# helloretail/plugins — what must never enter git
+# helloretail/helloretail-plugins — what must never enter git
 # ---------------------------------------------------------------------------
 
 # Node tooling (validation + lint only; nothing here ships in a plugin)

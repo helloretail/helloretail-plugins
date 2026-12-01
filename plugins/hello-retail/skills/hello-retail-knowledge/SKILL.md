@@ -38,4 +38,4 @@ Answer Hello Retail questions **wiki-first** from the bundled copy at `${CLAUDE_
 - **Don't fabricate people, customers, or partners.** If someone or something isn't documented in the wiki, say so.
 - **Never include customer-identifiable data** (SKUs, prices, per-customer code) in answers destined for shared documents.
 - If the wiki doesn't cover the question, say so plainly — and suggest the asker contribute the answer once found.
-- To change content, open a pull request against `plugins/hello-retail/docs/wiki/` in `helloretail/plugins` — the wiki there is the source, not a copy.
+- To change content, open a pull request against `plugins/hello-retail/docs/wiki/` in `helloretail/helloretail-plugins` — the wiki there is the source, not a copy.

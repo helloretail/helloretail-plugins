@@ -184,7 +184,7 @@ plugin loader.
 ## Install
 
 ```
-/plugin marketplace add helloretail/plugins
+/plugin marketplace add helloretail/helloretail-plugins
 /plugin install hello-retail-rest-api@helloretail
 ```
 

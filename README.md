@@ -50,7 +50,7 @@ the file, start it again, and you are done; no `/plugin` commands needed.
     "helloretail": {
       // SSH, not HTTPS: the background refresh runs its `git pull` with credential helpers
       // disabled, so it cannot authenticate to a private repo over HTTPS.
-      "source": { "source": "git", "url": "git@github.com:helloretail/plugins.git" },
+      "source": { "source": "git", "url": "git@github.com:helloretail/helloretail-plugins.git" },
       // "Automatically update this marketplace and its installed plugins on startup."
       "autoUpdate": true
     }
