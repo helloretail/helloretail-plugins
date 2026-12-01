@@ -82,6 +82,42 @@ product that isn't on sale gets `oldPrice === price` rather than an absent field
 derives "on sale" from `oldPrice > price`, so equality reads as not-on-sale correctly —
 but don't write template logic that tests for `oldPrice` merely being *present*.
 
+### Main-variant pricing
+
+The default's `min_variant_pricing` is the **cheapest** variant. Shopify themes usually
+show the **first** variant on their tiles (`product.selected_or_first_available_variant`),
+so a product whose variants differ in price gets a lower HR tile price than the native tile.
+When the customer wants the two to match, price from `main_variant` instead.
+
+`main_variant` in the V2 payload (verified against captured samples):
+
+| Field | Shape | Notes |
+|---|---|---|
+| `main_variant` | One full variant object, the same shape as a `productvariants[]` entry | Always the **position-1** variant, even when `productvariants[]` lists it later, and even when another variant is the only one in stock |
+| `main_variant.legacy_resource_id` | `"<numeric variant id>"` | The cart id — already mapped to `extraData.id` |
+| `main_variant.position` | `1` | |
+| `main_variant.price` | `"15.95"` (string) | Shop base currency. Wrap in `Number()` before arithmetic |
+| `main_variant.compare_at_price` | `null` when not on sale | |
+| `main_variant.contextual_pricing.price.amount` | `"15.95"` | Market-dependent (`country=`), with `currency_code`. Use this on a multi-market store |
+| `main_variant.contextual_pricing.compare_at_price` | `null` when not on sale | Expected to be a `{ amount, currency_code }` object when set — not yet seen in a sample |
+| `main_variant.available_for_sale` | `true` / `false` | |
+
+```js
+// Single-market store, base currency:
+price: Number(product.main_variant?.price ?? product.contextual_pricing.min_variant_pricing.price.amount),
+oldPrice: Number(product.main_variant?.compare_at_price ?? product.main_variant?.price ?? product.contextual_pricing.min_variant_pricing.price.amount),
+```
+
+Keep the `min_variant_pricing` fallback, so that a missing field degrades to the default
+instead of producing `NaN`. Check the result on a product whose position-1 variant is
+not its cheapest: the HR price should match the native tile.
+
+Two cases are still unverified:
+
+- Some themes switch the tile to the first *available* variant when position 1 is sold
+  out. `main_variant` stays on position 1, so the two can then differ.
+- No sample has had a non-null `compare_at_price` on `main_variant`.
+
 ### In-stock logic
 
 A Shopify product can be sellable with zero inventory, so stock is an untracked check followed by a
@@ -713,7 +749,8 @@ product ID is already matched through `productNumber`, so they can be dropped.
   one for multi-market stores since `contextual_pricing` respects `country=` — but note
   it's the *cheapest variant's* price, so a product with a wide variant price range shows
   its "from" price. Confirm that's what the customer wants before reusing it on a store
-  with big intra-product price spreads.
+  with big intra-product price spreads. To match the native tile, see
+  [Main-variant pricing](#main-variant-pricing).
 - `variants_sellable` is used by the default but hasn't been seen in a captured payload
   sample here — its exact shape beyond `inventory_policy` / `inventory_quantity` is
   unconfirmed.
