@@ -8,7 +8,8 @@ verified: 2026-11-04
 What changes for Hello Retail when a live Viskan customer (Streamline, v1/v2 feeds) moves to the
 NG storefront, and how to prepare so the switch is one coordinated step. Read with
 [README.md](./README.md) (NG setup: indexed fields, Pages and Search via API) and
-[feeds.md](./feeds.md) (feed versions).
+[feeds.md](./feeds.md) (feed versions). For a move to a different platform, see
+[platform-migration.md](../platform-migration.md).
 
 > Field-proven on one multi-market migration (15 production websites, 2026-11). Re-check each
 > point against the customer's own feeds before relying on it.
