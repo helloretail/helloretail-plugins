@@ -830,7 +830,10 @@ These are the most important checks — get these right.
       how the parts both designs share **look**: the price filter (slider track and handles,
       min/max input boxes), checkboxes and their checked state, the apply / reset / show-more
       buttons, and the colours and fonts of filter titles and options. **Layout is not
-      compared** — a mobile drawer and a desktop sidebar are meant to differ. Grade by the
+      compared** — a mobile drawer and a desktop sidebar are meant to differ. That includes
+      **where sorting sits**: mobile shows sorting as the first option and desktop shows it
+      as the last, which is intentional unless the card says otherwise — never a finding or
+      a NOTE on its own. Grade by the
       card: a difference the card asked for is `PASS (by spec)`; a mismatch where the card
       asked for mobile to match desktop is a **FAIL**; when the card says nothing, record a
       **NOTE** with a side-by-side screenshot for the operator to judge, never a FAIL.
