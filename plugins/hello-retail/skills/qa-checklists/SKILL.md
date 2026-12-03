@@ -494,6 +494,29 @@ post-navigation hook (React Router: an effect on the resolved location; Next.js:
 `routeChangeComplete`; Vue Router: `afterEach`). Deeper background, the six things one `reload`
 does, and the multi-regional `websiteUuid` variant: `${CLAUDE_PLUGIN_ROOT}/docs/wiki/onboarding/spa-tracking.md` (bundled in this plugin).
 
+### Step 2.3 — Feed health (every Search and Recom QA with a website-uuid)
+
+**A stopped feed looks like a design bug.** When the product feed stops, Hello Retail keeps
+serving the last prices, sale prices and stock it stored, so a tile can show a price the shop
+no longer has. Reading single products (`productData_get`) shows what is stored, not whether
+it is still being updated.
+
+Before the rendered pass, call `feeds_list(websiteUuid)` and `feeds_getLatestRun` for each
+product feed. Record one line in the report header, next to `Delivery mode:`:
+
+- `Feed: OK — last run YYYY-MM-DD` when the latest run succeeded and is recent, or
+- `Feed: FAILING — last good run YYYY-MM-DD` with the run's error text when the latest run
+  failed, or when the last good run is older than the feed's own schedule allows, or
+- `Feed: not readable via MCP` when no feed is listed (v1 feeds may not be visible) — then the
+  check goes to the operator list.
+
+**When a feed is failing, every price, sale-price or stock mismatch names the feed as the
+first suspect**, not the design: grade it WARN "data — feed failing since YYYY-MM-DD" and
+raise the failing feed itself once, as its own finding. A mismatch is a design FAIL only when
+the stored product data (`productData_get`) is right and the tile still shows it wrongly. The
+full feed checklist stays in `references/setup-and-data.md`; this step is only the one lookup
+that decides how data mismatches are read.
+
 ### Step 2.5 — Pin the fixture set before you walk
 
 **A verdict is only reproducible if the next run feeds the site the same things.** The checklist
@@ -1107,6 +1130,28 @@ overlay with `pointer-events: none`, a `preventDefault` handler, or a synthetic-
 artifact — see the input-fidelity preflight); and the hit-test is diagnosis, not verification —
 the finding's verdict still comes from the real click/tap that failed.
 
+**Confirm every FAIL before it goes in the report — rule out your own test first.** A probe
+acts by code, not by eye, so it can act on the wrong thing and blame the shop. Before a FAIL
+on anything interactive or "missing / empty" is written, all three hold:
+
+1. **You acted on what a shopper acts on.** The element you clicked or typed into is the
+   visible control itself (non-zero size, not `display: none` / `visibility: hidden`, not a
+   hidden twin of the real input), and the hit-test above returns that control or a child of
+   it at the click point. A click that landed on something else is a test error, not a finding.
+2. **You looked where the thing actually renders.** Before "empty" or "missing", search the
+   whole document for the box or element (box key, `[id^="aw-box-"]`, the design's own
+   wrapper class) and read the network response that fills it. A box that rendered outside
+   the anchor you inspected is not empty.
+3. **It reproduces a second time in a clean context** — a fresh page load in a new browser
+   context, with no leftover init scripts, open panels or earlier probe state, using a real
+   click or real typing.
+
+A finding that fails any of the three is retested, not reported. If it only reproduces through
+the probe and never through real input, record it under "Appendix — ruled out" with the reason,
+so the next run does not chase it again. Real cases, 2026-11: a typed-price "defect" that came
+from clicking a hidden input and landing on a product page; a 404 box and a category box
+reported empty when both rendered outside the inspected anchor.
+
 **An open dropdown covering the content beneath it is not a finding.** Covering what is under
 it is what a dropdown does — a filter panel, sort list or menu laid over the tiles is
 expected. Distinct from known-template-issues T4, which stays a defect: grid content (labels,
@@ -1328,6 +1373,26 @@ minimum** (13" MacBook class); mobile = **iPhone SE (375×667)** — deliberatel
 overlap/cut-off defects that hide at 390–430px surface at 375px; tablet = **iPad Air
 (820×1180)**. Use these for the desktop/mobile/tablet passes unless the customer's own
 breakpoints demand a different width (then test both).
+
+**Test around the shop's own layout breakpoints too — the standard widths can miss a whole
+band.** Shops and designs switch layout at their own widths (992, 900, 768 …), and a defect
+can live only between two of the standard viewports. Once per domain:
+
+1. **List the breakpoints in play** between 375 and 1440: the width gates in the Hello Retail
+   design (`width > 992`-style bail-outs, swiper `breakpoints`, `@media` rules in the design's
+   styles) and the widths where the shop's own header or search field changes (resize in
+   steps and note where the search trigger, the header layout or the grid changes).
+2. **At one width just below and one just above each breakpoint** that is not already a
+   standard viewport, run the short band check — a fresh load at that width, then:
+   - **Search:** a real click on the search trigger opens the Hello Retail search, a typed
+     query returns tiles, and the close control closes it.
+   - **Recommendations:** every box on the page still renders, its images keep their aspect
+     ratio (no collapsed or zero-height images), and the tiles per view are sensible.
+3. Record the widths tested in the per-viewport verdicts. A failure is scoped to the band it
+   reproduces in ("769–992 px"), found by stepping the width until it stops.
+
+This is a short check, not a fifth full pass. Real cases, 2026-11: a search that did nothing
+only between 769 and 992 px; recom images that collapsed below 900 px.
 
 **Report a mobile-config finding as affecting the config's whole served range, not "mobile".**
 Read the config's own width gate from the code pass (e.g. an `if (width > 992) return`

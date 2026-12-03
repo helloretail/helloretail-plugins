@@ -138,6 +138,11 @@ with a **fresh direct load** of the same page before recording it — working on
 after in-site navigation is a missing `hrq.push(["reload"])` on route change, not a placement or
 binding bug (background: `${CLAUDE_PLUGIN_ROOT}/docs/wiki/onboarding/spa-tracking.md`). Say which of the two you saw.
 
+**Then check the feed** (`../qa-checklists/SKILL.md` Step 2.3) whenever you have a
+`website-uuid`: `feeds_list` + `feeds_getLatestRun`, one `Feed:` line in the report header.
+When the feed is failing, a price, sale-price or stock mismatch on a tile points to the feed
+first, not to the design.
+
 **Config inventory (with a `website-uuid`):** call `search_listConfigs(website-uuid)` and record
 every config's `key`, `type`, `state`, and `draft` flag. Default scope = **every non-archived
 config** — desktop and mobile search are separate configs with separate designs, and both get
@@ -821,6 +826,18 @@ These are the most important checks — get these right.
       desktop one and compare affordances: expand/collapse indicators (+/− or chevrons), option
       counts, selected-state chips. If desktop shows a `+` expander and mobile shows nothing,
       flag it — the two configs are separate designs and drift apart silently.
+- [ ] **Filter styling parity with desktop** — with the same two panels side by side, compare
+      how the parts both designs share **look**: the price filter (slider track and handles,
+      min/max input boxes), checkboxes and their checked state, the apply / reset / show-more
+      buttons, and the colours and fonts of filter titles and options. **Layout is not
+      compared** — a mobile drawer and a desktop sidebar are meant to differ. That includes
+      **where sorting sits**: mobile shows sorting as the first option and desktop shows it
+      as the last, which is intentional unless the card says otherwise — never a finding or
+      a NOTE on its own. Grade by the
+      card: a difference the card asked for is `PASS (by spec)`; a mismatch where the card
+      asked for mobile to match desktop is a **FAIL**; when the card says nothing, record a
+      **NOTE** with a side-by-side screenshot for the operator to judge, never a FAIL.
+      Reviewers ask for "the mobile price filter like the desktop one" — say so before they do.
 - [ ] **Tile proportions vs native mobile grid** — compare HR tile size (image height, overall
       card height, 2-up column width) against the native mobile category grid at the same 375px
       viewport. Oversized tiles (image or card noticeably taller than native) read as "tiles too
@@ -872,6 +889,13 @@ These are the most important checks — get these right.
       from its siblings is a finding
 - [ ] **Two ways before "not reproduced"** — an issue named in a manual report, card comment
       or QA chat is tested in at least two different ways before it is closed
+- [ ] **Every FAIL confirmed** — before a FAIL is written, the action was on the visible
+      control (hit-tested), the element was looked for in the whole page, and the failure
+      reproduced once more in a clean browser context with real input; a result that only
+      the probe produces goes to "Appendix — ruled out"
+- [ ] **Widths around the shop's breakpoints** — besides the standard viewports, the search
+      trigger, a typed query and the close control are tested just below and just above each
+      layout breakpoint of the shop and of the design; a failure is scoped to its band
 - [ ] **Same method on every domain** — on a multi-domain run, an item tested the stronger way
       on one domain (clock moved forward, mobile viewport, rendered page) is redone that way
       on every domain where it applies
@@ -950,6 +974,8 @@ card; graded against native only (../qa-checklists/SKILL.md Step 1.5; link the Q
 full page loads · QA target: LIVE / REVIEW draft ·
 Configs in scope: [key/type list from search_listConfigs] · Passes run: rendered + code /
 code only / rendered only (no website-uuid)]
+[Feed: OK — last run YYYY-MM-DD / FAILING — last good run YYYY-MM-DD, <error> / not readable
+via MCP (../qa-checklists/SKILL.md Step 2.3)]
 
 ## Per-viewport verdicts
 | Viewport | Verdict | Reason / notes |
