@@ -8,6 +8,14 @@ makes the change, as a new file under `changelog.d/` — see the README there fo
 and `CLAUDE.md` → "Release notes" for the house style. On merge the workflow folds those
 fragments into the version it publishes.
 
+## 1.68.1 — 2026-12-03
+
+### Changed
+
+- The plugin now lives in `helloretail/helloretail-plugins`; `helloretail/plugins` is archived and
+  no longer updates. If you installed from the old repository, remove the `helloretail`
+  marketplace and add it again from the new one (the root README shows how).
+
 ## 1.68.0 — 2026-12-03
 
 ### Added
