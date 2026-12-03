@@ -8,6 +8,43 @@ makes the change, as a new file under `changelog.d/` — see the README there fo
 and `CLAUDE.md` → "Release notes" for the house style. On merge the workflow folds those
 fragments into the version it publishes.
 
+## 1.68.0 — 2026-12-03
+
+### Added
+
+- `pages-qa` reads the design once and reports CSS found in the page template as a FAIL.
+- `hello-retail-knowledge` now explains how to move a live customer to a new ecommerce platform: when the product history can be kept through 301 redirects and a crawl, and when the staging website is promoted to production instead. It also covers upgrades that keep the product URLs, where no crawl is needed.
+- `search-qa` and `recom-qa` now check the product feed at the start of a run and put a `Feed:` line in the report header. When the feed is failing, a price or stock mismatch is reported as a feed problem first, not a design bug.
+- `recom-qa` now checks that every LIVE box can render: it has a design, its placement exists on the page (shadow DOM included), and its crawl settings point at the shop under QA.
+- `search-qa` now compares how the filters look on mobile and desktop (price filter, checkboxes, buttons, colours), graded by the card and reported as a note when the card says nothing. Layout is not compared.
+- `search-qa` and `recom-qa` now test just below and above the shop's own layout breakpoints, besides the standard viewports.
+- `feed-setup` now explains how to price a Shopify V2 feed from the product's main variant, so the Hello Retail tile shows the same price as the shop's own tile when variants differ in price.
+
+### Changed
+
+- `plugin-feedback` sends its report with the Hello Retail MCP's `feedback_send` tool instead of a
+  script, so it also works in Claude chat and Cowork. When the tool is not available, it shows the
+  report for the operator to send to support@helloretail.com.
+- `search-qa` and `recom-qa` now confirm every FAIL before reporting it: the action was on the visible control, the element was looked for in the whole page, and the failure reproduced in a clean browser.
+
+### Fixed
+
+- `pages-developer` no longer puts new CSS in a `<style>` block in the page template: every rule
+  goes into the design's stylesheet, and the markup is checked for `<style>` before the diff is shown.
+- `search-developer` and `recom-developer` follow the same rule, and the plugin now blocks any
+  Pages, Search or Recoms design write whose markup field carries a `<style>` element.
+- `support-debugging` lists product feeds under the changes that are live on save, not under drafts, and warns that a feed state change through the MCP does not stick, so the operator flips it in the dashboard.
+- `feed-setup`, `feed-migration` and `shopify-legacy-to-v2` set `deleteProductsMissingFromFeed` when they create a feed. They no longer claim V2 feeds always delete missing products: a feed carrying only part of the catalogue gets `false`.
+- `feed-migration` no longer puts the metadata pass-through line in every transform. It is added only for custom feeds that declare `helloRetailMetaData`.
+- `feed-setup` and `feed-migration` open PrestaShop transforms with a `visibility === "none"` guard instead of a null check that never fires, and name the hidden products the first run will delete.
+- `feed-setup` keeps untracked Shopify products (Bundles, made-to-order) in stock, and explains why a shop's preorder label can disappear.
+- `shopify-legacy-to-v2` no longer says `null` clears an extraData value. Only `""` clears it; `null` keeps the stored value.
+- `tile-extractor`, `triggered-email-developer` and `newsletter-qa` compute the discount percentage inside `{% if product.isOnSale %}` without an extra `oldPrice > 0` guard. `isOnSale` already means the price is below the old price.
+- `tile-extractor` keeps the trailing `| escape` on stripped description fields and explains why: `strip_html` has been seen to leave tags in place in recommendation designs. It also points to the feed transform as the lasting fix.
+- `recom-developer` describes placement mode `REPLACE` correctly: it empties the matched element and renders the box inside it, and the element itself stays. It is the right mode for a placement div the box can render into more than once.
+- `recom-developer` no longer upgrades one box's Swiper version on its own. Only the first version a page requests is loaded, so it checks the other boxes that can share the page and moves them together, or says why not.
+- `recom-developer` lists the boxes a design save drafted on every website of the company, not just the one it worked on, and warns that unpublished sibling drafts ship with the next edit to those boxes.
+
 ## 1.67.2 — 2026-11-18
 
 ### Added
