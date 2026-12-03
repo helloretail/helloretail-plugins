@@ -18,7 +18,7 @@ working on their shop — as well as Hello Retail's own team. One plugin with th
 ## Install
 
 ```
-/plugin marketplace add helloretail/plugins
+/plugin marketplace add helloretail/helloretail-plugins
 /plugin install hello-retail@helloretail
 ```
 

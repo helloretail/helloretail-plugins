@@ -7,8 +7,8 @@
     "name": "Hello Retail D&TS",
     "email": "support@helloretail.com"
   },
-  "homepage": "https://github.com/helloretail/plugins",
-  "repository": "https://github.com/helloretail/plugins",
+  "homepage": "https://github.com/helloretail/helloretail-plugins",
+  "repository": "https://github.com/helloretail/helloretail-plugins",
   "license": "MIT",
   "keywords": [
     "hello-retail",

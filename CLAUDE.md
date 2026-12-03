@@ -1,4 +1,4 @@
-# helloretail/plugins — notes for Claude Code
+# helloretail/helloretail-plugins — notes for Claude Code
 
 This repository is a Claude Code **plugin marketplace**. There is no application here: the
 content is Markdown skills, JSON manifests, Liquid templates and a few shell scripts.
