@@ -9,7 +9,7 @@ description: >
   plugin's hook or a skill says to offer feedback, or when someone says "send feedback",
   "report this to the plugin team", "tell the team the MCP can't do this", "log this gap",
   "this skill is missing something". Trigger even with no details — the conversation holds them.
-  Does NOT answer support tickets (support-debugging) or fix the gap itself.
+  Does NOT answer support tickets or fix the gap itself.
 ---
 
 # Plugin feedback
@@ -32,7 +32,8 @@ Offer it **once per session, at the end of the task** (not mid-step), when any o
 | A skill was wrong | The skill named a field or selector that does not exist; a step had to be skipped |
 
 Do **not** offer it for: the operator's own typo or wrong UUID, the MCP needing `/mcp`
-authorization, a browser that is not logged in (that is `browser-login`), or a customer-site
+authorization, a browser that is not logged in (that is the login check in
+`${CLAUDE_PLUGIN_ROOT}/docs/browser-login.md`), or a customer-site
 problem that is not the plugin's.
 
 If the operator asked for feedback themselves, skip the question in Step 2 — they already said yes.

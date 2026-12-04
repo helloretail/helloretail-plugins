@@ -753,14 +753,15 @@ you record a verdict:
 | Console errors | watched at one interaction only (see the per-feature checkpoint lists) |
 | Personalised box content | anonymous cold-start differs per isolated session — not a defect |
 
-**Browser backend order — Playwright first, Claude in Chrome second, in-app Browser pane
-last.** If a `playwright*` server from this plugin's `.mcp.json` exposes tools, drive the
-rendered pass with it: a **headed (visible)**, isolated Chrome seeded from the saved Hello
-Retail login in `~/.hr-auth.json`, so every Claude Code session gets its own logged-in browser
+**Browser backend order — Playwright where the plugin ships it, otherwise Claude in Chrome,
+in-app Browser pane last.** If your tool list has `playwright*` browser tools (the
+`hello-retail-staff` plugin ships those servers), drive the
+rendered pass with them: a **headed (visible)**, isolated Chrome seeded from the saved Hello
+Retail login, so every Claude Code session gets its own logged-in browser
 and QA runs go in parallel; screenshot files are written straight to disk. Use `playwright` by
 default and `playwright-01` … `playwright-10` when fanning out subagents. One dark worker is
-not "Playwright unavailable" — try a sibling. Only when no `playwright*` worker exposes tools
-(never set up: the `browser-login` skill fixes that) fall back to **Claude in Chrome**: the
+not "Playwright unavailable" — try a sibling. When no `playwright*` worker exposes tools — the `hello-retail` plugin ships none, and nothing
+is installed to change that — the backend is **Claude in Chrome**: the
 operator's real Chrome, HR login usually already present. The **Claude Code in-app Browser pane** (`mcp__Claude_Browser__*`) is strictly the
 last resort — it has NO Hello Retail login, so DRAFT/REVIEW solutions won't render and every
 widget-gated check is invalid there unless the operator logs in inside the pane first; never
@@ -777,8 +778,11 @@ available, so resolve it up front:
   return the image inline in the conversation but do not write a file to disk. Verified
   directly (re-verified 2026-07-14): `save_to_disk: true` attaches the image to the chat turn
   and produces no file discoverable anywhere on disk (checked common locations — Downloads,
-  app-support/cache dirs, `/tmp`). Don't assume a future tool version behaves differently
-  without re-checking; don't claim a screenshot is saved unless you've confirmed the file
+  app-support/cache dirs, `/tmp`). **Re-checked 2026-12:** in the Claude desktop app the result
+  of a `screenshot` or `zoom` call names the saved image file, and the file is there (a `zoom`
+  of the failing region is a PNG). So read the tool result: a file path that exists on disk is
+  a capture you can copy into `QA/[customer]/screenshots/`; no path means context-only. Never
+  claim a screenshot is saved unless you've confirmed the file
   exists. **However, Claude in Chrome CAN persist files via the GIF-export recipe** — see
   Evidence screenshots below — so a Chrome-only session still produces on-disk evidence.
 - **Claude in Chrome + Playwright both connected** — run the rendered pass on Claude in Chrome
@@ -861,7 +865,7 @@ browser tool), and before any widget interaction:
 
 On Claude in Chrome the session is the operator's own Chrome profile, so they're usually
 already logged in and the check just passes. On the Playwright backend every isolated session
-loads the saved login from `~/.hr-auth.json`; if the check fails there, run the
+loads the saved login; if the check fails there, run that plugin's
 `browser-login` skill (it refreshes the saved login from the shared profile or has the operator
 log in once in a visible window), `browser_close` the worker's already-open browser, and re-run
 the probe — the procedure is `${CLAUDE_PLUGIN_ROOT}/docs/browser-login.md`.
@@ -1065,6 +1069,23 @@ other, boxes sharing a div, multiple recoms triggered by one slider). Then wait 
 to render and walk the checklist normally. Record in the report which solutions needed enabling
 (they're drafts / not yet activated — worth confirming that's intentional).
 
+**One key, two rows: Live and draft exclude each other.** A Search config that is LIVE and has a
+pending draft is listed twice under the same key — a **Live** row and a **Review** / **Internal
+review** row — and switching Show on for one switches it off for the other (verified 2026-12).
+"Show ON for every solution" therefore means one row per key: the row that matches the QA target.
+Say in the report which row was shown. Three things follow:
+
+- **Read the state, don't guess it from the colour.** Each Show control is a
+  `span.toggle.product-box-button-bottom` under `#addwish-panel-root` with the class `on` or
+  `off`. Read all of them before the first click and again after each click.
+- **The draft row has a Publish button next to Show. Never click it.** When clicking by
+  coordinate, first check with `document.elementFromPoint(x, y)` that the point is the Show
+  toggle, and aim at its left half.
+- **On Claude in Chrome the widget remembers its state between visits** — it is the operator's
+  own browser, so a draft may already be shown when the run starts. Note the starting state and
+  restore it at the end (`${CLAUDE_PLUGIN_ROOT}/docs/browser-login.md` → *Close the browser when
+  the work is done*). A Playwright session starts clean and is thrown away.
+
 **This works even when nothing is LIVE at all.** A pre-launch onboarding whose solutions are
 all DRAFT/REVIEW is still fully testable on the customer's live site: open the widget, click
 Show, and the drafts render in your browser session. Never skip the rendered pass — and never
@@ -1240,7 +1261,11 @@ run that read no HR tiles or matched no products (`hrTiles` / `overlayTiles` 0, 
 as a pass. HR tiles the price script lists as not compared are not covered either — add the
 category pages that hold them, or check those tiles by hand. They need the Playwright backend (its
 `page` object; two of them open a second tab); on Claude in Chrome, do the same checks by hand on
-more tiles than usual and say so in Session notes.
+more tiles than usual and say so in Session notes: price text and computed styles with
+`javascript_tool` on each page (return arrays, not strings), and the tracking requests with
+`read_network_requests` — called once before the real `computer` click, it then lists each
+`/serve/collect/…` request with its method and status, not its payload
+(`${CLAUDE_PLUGIN_ROOT}/docs/browser-login.md` → *Claude in Chrome — measured limits*).
 
 | Script | Covers | Run it |
 |---|---|---|
@@ -1349,12 +1374,15 @@ Two methods exist; both work, pick by what's connected:**
      it fine); GIF is 256-color, acceptable for evidence. **If the `mv` fails with `Operation
      not permitted`** (macOS sandbox denying Bash access to `~/Downloads` — real 2026-07-31
      case: every capture succeeded in-browser and none reached the report), don't drop the
-     evidence: re-capture via a Playwright worker (`browser_take_screenshot` writes into the
+     evidence: re-capture via a Playwright worker where the plugin has one (`browser_take_screenshot` writes into the
      repo output dir, no Downloads involved), or ask the operator to move the file(s) into
      `QA/[customer]/screenshots/` themselves (`AskUserQuestion`, header *Screenshots*: *Moved
      — continue* / *Can't move them*; no option marked recommended); only after both fail fall back to
      `not persisted — <reason>`.
-- **Plain claude-in-chrome / Control Chrome captures are context-only.** `computer` screenshots
+- **Plain claude-in-chrome / Control Chrome captures are context-only unless the tool result
+  names a saved file.** Where it does (see the preflight above), `cp` that file into
+  `QA/[customer]/screenshots/` under the evidence name and confirm it exists — simpler than the
+  GIF recipe. Where it does not, `computer` screenshots
   return the image inline and write **no file** — gone when the session ends. Only if BOTH
   file methods are unavailable (no Playwright and the GIF export fails), set
   the finding's Screenshot field to `not persisted — browser tool has no file output`, and say
@@ -1365,8 +1393,8 @@ mid-QA:**
 
 | | macOS | Windows |
 |---|---|---|
-| **Desktop** | Playwright preferred → `browser_take_screenshot` direct PNG. Claude in Chrome fallback → GIF-export recipe above. | Playwright is the only full backend (Claude in Chrome **isn't available** — extension is macOS-only, per the project CLAUDE.md); `browser_take_screenshot` direct PNG. |
-| **Mobile** | Resize first, **then** pick the capture method (see below) — window-level `resize_window` on Claude in Chrome is unreliable for true phone widths (observed bottoming out anywhere from ~500px to ~1470px CSS width across sessions — never assume a number, always verify). | Playwright `browser_resize` to a real phone preset (e.g. 390×844) is reliable on Windows — then `browser_take_screenshot`. |
+| **Desktop** | Playwright preferred → `browser_take_screenshot` direct PNG. Claude in Chrome fallback → GIF-export recipe above. | Same as macOS: Playwright where the plugin ships it → `browser_take_screenshot` direct PNG; otherwise Claude in Chrome → GIF-export recipe above (download folder `%USERPROFILE%\Downloads`). |
+| **Mobile** | Resize first, **then** pick the capture method (see below) — window-level `resize_window` on Claude in Chrome is unreliable for true phone widths (observed bottoming out anywhere from ~500px to ~1470px CSS width across sessions — never assume a number, always verify). | Playwright `browser_resize` to a real phone preset (e.g. 390×844) is reliable on Windows — then `browser_take_screenshot`. On Claude in Chrome: as on macOS. |
 
 **Standard QA viewports — match the QA team's physical devices:** desktop = **1440×900
 minimum** (13" MacBook class); mobile = **iPhone SE (375×667)** — deliberately small:
@@ -1407,7 +1435,10 @@ Playwright's library default viewport is 1280×720 (the project `.mcp.json` pins
 Chrome inherits whatever size the operator's window happens to be — either can silently serve
 a laptop/tablet breakpoint and invalidate every "desktop" finding. Before the first desktop
 check on each domain, verify `window.innerWidth >= 1440`; if narrower, resize
-(`browser_resize` to 1440×900) and **refresh** before judging anything.
+(`browser_resize` on Playwright, `resize_window` on Claude in Chrome, to 1440×900) and
+**refresh** before judging anything. On Claude in Chrome read the width again on every page: the
+window can change size during a run (`${CLAUDE_PLUGIN_ROOT}/docs/browser-login.md` → *Claude in
+Chrome — measured limits*).
 
 **Mobile capture — resize reliability, not just capture method, is what breaks cross-platform.**
 A screenshot file is worthless evidence if it was captured at the wrong viewport (mobile design
@@ -1798,13 +1829,14 @@ defect; capture that knowledge while you have it:
 The plan **proposes, never applies** — the QA skills stay read-only; the fixer session owns
 the write path and its gates.
 
-**Then run `customer-handoff` (`../customer-handoff/SKILL.md`; record mode, stage `<the feature's stage>`; mandatory — do not ask whether to, do not skip).** A QA report is one task's evidence; the
-customer's living hand-off document under `output/handoffs/` (local for now) is the record across tasks —
-it takes the verdicts, the fix plan as open items, and the brief's Decisions / Declined /
+**Then write the hand-off record (`${CLAUDE_PLUGIN_ROOT}/docs/hand-off.md` → *The record*: `customer-handoff` in record mode where the plugin has it; stage `<the feature's stage>`; mandatory — do not ask whether to, do not skip).** A QA report is one task's evidence; the
+record across tasks takes the verdicts, the fix plan as open items, and the brief's Decisions / Declined /
 Known-open with their author + date.
 
 **Then close the browser.** After the last report is saved — and when the run stops midway —
-call `browser_close` on every `playwright*` server the run used, subagent workers included:
+on Playwright call `browser_close` on every `playwright*` server the run used, subagent workers
+included; on Claude in Chrome close only the tabs the run opened and put the widget's Show
+toggles back as you found them:
 `${CLAUDE_PLUGIN_ROOT}/docs/browser-login.md` → *Close the browser when the work is done*.
 
 If the user only asked to *see* a checklist, print it inline instead — no file needed.
@@ -1814,8 +1846,9 @@ If the user only asked to *see* a checklist, print it inline instead — no file
 This skill is **self-contained** — every checklist lives in `references/` next to this file and
 the supporting docs are bundled under `${CLAUDE_PLUGIN_ROOT}/docs/`. Two things to know:
 
-- **MCPs** — the plugin registers `hello-retail` (HTTP, OAuth on first use) and the
-  `playwright*` browser servers, which need the one-time `browser-login` setup (see
+- **MCPs** — the plugin registers `hello-retail` (HTTP, OAuth on first use). The
+  `hello-retail-staff` plugin also registers the `playwright*` browser servers; `hello-retail`
+  runs its browser steps on Claude in Chrome (see
   `${CLAUDE_PLUGIN_ROOT}/docs/browser-login.md`). A missing hello-retail MCP doesn't block
   the skill — MCP-verifiable items simply fall back to the operator's manual list. With no
   browser backend at all there is no rendered pass; with Claude in Chrome but no Playwright the

@@ -598,7 +598,9 @@ Save the report to `QA/[customer]/[domain]-recom-qa-[YYYY-MM-DD].md` plus its `.
 workflow, before starting the next domain (naming per **Multi-domain mode**).
 
 **Then close the browser.** After the last report is saved — and when the run stops midway —
-call `browser_close` on every `playwright*` server the run used, subagent workers included:
+on Playwright call `browser_close` on every `playwright*` server the run used, subagent workers
+included; on Claude in Chrome close only the tabs the run opened and put the widget's Show
+toggles back as you found them:
 `${CLAUDE_PLUGIN_ROOT}/docs/browser-login.md` → *Close the browser when the work is done*.
 
 ---
@@ -861,7 +863,8 @@ scripts), then judge the differences it lists.
       to the last slide and back
 - [ ] **Prev arrow disabled at start** — visually disabled or hidden on the first slide
 - [ ] **Swipe / drag** — desktop mouse-drag works; test with the automation's drag tool (e.g.
-      Playwright `browser_drag` across the slider). A real finger swipe can't be automated —
+      Playwright `browser_drag` across the slider; on Claude in Chrome the `computer` tool's
+      `left_click_drag`). A real finger swipe can't be automated —
       always record **"swipe — needs manual check"** on the operator list, never PASS and
       never silently omitted
 - [ ] **Mouse-wheel / trackpad scroll as agreed** — whether the boxes should scroll sideways
@@ -872,7 +875,8 @@ scripts), then judge the differences it lists.
       the fact
 - [ ] **Wheel axis matches the shop — vertical scroll over the box must not get trapped** — when
       both sliders scroll with the wheel, test the *vertical* direction separately: hover the HR
-      box and scroll down (Playwright `page.mouse.wheel(0, 600)` with the pointer over the box;
+      box and scroll down (Playwright `page.mouse.wheel(0, 600)` with the pointer over the box; on
+      Claude in Chrome the `computer` tool's `scroll` at the box's coordinates;
       on a trackpad, a two-finger swipe down). On the shop's own slider a vertical wheel keeps
       scrolling the page (Swiper `mousewheel.forceToAxis: true`, the common setting); if the HR
       box instead slides on vertical input too, the cursor is trapped — the page cannot be scrolled
@@ -1378,8 +1382,8 @@ never in the findings list]
 (its own Recom Box Inventory, Issues Found, and operator list). Repeat shared findings in every
 affected domain's report with a "shared — also affects [domains]" tag; when a domain's design is
 identical to another's, carry the code findings over with a "design identical to [domain]" note.
-Close the run with a chat summary listing the report files and a one-line verdict per domain. Then run `customer-handoff` (`../customer-handoff/SKILL.md`; record mode, stage `recommendations`; mandatory — do not ask whether to, do not skip) so the verdicts, the Handoff fix plan and the brief's
-Decisions / Declined / Known-open land in the customer's living hand-off document under `output/handoffs/` (local for now).
+Close the run with a chat summary listing the report files and a one-line verdict per domain. Then write the hand-off record (`${CLAUDE_PLUGIN_ROOT}/docs/hand-off.md` → *The record*: `customer-handoff` in record mode where the plugin has it; stage `recommendations`; mandatory — do not ask whether to, do not skip) so the verdicts, the Handoff fix plan and the brief's
+Decisions / Declined / Known-open are on record.
 
 ---
 

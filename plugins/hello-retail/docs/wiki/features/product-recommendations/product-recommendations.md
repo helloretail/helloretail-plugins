@@ -134,8 +134,8 @@ steps, the global filters, the product count and whether the steps are still a s
 algorithm; `recoms_updateAlgorithm` writes them back, auto-drafting the box for an operator to
 publish. `recoms_list` gives the key, name, page type, state and design — so treat `name` and `type`
 as labels, not as a read of the setting, and read the algorithm instead of inferring it from the
-box's title. (The `support-debugging` skill's MCP capability matrix carries the current tool
-surface.)
+box's title. (The `support-debugging` skill, in the `hello-retail-staff` plugin, keeps an MCP capability matrix
+with the current tool surface.)
 
 ## Integrations specific to Recommendations
 

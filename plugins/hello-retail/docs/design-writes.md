@@ -110,7 +110,7 @@ go-ahead, exactly as for a design.
 - **No write without the `Push` answer**, and no write "to save time" before the diff was shown.
 - **No customer output on disk** beyond the session's scratch files. Two exceptions, each with
   one destination: evidence screenshots in `QA/screenshots/` (gitignored, where the Playwright
-  servers already write — never the repo root, never committed), and the customer's hand-off document that `customer-handoff` writes under
-  `output/handoffs/`.
+  servers already write — never the repo root, never committed), and the customer's hand-off document that `customer-handoff`, where the plugin has it, writes
+  under `output/handoffs/`.
 - **Nothing is written into `${CLAUDE_PLUGIN_ROOT}/docs/wiki/base-templates/`.** Those files are
   the team's shared base.

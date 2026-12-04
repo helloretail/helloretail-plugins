@@ -36,8 +36,7 @@ No key → skip this and take the field map from the storefront tile and the fee
    that opens (screenshot first to find its close button). After navigating, wait a moment
    and re-check the tab: the page title confirms the load finished.
 2. **Dump the computed styles** with `${CLAUDE_PLUGIN_ROOT}/docs/email-tile-inspect.js` —
-   Playwright `browser_evaluate`, or the Chrome `javascript_tool` with the page's `tabId` on the
-   fallback. It returns, for one tile: font family, size, weight, style, casing and
+   the Chrome `javascript_tool` with the page's `tabId`, or Playwright `browser_evaluate`. It returns, for one tile: font family, size, weight, style, casing and
    letter-spacing, colours (as `rgb(...)` — convert to hex), alignment, line-height,
    border-radius and padding for the brand, title, price, old price, unit, discount badge,
    sold-out badge, stock line, rating, label and CTA, plus the card background and width and the

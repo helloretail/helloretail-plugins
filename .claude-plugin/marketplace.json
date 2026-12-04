@@ -27,6 +27,25 @@
       ]
     },
     {
+      "name": "hello-retail-staff",
+      "displayName": "Hello Retail (staff)",
+      "source": "./plugins/hello-retail-staff",
+      "description": "For Hello Retail staff: everything in the hello-retail plugin from the same source, plus the staff-only skills (customer hand-off document, support-ticket debugging, feed migration, analytics report) and the Playwright browser servers for parallel and mobile storefront checks. Install it in place of hello-retail, not next to it.",
+      "category": "ecommerce",
+      "keywords": [
+        "hello-retail",
+        "ecommerce",
+        "site-search",
+        "product-recommendations",
+        "product-feeds",
+        "liquid",
+        "qa",
+        "knowledge-base",
+        "staff",
+        "playwright"
+      ]
+    },
+    {
       "name": "hello-retail-rest-api",
       "displayName": "Hello Retail (REST API)",
       "source": "./plugins/hello-retail-rest-api",
