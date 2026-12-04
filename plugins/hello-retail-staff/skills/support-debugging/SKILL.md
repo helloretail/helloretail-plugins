@@ -267,8 +267,10 @@ Pick the template in *Reply templates* that matches the outcome, and close with 
 in *Closing every reply*.
 
 **Close the browser before you reply** — on every outcome, also when the reproduction failed or
-the ticket stopped at the gate: call `browser_close` on every `playwright*` server used,
-subagent workers included (`${CLAUDE_PLUGIN_ROOT}/docs/browser-login.md` → *Close the browser when the work is done*).
+the ticket stopped at the gate: on Playwright call `browser_close` on every `playwright*` server
+used, subagent workers included; on Claude in Chrome close only the tabs the ticket opened and
+put the widget's Show toggles back as you found them
+(`${CLAUDE_PLUGIN_ROOT}/docs/browser-login.md` → *Close the browser when the work is done*).
 
 ## The grounding rule
 

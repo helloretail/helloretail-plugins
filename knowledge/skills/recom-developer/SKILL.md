@@ -204,7 +204,7 @@ Auto-fix anything inside `templateCode`/`templateStyles` — and box settings th
 
 ### Step 10 — Close the browser
 
-Once the build is handed off and any self-QA has ended — and when the build stops midway — call `browser_close` on every `playwright*` server the build used, subagent workers included. → `${CLAUDE_PLUGIN_ROOT}/docs/browser-login.md` → *Close the browser when the work is done*
+Once the build is handed off and any self-QA has ended — and when the build stops midway — on Playwright call `browser_close` on every `playwright*` server the build used, subagent workers included; on Claude in Chrome close only the tabs the build opened and put the widget's Show toggles back as you found them. → `${CLAUDE_PLUGIN_ROOT}/docs/browser-login.md` → *Close the browser when the work is done*
 
 ## Output format (in chat)
 

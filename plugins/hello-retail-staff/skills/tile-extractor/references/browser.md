@@ -24,10 +24,11 @@ What this skill adds:
 
 ## When the browser work is done
 
-Call `browser_close` on every `playwright*` server the task used, subagent workers included —
-also when the task stopped midway. The shared rule, with the caller and login exceptions, is
+On Playwright, call `browser_close` on every `playwright*` server the task used, subagent
+workers included — also when the task stopped midway. The shared rule, with the caller and login exceptions, is
 `${CLAUDE_PLUGIN_ROOT}/docs/browser-login.md` → *Close the browser when the work is done*.
-Claude in Chrome is the operator's own browser: never close it.
+Claude in Chrome is the operator's own browser: never close it — close only the tabs the task
+opened.
 
 ## When neither browser MCP is connected
 

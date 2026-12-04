@@ -598,7 +598,9 @@ Save the report to `QA/[customer]/[domain]-recom-qa-[YYYY-MM-DD].md` plus its `.
 workflow, before starting the next domain (naming per **Multi-domain mode**).
 
 **Then close the browser.** After the last report is saved — and when the run stops midway —
-call `browser_close` on every `playwright*` server the run used, subagent workers included:
+on Playwright call `browser_close` on every `playwright*` server the run used, subagent workers
+included; on Claude in Chrome close only the tabs the run opened and put the widget's Show
+toggles back as you found them:
 `${CLAUDE_PLUGIN_ROOT}/docs/browser-login.md` → *Close the browser when the work is done*.
 
 ---

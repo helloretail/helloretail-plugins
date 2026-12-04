@@ -41,7 +41,9 @@ unavailable: one dark worker does not mean the fleet is down.
 2. Look only at the URL the page ended on. A redirect into `/auth/…` — the sign-in page,
    `/auth/signin` (`signin.html` on older builds) — means **logged out**. Any other
    my.helloretail.com page — the dashboard, or a redirect to `/supervisor/…` (supervisor
-   accounts) — means **logged in**.
+   accounts) — means **logged in**. On Claude in Chrome the result of `navigate` can still show
+   the root URL, from before the redirect: read the URL again with `tabs_context_mcp` and judge
+   that one.
 3. Logged out on the Playwright backend → stop the task and run that plugin's `browser-login`
    skill: it diagnoses, refreshes the saved login from the shared profile, or has the operator
    log in themselves in a window they can see. Never
@@ -96,10 +98,12 @@ swatches and add-to-cart forms are rendered by JavaScript that a plain HTTP fetc
 | Press a key | `browser_press_key` | `computer` (key) |
 | Drag | `browser_drag` | `computer` (left_click_drag) |
 | Mouse wheel | `page.mouse.wheel` in a code file | `computer` (scroll) |
+| Desktop or tablet width | `browser_resize` | `resize_window`, then read `window.innerWidth` back |
 | Mobile viewport | `browser_resize` to a real mobile size | ask the operator to open the device **Emulator**; `resize_window` stops at about 500 px |
 | Run a `scripts/*.js` code file | `browser_run_code_unsafe` | not possible — see *Code files* below |
 
-**Claude in Chrome — measured limits** (live run, 2026-12, Shopify demo store). Clicks, hovers,
+**Claude in Chrome — measured limits** (live runs, 2026-12: a Shopify demo store, and a full
+`search-qa` run on a PrestaShop test shop with Hello Retail on it). Clicks, hovers,
 key presses, wheel scrolls and drags sent with the `computer` tool are real, trusted input. What
 differs from Playwright:
 
@@ -110,7 +114,12 @@ differs from Playwright:
   looks like a query string or cookie — an image `src` with `?v=…`, and sometimes a slice of
   raw HTML. A plain path or URL without a query passes. Tokenise URL attributes before
   returning markup (`tile-extractor`'s `collect()` does), and never read a blocked value as
-  "the attribute is empty".
+  "the attribute is empty". The same happens to `location.search` and to a URL with a query:
+  read the page URL from the tab line that every tool result ends with.
+- **Price text can come back as `[BLOCKED: JWT token]`.** Text with three dot-separated parts
+  looks like a token to the tool — `kr.44.88 kr.35.90`, an old and a new price read as one
+  string. Read each price element on its own and replace the dots before returning
+  (`text.split(".").join("·")`), then put them back when you compare.
 - **Network and console tracking start at the first `read_network_requests` /
   `read_console_messages` call.** Call each once before the click you want to observe, and
   reload the page to see what it requests while loading. A request is listed with its URL,
@@ -118,7 +127,28 @@ differs from Playwright:
 - **`resize_window` goes down to about 500 px and no further** (asking for 375 or 390 gives
   500), and a first call on a maximised window may not take. Read `window.innerWidth` back
   after every resize. 600 px and wider is reliable; a phone width needs the operator's device
-  Emulator.
+  Emulator. A height taller than the screen is cut to the screen.
+- **The window can go back to full size during the run** (seen after a page failed to load), and
+  the next `resize_window` call then restores the earlier size, not the one asked for. Read
+  `window.innerWidth` on every page you measure or click by coordinate on, not only after a
+  resize, and resize again when it is off.
+- **Click coordinates belong to the last screenshot.** After a resize or a layout change take a
+  new `screenshot` in its own call before clicking by coordinate: inside one `browser_batch`
+  the coordinates still refer to the screenshot from before the batch, and the click is refused
+  as outside the frame. Clicking by `ref` (from `find` / `read_page`) has no such limit.
+- **`find` does not see the Hello Retail widget button.** `#addwishPageAdd` is not in the
+  accessibility tree: get its position with `javascript_tool`
+  (`getBoundingClientRect()`) and click that coordinate. The same goes for the widget's Show
+  toggles.
+- **`navigate` can stop a `browser_batch`.** On a slow page it reports that the new page could
+  not be confirmed and the rest of the batch does not run; the tab can also land on Chrome's
+  error page. Read the tab state, `navigate` again on its own, then continue.
+- **Console errors from the operator's extensions are not findings.** An exception at `:0:0`
+  with "A listener indicated an asynchronous response…" comes from a browser extension, not from
+  the shop or Hello Retail. Leave it out of every console verdict.
+- **The network list survives a navigation on the same site.** After a real click on a tile
+  that opens the product page, `read_network_requests` still lists the
+  `/serve/collect/click` request the click sent.
 - **A `file://` URL cannot be opened.** Serve the folder on localhost instead
   (`python3 -m http.server 8765 --bind 127.0.0.1` from that folder, then
   `http://127.0.0.1:8765/<file>`), and stop the server when the check is done.
@@ -173,8 +203,14 @@ step:
 5. **Login exception:** while the operator is logging in on `playwright-profile`, leave that
    window open. The `browser-login` skill says when to close it.
 
-This applies to the Playwright backend only. Claude in Chrome is the operator's own browser —
-never close it.
+The five steps above apply to the Playwright backend only. Claude in Chrome is the operator's
+own browser — never close it. There, end the task like this:
+
+1. Close the tabs the task opened (`tabs_close_mcp`), and no other tab.
+2. Put the window back to the size it had, and empty a cart the task filled.
+3. Put the on-site widget's Show toggles back as you found them. The operator's Chrome keeps
+   them between visits, so a draft you switched off stays off for the operator. Note the state
+   of every row before the first click, and restore it before closing the tab.
 
 ## Output
 

@@ -172,7 +172,10 @@ don't have to wait for publish — a REVIEW draft is a valid QA target.
 - **Code pass (both targets):** with a `website-uuid`, call `search_getDesign(website-uuid, key)`
   for **each config in scope** (keys from the config inventory above) — it returns the draft if
   one exists, otherwise LIVE. The payload is large and **spills to a file — never read it
-  whole**; extract only the regions you check. This is what the code pass reads.
+  whole**; extract only the regions you check (the tool's `search` argument returns only the
+  matching lines). This is what the code pass reads. **LIVE target with a pending draft:** the
+  code pass then reads the draft while the rendered pass shows LIVE — two versions. Say so in the
+  report, and file a code finding against LIVE only when the rendered pass shows it too.
 - **Rendered pass — LIVE target:** the published design is already on the storefront; survey it
   normally (steps 1–6).
 - **Rendered pass — REVIEW draft target:** the public storefront serves only the *published*
@@ -227,8 +230,10 @@ If the user did not provide a CSS selector, inspect the page to find it:
 **Desktop viewport preflight first:** the desktop pass runs at **1440×900 minimum** (13"
 MacBook class). Playwright's library default is 1280×720 and a Claude-in-Chrome window can be
 any size — both can silently serve a laptop/tablet breakpoint. Verify `window.innerWidth >=
-1440` before capturing the native reference; if narrower, `browser_resize` to 1440×900 and
-refresh.
+1440` before capturing the native reference; if narrower, resize to 1440×900 (`browser_resize`
+on Playwright, `resize_window` on Claude in Chrome) and refresh. On Claude in Chrome read
+`window.innerWidth` again on every page of the pass — the window can change size during a run
+(`${CLAUDE_PLUGIN_ROOT}/docs/browser-login.md` → *Claude in Chrome — measured limits*).
 
 Navigate to the category URL. Scroll past any recommendation sliders (Clerk, Nosto, etc.) — these
 are third-party widgets and must NOT be used as the reference. **Hello Retail's own recom sliders
@@ -279,7 +284,9 @@ as a missing HR badge).
 
 **First, on every page you use, open the HR widget (`#addwishPageAdd`) and switch Show ON for
 every Search/Recom solution under `#addwish-panel-root` — leave Pages OFF** (enabling it would
-replace the native category grid you captured in step 2). Unpublished solutions render this
+replace the native category grid you captured in step 2). A config with a Live row and a draft
+row shows one of the two, never both: switch on the row that is the QA target
+(`../qa-checklists/SKILL.md` Step 3 → *One key, two rows*). Unpublished solutions render this
 way, and enabling everything at once also exposes solution-interaction defects. The widget
 requires an HR login in this browser session — run the **HR login preflight** from
 `../qa-checklists/SKILL.md` Step 3 once, right after opening the browser (check
@@ -434,7 +441,9 @@ Save the report to `QA/[customer]/[domain]-search-qa-[YYYY-MM-DD].md` plus its `
 workflow, before starting the next domain (naming per **Multi-domain mode**).
 
 **Then close the browser.** After the last report is saved — and when the run stops midway —
-call `browser_close` on every `playwright*` server the run used, subagent workers included:
+on Playwright call `browser_close` on every `playwright*` server the run used, subagent workers
+included; on Claude in Chrome close only the tabs the run opened and put the widget's Show
+toggles back as you found them:
 `${CLAUDE_PLUGIN_ROOT}/docs/browser-login.md` → *Close the browser when the work is done*.
 
 ---

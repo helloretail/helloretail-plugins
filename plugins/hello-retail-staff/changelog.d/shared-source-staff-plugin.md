@@ -17,3 +17,8 @@
   and no longer mistakes an image's `sizes` attribute for a URL.
 - `newsletter-qa` on Claude in Chrome opens the rendered test email over a local address; the
   file path it used before does not open there.
+- `search-qa` now shows one row per Search config in the on-site widget when a config has both a
+  live version and a draft — the two cannot be shown together — and says in the report which one
+  was tested.
+- The QA and developer skills on Claude in Chrome put the on-site widget back as they found it
+  and close only the tabs they opened, so a draft you were previewing is still shown afterwards.

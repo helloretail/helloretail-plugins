@@ -1069,6 +1069,23 @@ other, boxes sharing a div, multiple recoms triggered by one slider). Then wait 
 to render and walk the checklist normally. Record in the report which solutions needed enabling
 (they're drafts / not yet activated — worth confirming that's intentional).
 
+**One key, two rows: Live and draft exclude each other.** A Search config that is LIVE and has a
+pending draft is listed twice under the same key — a **Live** row and a **Review** / **Internal
+review** row — and switching Show on for one switches it off for the other (verified 2026-12).
+"Show ON for every solution" therefore means one row per key: the row that matches the QA target.
+Say in the report which row was shown. Three things follow:
+
+- **Read the state, don't guess it from the colour.** Each Show control is a
+  `span.toggle.product-box-button-bottom` under `#addwish-panel-root` with the class `on` or
+  `off`. Read all of them before the first click and again after each click.
+- **The draft row has a Publish button next to Show. Never click it.** When clicking by
+  coordinate, first check with `document.elementFromPoint(x, y)` that the point is the Show
+  toggle, and aim at its left half.
+- **On Claude in Chrome the widget remembers its state between visits** — it is the operator's
+  own browser, so a draft may already be shown when the run starts. Note the starting state and
+  restore it at the end (`${CLAUDE_PLUGIN_ROOT}/docs/browser-login.md` → *Close the browser when
+  the work is done*). A Playwright session starts clean and is thrown away.
+
 **This works even when nothing is LIVE at all.** A pre-launch onboarding whose solutions are
 all DRAFT/REVIEW is still fully testable on the customer's live site: open the widget, click
 Show, and the drafts render in your browser session. Never skip the rendered pass — and never
@@ -1418,7 +1435,10 @@ Playwright's library default viewport is 1280×720 (the project `.mcp.json` pins
 Chrome inherits whatever size the operator's window happens to be — either can silently serve
 a laptop/tablet breakpoint and invalidate every "desktop" finding. Before the first desktop
 check on each domain, verify `window.innerWidth >= 1440`; if narrower, resize
-(`browser_resize` to 1440×900) and **refresh** before judging anything.
+(`browser_resize` on Playwright, `resize_window` on Claude in Chrome, to 1440×900) and
+**refresh** before judging anything. On Claude in Chrome read the width again on every page: the
+window can change size during a run (`${CLAUDE_PLUGIN_ROOT}/docs/browser-login.md` → *Claude in
+Chrome — measured limits*).
 
 **Mobile capture — resize reliability, not just capture method, is what breaks cross-platform.**
 A screenshot file is worthless evidence if it was captured at the wrong viewport (mobile design
@@ -1814,7 +1834,9 @@ record across tasks takes the verdicts, the fix plan as open items, and the brie
 Known-open with their author + date.
 
 **Then close the browser.** After the last report is saved — and when the run stops midway —
-call `browser_close` on every `playwright*` server the run used, subagent workers included:
+on Playwright call `browser_close` on every `playwright*` server the run used, subagent workers
+included; on Claude in Chrome close only the tabs the run opened and put the widget's Show
+toggles back as you found them:
 `${CLAUDE_PLUGIN_ROOT}/docs/browser-login.md` → *Close the browser when the work is done*.
 
 If the user only asked to *see* a checklist, print it inline instead — no file needed.

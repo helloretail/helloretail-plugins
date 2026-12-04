@@ -314,8 +314,9 @@ Then write the hand-off record, stage `newsletter` — mandatory, as
 `${CLAUDE_PLUGIN_ROOT}/docs/hand-off.md` → *The record* says (`customer-handoff` in record mode where the plugin has it) — so the design key, the feed fields used and any
 customer-specific decision are on record.
 
-Last, close the browser: call `browser_close` on every `playwright*` server the
-inspection used — also when the build stopped midway
+Last, close the browser: on Playwright call `browser_close` on every `playwright*` server the
+inspection used; on Claude in Chrome close only the tabs the build opened — also when the build
+stopped midway
 (`${CLAUDE_PLUGIN_ROOT}/docs/browser-login.md` → *Close the browser when the work is done*).
 
 ## Quick reference: the rules that bite
