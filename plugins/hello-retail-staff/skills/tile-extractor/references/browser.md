@@ -1,11 +1,11 @@
-# Browser backends — Playwright default, Claude in Chrome fallback
+# Browser backends — Playwright where the plugin ships it, otherwise Claude in Chrome
 
 Read this before any step that touches the live storefront. It is the full text of the browser
 policy the `../SKILL.md` BROWSER section summarises.
 
-All live-site inspection goes through a real browser MCP. **Playwright is the default; Claude in
-Chrome is the fallback** when no `playwright*` server exposes tools. This is the team's standing
-decision and it is the same in every skill, so it is written down once:
+All live-site inspection goes through a real browser MCP: **Playwright** when your tool list has
+`playwright*` browser tools, **Claude in Chrome** when it has none. It is the same in every
+skill, so it is written down once:
 **`${CLAUDE_PLUGIN_ROOT}/docs/browser-login.md`** → *Backends, in order of preference* (the servers and the login) and *Surveying a
 storefront* (the task-to-tool table, the mobile viewport on each backend, never `WebFetch` /
 `curl`, the shop's own grid as the reference). Read both before the first navigation.
@@ -14,9 +14,9 @@ What this skill adds:
 
 - Playwright's tools are named `mcp__plugin_hello-retail-staff_playwright__browser_*` (workers:
   `mcp__plugin_hello-retail-staff_playwright-NN__browser_*`); Claude in Chrome's are
-  `mcp__claude-in-chrome__*`. If the tools are missing or the session is logged out, ask the
-  operator to log in in the Playwright window (the `browser-login` skill covers setup) — never
-  type credentials yourself.
+  `mcp__claude-in-chrome__*`. If the session is logged out, the operator logs in themselves
+  (`${CLAUDE_PLUGIN_ROOT}/docs/browser-login.md` → *Login check*) — never type credentials
+  yourself.
 - Claude in Chrome's `javascript_tool` blocks output containing URLs — the `collect()` snippet in
   `survey-snippets.md` already works around that.
 
@@ -31,9 +31,9 @@ Claude in Chrome is the operator's own browser: never close it.
 
 Do not fetch the page yourself. Ask the operator to either:
 
-1. **Enable a browser MCP** — Playwright: the `playwright*` servers need the one-time
-   `browser-login` setup (`${CLAUDE_PLUGIN_ROOT}/docs/browser-login.md`); Claude in Chrome:
-   install the extension and run `/chrome` (macOS only). Preferred, so the skill can survey every
+1. **Connect the plugin's browser** — Claude in Chrome: install the extension and run
+   `/chrome`; Playwright, where the plugin ships it: its `browser-login` skill
+   (`${CLAUDE_PLUGIN_ROOT}/docs/browser-login.md`). Preferred, so the skill can survey every
    tile state itself; or
 2. **Paste the raw tile HTML** from a category page (one full product card; ideally a couple of
    variants — a normal tile and a sale / sold-out tile). Then build from the pasted markup.

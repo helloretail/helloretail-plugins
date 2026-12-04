@@ -3,6 +3,7 @@
   "plugins": {
     "hello-retail": {
       "excludeSkills": [
+        "browser-login",
         "customer-analytics-report",
         "customer-handoff",
         "feed-migration",

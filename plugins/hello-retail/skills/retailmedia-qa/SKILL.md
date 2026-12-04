@@ -168,7 +168,8 @@ Also record dead CSS/selectors and missing `alt` as INFO ("code-only, user-visib
 
 ### 3. Rendered pass
 
-**Setup.** Open Playwright (headed, so the operator can watch), run the HR login
+**Setup.** Open the browser (`${CLAUDE_PLUGIN_ROOT}/docs/browser-login.md` → *Backends, in order
+of preference*; Playwright runs headed, so the operator can watch), run the HR login
 preflight when Step 1 requires it, then handle the first-load popups:
 
 - **Consent banner — this skill's rule (overrides qa-checklists' "accept").** Click the
@@ -225,6 +226,14 @@ hit-test, **overlaps** (arrows/labels painted over the banner), `alt`, image KB 
 image CDN hides timing — then fetch each size once with `page.request.get(src)` for the real
 weight; the network log is too noisy). Keep logic in the script files and return values compact
 — run_code echoes the script into every result.
+
+**On Claude in Chrome** the three files do not run — they are Playwright code files
+(`${CLAUDE_PLUGIN_ROOT}/docs/browser-login.md` → *Code files*). Take the same per-banner
+measurements by hand on each page and viewport with `javascript_tool` (`getBoundingClientRect`,
+`naturalWidth` / `naturalHeight`, `getComputedStyle`), capture every box that carries a banner
+with the GIF-export recipe, and walk the sidecart paths with real `computer` clicks. Record B10
+(the pre-init flash) as SKIPPED: it needs a script injected before the page loads. Say in the
+report that the measurements were taken by hand.
 
 **Walk the checklist** (`references/checklist.md` § Banner rendering) with those measurements:
 

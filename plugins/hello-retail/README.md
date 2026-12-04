@@ -12,10 +12,10 @@ source with the staff-only skills added: install one of the two, never both. One
 - **The knowledge base** (`docs/wiki/`) — how the platform works, per-platform install nuance,
   base templates, code cheat-sheets, translations, glossary — and a knowledge skill that answers
   questions from it with citations.
-- **The configuration the skills need**: the `hello-retail` MCP server (OAuth on first use), a
-  fleet of Playwright browser servers for storefront checks — `playwright`, ten parallel
-  workers and the shared login profile, all sharing one saved Hello Retail login — and a hook
-  that blocks browser automation against the Hello Retail dashboard.
+- **The configuration the skills need**: the `hello-retail` MCP server (OAuth on first use) and
+  a hook that blocks browser automation against the Hello Retail dashboard. The plugin starts no
+  local server and installs nothing; storefront checks run in your own Chrome through the
+  Claude in Chrome extension.
 
 ## Install
 
@@ -24,11 +24,10 @@ source with the staff-only skills added: install one of the two, never both. One
 /plugin install hello-retail@helloretail
 ```
 
-Then run `/mcp` once to authorize `hello-retail`. Storefront checks need a logged-in browser:
-say "set up the Playwright browsers" (the `browser-login` skill) once per machine — it installs
-Node.js and Playwright under `~/.hr-*` with no admin rights and saves your Hello Retail login
-for every session. Until then the `playwright*` servers show as failed in `/mcp`. Details in
-[`docs/browser-login.md`](docs/browser-login.md).
+Then run `/mcp` once to authorize `hello-retail`. Storefront checks need a browser: install the
+Claude in Chrome extension, connect it to Claude (`/chrome` in Claude Code), and be logged in to
+[my.helloretail.com](https://my.helloretail.com) in that Chrome — draft designs only render for
+a logged-in browser. Details in [`docs/browser-login.md`](docs/browser-login.md).
 
 ## Skills
 
@@ -51,12 +50,11 @@ if you want to be explicit.
 | `newsletter-qa` | QA of a Newsletter Content tile (through the real renderer) and Triggered Email designs (local Liquid harness). Read-only. |
 | `qa-checklists` | The master QA catalogue by feature (Setup & Data, Product Tile, Recommendations, Search, Pages, Retail Media, Newsletter) and the shared QA procedure the per-feature skills run on. |
 | `hello-retail-knowledge` | Answers any Hello Retail question from `docs/wiki/`, citing the page. |
-| `browser-login` | Gets the Playwright browsers logged in to Hello Retail: one saved login shared by every worker, so any number of sessions QA in parallel. Runs when a login check fails or on a new machine. |
 | `plugin-feedback` | Sends the plugin team a gap report (customer, goal, what failed, suggested MCP or skill fix) when a tool fails or a step has no tool or skill. Offered automatically at the end of such a task, once per session; asks one question, then sends it with the hello-retail MCP's `feedback_send` tool (no browser, no shell). |
 
 Migrating a legacy feed, the customer hand-off document, support-ticket debugging and the
 branded analytics report are Hello Retail staff work: those skills are in `hello-retail-staff`
-only.
+only, and so are the Playwright browser servers with their `browser-login` setup skill.
 
 Every skill states what it needs before it starts (usually a storefront URL and a `website-uuid`)
 and asks for anything missing rather than guessing.
@@ -66,8 +64,8 @@ and asks for anything missing rather than guessing.
 | | Required for |
 |---|---|
 | The `hello-retail` MCP, authorized via `/mcp` | Everything that reads or writes a design or feed |
-| A browser with a Hello Retail login | Storefront surveys, draft previews, the rendered QA passes — the `browser-login` skill sets it up in Claude Code on your own computer (in Claude chat and Cowork it cannot: browser steps use Claude in Chrome there); see [`docs/browser-login.md`](docs/browser-login.md) |
-| Google Chrome | The Playwright servers drive the installed Chrome (Node.js and Playwright are installed by `browser-login`) |
+| Google Chrome with the Claude in Chrome extension, logged in to Hello Retail | Storefront surveys, draft previews, the rendered QA passes; see [`docs/browser-login.md`](docs/browser-login.md) |
+| Node.js 18 or newer, already on the machine | `tile-extractor` and `search-developer` run small bundled scripts with it. The plugin never installs it |
 | Ruby | Only `newsletter-qa`'s Triggered Email render harness |
 
 ## Three rules the skills follow
@@ -86,7 +84,7 @@ and asks for anything missing rather than guessing.
 
 ```
 .claude-plugin/plugin.json   name, semver version, description
-.mcp.json                    hello-retail (HTTP) + playwright, playwright-01…10 (isolated, shared login) + playwright-profile
+.mcp.json                    hello-retail (HTTP) — the only server; the browser is Claude in Chrome
 README.md  CHANGELOG.md  changelog.d/
 skills/<skill>/SKILL.md      generated — + references/ scripts/; paths into the wiki are ${CLAUDE_PLUGIN_ROOT}/docs/wiki/…
 docs/wiki/                   generated — the knowledge base

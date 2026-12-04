@@ -33,6 +33,11 @@ at run time; what they share is written once here and copied into each plugin.
   `excludeSkills` in `plugins.json`. A skill both plugins carry never points at it by path and
   names it only as optional ("where the plugin has it"); `docs/hand-off.md` → *The record* is
   the pattern. `npm run validate` fails on a path into a skill the plugin does not carry.
+- **Every browser step is written for both backends.** `hello-retail` runs on Claude in Chrome
+  and ships no Playwright server; `hello-retail-staff` has both. Name the Playwright tool as
+  "where the plugin ships it", give the Claude in Chrome route next to it, and never write a
+  setup or install instruction outside the `browser-login` skill. `docs/browser-login.md` is the
+  one place that says which browser a plugin has.
 - **Write the plugin's name as `hello-retail`**: `mcp__plugin_hello-retail_playwright__…`,
   `hello-retail:plugin-feedback`. The sync puts each plugin's own name in its copy.
 - **Paths are written as the installed plugin sees them**: `${CLAUDE_PLUGIN_ROOT}/docs/wiki/…`

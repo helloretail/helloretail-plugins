@@ -753,14 +753,15 @@ you record a verdict:
 | Console errors | watched at one interaction only (see the per-feature checkpoint lists) |
 | Personalised box content | anonymous cold-start differs per isolated session — not a defect |
 
-**Browser backend order — Playwright first, Claude in Chrome second, in-app Browser pane
-last.** If a `playwright*` server from this plugin's `.mcp.json` exposes tools, drive the
-rendered pass with it: a **headed (visible)**, isolated Chrome seeded from the saved Hello
-Retail login in `~/.hr-auth.json`, so every Claude Code session gets its own logged-in browser
+**Browser backend order — Playwright where the plugin ships it, otherwise Claude in Chrome,
+in-app Browser pane last.** If your tool list has `playwright*` browser tools (the
+`hello-retail-staff` plugin ships those servers), drive the
+rendered pass with them: a **headed (visible)**, isolated Chrome seeded from the saved Hello
+Retail login, so every Claude Code session gets its own logged-in browser
 and QA runs go in parallel; screenshot files are written straight to disk. Use `playwright` by
 default and `playwright-01` … `playwright-10` when fanning out subagents. One dark worker is
-not "Playwright unavailable" — try a sibling. Only when no `playwright*` worker exposes tools
-(never set up: the `browser-login` skill fixes that) fall back to **Claude in Chrome**: the
+not "Playwright unavailable" — try a sibling. When no `playwright*` worker exposes tools — the `hello-retail` plugin ships none, and nothing
+is installed to change that — the backend is **Claude in Chrome**: the
 operator's real Chrome, HR login usually already present. The **Claude Code in-app Browser pane** (`mcp__Claude_Browser__*`) is strictly the
 last resort — it has NO Hello Retail login, so DRAFT/REVIEW solutions won't render and every
 widget-gated check is invalid there unless the operator logs in inside the pane first; never
@@ -861,7 +862,7 @@ browser tool), and before any widget interaction:
 
 On Claude in Chrome the session is the operator's own Chrome profile, so they're usually
 already logged in and the check just passes. On the Playwright backend every isolated session
-loads the saved login from `~/.hr-auth.json`; if the check fails there, run the
+loads the saved login; if the check fails there, run that plugin's
 `browser-login` skill (it refreshes the saved login from the shared profile or has the operator
 log in once in a visible window), `browser_close` the worker's already-open browser, and re-run
 the probe — the procedure is `${CLAUDE_PLUGIN_ROOT}/docs/browser-login.md`.
@@ -1349,7 +1350,7 @@ Two methods exist; both work, pick by what's connected:**
      it fine); GIF is 256-color, acceptable for evidence. **If the `mv` fails with `Operation
      not permitted`** (macOS sandbox denying Bash access to `~/Downloads` — real 2026-07-31
      case: every capture succeeded in-browser and none reached the report), don't drop the
-     evidence: re-capture via a Playwright worker (`browser_take_screenshot` writes into the
+     evidence: re-capture via a Playwright worker where the plugin has one (`browser_take_screenshot` writes into the
      repo output dir, no Downloads involved), or ask the operator to move the file(s) into
      `QA/[customer]/screenshots/` themselves (`AskUserQuestion`, header *Screenshots*: *Moved
      — continue* / *Can't move them*; no option marked recommended); only after both fail fall back to
@@ -1365,8 +1366,8 @@ mid-QA:**
 
 | | macOS | Windows |
 |---|---|---|
-| **Desktop** | Playwright preferred → `browser_take_screenshot` direct PNG. Claude in Chrome fallback → GIF-export recipe above. | Playwright is the only full backend (Claude in Chrome **isn't available** — extension is macOS-only, per the project CLAUDE.md); `browser_take_screenshot` direct PNG. |
-| **Mobile** | Resize first, **then** pick the capture method (see below) — window-level `resize_window` on Claude in Chrome is unreliable for true phone widths (observed bottoming out anywhere from ~500px to ~1470px CSS width across sessions — never assume a number, always verify). | Playwright `browser_resize` to a real phone preset (e.g. 390×844) is reliable on Windows — then `browser_take_screenshot`. |
+| **Desktop** | Playwright preferred → `browser_take_screenshot` direct PNG. Claude in Chrome fallback → GIF-export recipe above. | Same as macOS: Playwright where the plugin ships it → `browser_take_screenshot` direct PNG; otherwise Claude in Chrome → GIF-export recipe above (download folder `%USERPROFILE%\Downloads`). |
+| **Mobile** | Resize first, **then** pick the capture method (see below) — window-level `resize_window` on Claude in Chrome is unreliable for true phone widths (observed bottoming out anywhere from ~500px to ~1470px CSS width across sessions — never assume a number, always verify). | Playwright `browser_resize` to a real phone preset (e.g. 390×844) is reliable on Windows — then `browser_take_screenshot`. On Claude in Chrome: as on macOS. |
 
 **Standard QA viewports — match the QA team's physical devices:** desktop = **1440×900
 minimum** (13" MacBook class); mobile = **iPhone SE (375×667)** — deliberately small:
@@ -1813,8 +1814,9 @@ If the user only asked to *see* a checklist, print it inline instead — no file
 This skill is **self-contained** — every checklist lives in `references/` next to this file and
 the supporting docs are bundled under `${CLAUDE_PLUGIN_ROOT}/docs/`. Two things to know:
 
-- **MCPs** — the plugin registers `hello-retail` (HTTP, OAuth on first use) and the
-  `playwright*` browser servers, which need the one-time `browser-login` setup (see
+- **MCPs** — the plugin registers `hello-retail` (HTTP, OAuth on first use). The
+  `hello-retail-staff` plugin also registers the `playwright*` browser servers; `hello-retail`
+  runs its browser steps on Claude in Chrome (see
   `${CLAUDE_PLUGIN_ROOT}/docs/browser-login.md`). A missing hello-retail MCP doesn't block
   the skill — MCP-verifiable items simply fall back to the operator's manual list. With no
   browser backend at all there is no rendered pass; with Claude in Chrome but no Playwright the

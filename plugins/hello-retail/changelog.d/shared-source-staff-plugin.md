@@ -1,11 +1,18 @@
 ### Changed
 
+- Storefront checks in every skill (`tile-extractor`, the developer skills, the QA skills) now
+  run in your own Chrome through the Claude in Chrome extension. Install the extension, connect
+  it to Claude, and be logged in to my.helloretail.com in that Chrome.
 - `search-developer`, `recom-developer`, `pages-developer`, `newsletter-developer`,
   `triggered-email-developer`, `feed-setup` and the QA skills no longer end by writing a
   hand-off document under `output/handoffs/`. The hand-off message or the QA report is the record.
+- `qa-checklists` no longer says Claude in Chrome is unavailable on Windows.
 
 ### Removed
 
+- The Playwright browser servers and the `browser-login` skill that installed Node.js and
+  Playwright are no longer in `hello-retail`. The plugin starts no local server and installs
+  nothing. Hello Retail staff keep both in `hello-retail-staff`.
 - `customer-handoff`, `support-debugging`, `feed-migration`, `shopify-legacy-to-v2` and
   `customer-analytics-report` are no longer in `hello-retail`: they do Hello Retail staff work and
   need tools only staff have. Staff install `hello-retail-staff` in place of this plugin to keep them.

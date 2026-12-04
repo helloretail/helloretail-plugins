@@ -2,8 +2,8 @@
 name: tile-extractor
 description: >
   Extract a customer's live product tile and convert it into a production-ready Hello Retail Liquid
-  template + JavaScript for an onboarding. Visits the live category page via the Playwright MCP
-  (Claude in Chrome is the fallback when it isn't available), detects the platform (Shopify,
+  template + JavaScript for an onboarding. Visits the live category page in a real browser (Claude in
+  Chrome, or the Playwright servers where the plugin ships them), detects the platform (Shopify,
   Magento, WooCommerce, Shopware, DanDomain, Lightspeed, PrestaShop and other webshop platforms),
   surveys every tile variation (sale, sold-out, badges, ratings, swatches, hover images), maps each
   element to the HR feed with a parity table, and returns the Liquid tile body plus ATC / rating /
@@ -64,18 +64,19 @@ list the gap under OPEN QUESTIONS.
 
 ---
 
-## BROWSER — Playwright default, Claude in Chrome fallback
+## BROWSER — Playwright where the plugin ships it, otherwise Claude in Chrome
 
-All live-site inspection goes through a real browser MCP. **Playwright is the default**
-(`mcp__plugin_hello-retail_playwright__browser_*`); **Claude in Chrome is the fallback**
-(`mcp__claude-in-chrome__*`) when no `playwright*` server exposes tools. Tool names in this file are
-the Playwright ones; the fallback equivalents, the login and mobile-viewport rules, and the
+All live-site inspection goes through a real browser MCP: **Playwright**
+(`mcp__plugin_hello-retail_playwright__browser_*`) when those tools are in your tool list,
+**Claude in Chrome** (`mcp__claude-in-chrome__*`) when they are not. A plugin without
+`playwright*` servers runs on Claude in Chrome; nothing is installed to change that. Tool names
+in this file are the Playwright ones; the Claude in Chrome equivalents, the login and mobile-viewport rules, and the
 pasted-HTML mode for when neither MCP is connected are in `references/browser.md`.
 
 Three prohibitions hold on every backend:
 
 - **Never** read the storefront with WebFetch, curl or any HTTP client — tiles are client-rendered.
-- **Never** type credentials; a logged-out Playwright session is the operator's to fix (`browser-login`).
+- **Never** type credentials; a logged-out browser is the operator's to fix (`${CLAUDE_PLUGIN_ROOT}/docs/browser-login.md` → *Login check*).
 - **Never** drive any my.helloretail.com page — dashboard data comes from the `hello-retail` MCP.
 
 ---
@@ -106,7 +107,7 @@ The short form. The full text, with the reasons and the field cases behind each 
 
 ## WORKFLOW — ALWAYS FOLLOW THIS ORDER
 
-Tool names below are the Playwright ones; on the Claude in Chrome fallback use the equivalents from
+Tool names below are the Playwright ones; on Claude in Chrome use the equivalents from
 `references/browser.md`. **Every snippet in the references uses placeholder selectors**
 (`.product-tile-selector`, `.title-selector`, `.tile-root`, `.tile-main-img`, `.swatch-strip`,
 `.product-card`) — replace each with the selector you found in step 3 before running it; a literal
@@ -182,7 +183,7 @@ run returns nothing.
    node "<skill-base-dir>/scripts/bind-tile.mjs" --skeleton skeleton.html --bindings bindings.json --out tile.liquid
    ```
 
-   The script substitutes and refuses to write while a token or marker is unbound or the element sequence changed. Fix the table, never the output. `tile.liquid` is the `TILE_BODY`. `node` is any Node 18 or newer; on a machine set up by `browser-login` it is `~/.hr-node/bin/node`.
+   The script substitutes and refuses to write while a token or marker is unbound or the element sequence changed. Fix the table, never the output. `tile.liquid` is the `TILE_BODY`. `node` is any Node 18 or newer already on the machine; where the plugin has the `browser-login` skill, that skill says where its own Node is. No Node: say so and ask the operator how to go on — never install it.
 
 8b. **Fidelity check — the hand-over gate** (`references/survey-snippets.md` → FIDELITY CHECK).
 

@@ -98,8 +98,8 @@ carry HR cart tracking (Output Rule #11):
 ## Surveying — headless React caveats
 
 - The tile only exists after JS renders — always inspect via a real browser MCP (Playwright
-  `mcp__plugin_hello-retail-staff_playwright__browser_*` by default; Claude in Chrome
-  `mcp__claude-in-chrome__*` as the fallback), never a static fetch, or you'll get an empty shell.
+  `mcp__plugin_hello-retail-staff_playwright__browser_*` where the plugin ships it; Claude in Chrome
+  `mcp__claude-in-chrome__*` otherwise), never a static fetch, or you'll get an empty shell.
 - **React reconciliation removes foreign DOM injected inside its tree.** When testing/harnessing
   a tile on the live page, append it to `document.body` (fixed-position) — like the real HR
   overlay — never inside the React-managed grid.

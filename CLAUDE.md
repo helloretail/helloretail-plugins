@@ -12,8 +12,9 @@ Node.js is used only for `scripts/validate.mjs` and markdownlint.
   renders, written through the MCP as REVIEW drafts. `hello-retail` is for customers and their
   developers; `hello-retail-staff` is for Hello Retail's own team. They are built from one
   source (`knowledge/`, below): the same wiki, docs and hooks, and the same text for every skill
-  both have. `hello-retail` leaves out the five skills only staff can run — `customer-handoff`,
-  `support-debugging`, `feed-migration`, `shopify-legacy-to-v2`, `customer-analytics-report`.
+  both have. `hello-retail` leaves out the six skills only staff can run — `customer-handoff`,
+  `support-debugging`, `feed-migration`, `shopify-legacy-to-v2`, `customer-analytics-report`,
+  `browser-login` — and ships no Playwright server: its browser is Claude in Chrome.
   `plugins/hello-retail-rest-api/` is the **unmanaged** one — pure documentation of the public
   REST APIs (`core.helloretail.com/serve/…`) for a customer's own frontend; it builds no design
   and writes no configuration, so the draft-only and dashboard-automation rules below do not
@@ -172,7 +173,11 @@ owns the whole file. Your PR only ever adds one file under `changelog.d/`.
 The repository is public. Merging to `main` publishes: the Release workflow bumps the version,
 rolls the changelog, tags and cuts a GitHub Release carrying that version's notes.
 
-`hello-retail` and `hello-retail-staff` both ship the Playwright browser servers; `hello-retail`
-already leaves out the five staff-only skills. `hello-retail` is being prepared for Anthropic's plugin directory, where the
-browser is Claude in Chrome and no local server is allowed; staff keep Playwright in
-`hello-retail-staff`.
+`hello-retail` is being prepared for Anthropic's plugin directory: its `.mcp.json` holds only the
+`hello-retail` HTTP server, it installs nothing, and its browser is Claude in Chrome.
+`hello-retail-staff` keeps the Playwright servers and the `browser-login` skill that sets them
+up. A skill both plugins carry therefore words every browser step for both backends: the
+Playwright tool "where the plugin ships it", and the Claude in Chrome route — never a setup or
+install instruction (`knowledge/docs/browser-login.md` is the one place that says which browser
+a plugin has). The eight Playwright code files under `skills/*/scripts/*.js` still have only a
+by-hand route on Claude in Chrome.

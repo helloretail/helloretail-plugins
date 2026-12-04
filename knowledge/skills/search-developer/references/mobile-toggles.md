@@ -78,4 +78,4 @@ The base list tile and grid tile share one markup branch; the only list-specific
 - [ ] `hide_header` and the logo left at base unless the operator asked; a hidden header never shipped without the island.
 - [ ] Every mobile boolean edited **by value in the field it is declared in** — layout/tab/island/header in `resultTemplate`, hierarchy in `resultStyles`, recent searches in `initializationCode`.
 - [ ] Scope "both": Q2/Q3 written to the mobile config as well, `sorting_selectors` in the mobile wrapper form.
-- [ ] Mobile rendered checks above run on a real mobile viewport (`browser_resize` on Playwright; device Emulator on the Chrome fallback — never a resized desktop window).
+- [ ] Mobile rendered checks above run on a real mobile viewport (`browser_resize` on Playwright; device Emulator on Claude in Chrome — never a resized desktop window).

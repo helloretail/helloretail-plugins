@@ -69,8 +69,9 @@ if you want to be explicit.
 | `browser-login` | Gets the Playwright browsers logged in to Hello Retail: one saved login shared by every worker, so any number of sessions QA in parallel. Runs when a login check fails or on a new machine. |
 | `plugin-feedback` | Sends the plugin team a gap report (customer, goal, what failed, suggested MCP or skill fix) when a tool fails or a step has no tool or skill. Offered automatically at the end of such a task, once per session; asks one question, then sends it with the hello-retail MCP's `feedback_send` tool (no browser, no shell). |
 
-`customer-handoff`, `support-debugging`, `feed-migration`, `shopify-legacy-to-v2` and `customer-analytics-report` are in this
-plugin only; `hello-retail` leaves them out.
+`customer-handoff`, `support-debugging`, `feed-migration`, `shopify-legacy-to-v2`,
+`customer-analytics-report` and `browser-login` are in this plugin only, and so are the Playwright
+servers; `hello-retail` leaves them out and runs its browser steps on Claude in Chrome.
 
 Every skill states what it needs before it starts (usually a storefront URL and a `website-uuid`)
 and asks for anything missing rather than guessing.

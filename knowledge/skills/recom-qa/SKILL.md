@@ -861,7 +861,8 @@ scripts), then judge the differences it lists.
       to the last slide and back
 - [ ] **Prev arrow disabled at start** — visually disabled or hidden on the first slide
 - [ ] **Swipe / drag** — desktop mouse-drag works; test with the automation's drag tool (e.g.
-      Playwright `browser_drag` across the slider). A real finger swipe can't be automated —
+      Playwright `browser_drag` across the slider; on Claude in Chrome the `computer` tool's
+      `left_click_drag`). A real finger swipe can't be automated —
       always record **"swipe — needs manual check"** on the operator list, never PASS and
       never silently omitted
 - [ ] **Mouse-wheel / trackpad scroll as agreed** — whether the boxes should scroll sideways
@@ -872,7 +873,8 @@ scripts), then judge the differences it lists.
       the fact
 - [ ] **Wheel axis matches the shop — vertical scroll over the box must not get trapped** — when
       both sliders scroll with the wheel, test the *vertical* direction separately: hover the HR
-      box and scroll down (Playwright `page.mouse.wheel(0, 600)` with the pointer over the box;
+      box and scroll down (Playwright `page.mouse.wheel(0, 600)` with the pointer over the box; on
+      Claude in Chrome the `computer` tool's `scroll` at the box's coordinates;
       on a trackpad, a two-finger swipe down). On the shop's own slider a vertical wheel keeps
       scrolling the page (Swiper `mousewheel.forceToAxis: true`, the common setting); if the HR
       box instead slides on vertical input too, the cursor is trapped — the page cannot be scrolled

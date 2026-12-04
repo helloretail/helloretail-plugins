@@ -32,7 +32,8 @@ Offer it **once per session, at the end of the task** (not mid-step), when any o
 | A skill was wrong | The skill named a field or selector that does not exist; a step had to be skipped |
 
 Do **not** offer it for: the operator's own typo or wrong UUID, the MCP needing `/mcp`
-authorization, a browser that is not logged in (that is `browser-login`), or a customer-site
+authorization, a browser that is not logged in (that is the login check in
+`${CLAUDE_PLUGIN_ROOT}/docs/browser-login.md`), or a customer-site
 problem that is not the plugin's.
 
 If the operator asked for feedback themselves, skip the question in Step 2 — they already said yes.

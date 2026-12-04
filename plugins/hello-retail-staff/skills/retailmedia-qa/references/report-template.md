@@ -11,7 +11,7 @@ QA surface: [url] (source: description dd/mm | comment by <author> dd/mm | opera
 Prior reports for this domain: [file + date | none found (searches run)]
 Campaign gate: [ACTIVE | REVIEW only — banners visible to the QA session only | no banner campaign — rendered items SKIPPED]
 Delivery mode: [...]. Navigation: [full page loads | SPA].
-Backend: [Playwright headed, HR login present/absent, consent: "only necessary" chosen / HR consent-gated → operator allowed accept, ...]
+Backend: [Playwright headed / Claude in Chrome, HR login present/absent, consent: "only necessary" chosen / HR consent-gated → operator allowed accept, ...]
 Comments: [read in Chrome oldest-first | read via ClickUp MCP only (N comments + M replies) — silent truncation not ruled out]
 Coverage: N/N manifest items accounted for (X PASS, Y FAIL, Z WARN, Q KNOWN, … ) — `coverage-retail-media-[date].md`. Counts derived from the `VERDICT: <X>` line suffixes.
 Per-viewport coverage: 1440 ✅/❌ · 1024 ✅/❌ · 820 (tablet) ✅/❌ · 375 (mobile) ✅/❌

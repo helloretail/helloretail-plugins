@@ -28,6 +28,6 @@ Plugins here:
 
 | Plugin | What it holds |
 |---|---|
-| [`hello-retail/`](./hello-retail/) | **Managed.** The skills that build and QA Hello Retail designs and feeds, the knowledge skill, the wiki they read (`docs/wiki/`), the `hello-retail` + `playwright` MCP servers, and the dashboard-guard hook. For customers and their developers. |
-| [`hello-retail-staff/`](./hello-retail-staff/) | **Managed, for Hello Retail staff.** Everything in `hello-retail`, from the same source, plus the skills only staff can run: the customer hand-off document, support-ticket debugging, V1 and legacy Shopify feed migration, and the customer analytics report. Installed in place of `hello-retail`, never next to it. |
+| [`hello-retail/`](./hello-retail/) | **Managed.** The skills that build and QA Hello Retail designs and feeds, the knowledge skill, the wiki they read (`docs/wiki/`), the `hello-retail` MCP server, and the dashboard-guard hook. No local server: the browser is Claude in Chrome. For customers and their developers. |
+| [`hello-retail-staff/`](./hello-retail-staff/) | **Managed, for Hello Retail staff.** Everything in `hello-retail`, from the same source, plus the skills only staff can run: the customer hand-off document, support-ticket debugging, V1 and legacy Shopify feed migration, the customer analytics report, and the Playwright browser servers with their setup skill. Installed in place of `hello-retail`, never next to it. |
 | [`hello-retail-rest-api/`](./hello-retail-rest-api/) | **Unmanaged.** The skills that document Hello Retail's public REST APIs — Search, Recommendations, Pages and the four tracking endpoints — so a customer's own frontend calls them correctly. Builds no design and writes no configuration. |

@@ -5,7 +5,8 @@ models:
 
 - **`hello-retail`** — the *managed* path: the skills that build and QA Hello Retail Search,
   Recommendations, Pages, newsletter and triggered-email designs as drafts, the feed-setup
-  skills, the Hello Retail knowledge base, and the MCP server configs those skills depend on.
+  skills, the Hello Retail knowledge base, and the `hello-retail` MCP server config. It starts
+  no local server; storefront checks run in your own Chrome through Claude in Chrome.
 - **`hello-retail-staff`** — the same managed plugin for Hello Retail's own team, built from
   the same source: everything in `hello-retail`, plus the skills only staff can run (customer
   hand-off document, support-ticket debugging, feed migration, analytics report) and the
