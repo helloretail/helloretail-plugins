@@ -1,9 +1,9 @@
 # Handing a build off
 
-**The rule: a build ends with a hand-off the operator can act on and a record that outlives the
-chat. Chat is not a record.**
+**The rule: a build ends with a hand-off the operator can act on and, where the plugin has the
+`customer-handoff` skill, a record that outlives the chat.**
 
-Shared by the developer skills. The stage name and what each product adds (dashboard fields to
+Shared by the developer skills; the feed and QA skills use *The record*. The stage name and what each product adds (dashboard fields to
 fill, placement divs, capture-back) are in the skill's own hand-off step.
 
 ## In the hand-off message
@@ -21,12 +21,18 @@ fill, placement divs, capture-back) are in the skill's own hand-off step.
    it took, what the operator corrected (categories, not quotes), and whether anything landed in
    `${CLAUDE_PLUGIN_ROOT}/docs/wiki/cheat-sheets/` as a result.
 
-## The record — `customer-handoff`
+## The record
 
-Run `customer-handoff` (`../skills/customer-handoff/SKILL.md`) in **record mode**, with the stage
-the skill names. It is mandatory: do not ask whether to, and do not skip it. The provenance
-lines, MISSING DATA, the keys and every customer-specific decision go into the customer's living
-hand-off document under `output/handoffs/` (local for now).
+What goes on record: the provenance lines, MISSING DATA, the keys, a QA run's verdicts and fix
+plan, and every customer-specific decision. Look for `customer-handoff` in your skill list — it
+ships in the `hello-retail-staff` plugin and not in `hello-retail`.
+
+- **It is there:** run it in **record mode**, with the stage the calling skill names. It is
+  mandatory: do not ask whether to, and do not skip it. It writes the customer's living hand-off
+  document under `output/handoffs/` (local for now).
+- **It is not there:** no hand-off document is written, and nothing is to be installed. The
+  hand-off message, or the QA report, is the record: check that it carries everything named
+  above, then go on. Do not report the missing skill as a gap.
 
 ## Then
 

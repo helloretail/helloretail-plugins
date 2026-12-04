@@ -334,8 +334,9 @@ Follow qa-checklists Step 4 with these specifics. Use `references/report-templat
   page where a targeted banner isn't relevant is `Placed: N/A — not relevant here`, not ❌. The operator
   ticks the card from this table.
 - **Handoff fix plan** per FAIL (design key, the exact rule/line, proposed fix marked hypothesis
-  until verified, which developer skill or customer action applies it, how to verify). Then run
-  `customer-handoff` in record mode, as the other QA skills do.
+  until verified, which developer skill or customer action applies it, how to verify). Then write
+  the hand-off record, as the other QA skills do (`${CLAUDE_PLUGIN_ROOT}/docs/hand-off.md` →
+  *The record*).
 - Close with a chat summary: verdict per domain, findings by severity, the campaign-gate caveat,
   report paths.
 - **Then close the browser.** After the last report is saved — and when the run stops midway —

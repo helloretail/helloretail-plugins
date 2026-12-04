@@ -113,7 +113,8 @@ What each piece is for, and the rule attached to it:
 
 ### Two plugins from one source
 
-`hello-retail` and `hello-retail-staff` carry the same skills, wiki, shared docs and hooks. An
+`hello-retail` and `hello-retail-staff` are built from the same skills, wiki, shared docs and
+hooks; `hello-retail` leaves out the skills only staff can run (`excludeSkills`). An
 installed plugin gets only its own folder, and a path that climbs out of it with `..` is refused
 by the plugin directory, so the two cannot share files at run time. They share a **source**
 instead:

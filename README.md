@@ -6,9 +6,10 @@ models:
 - **`hello-retail`** — the *managed* path: the skills that build and QA Hello Retail Search,
   Recommendations, Pages, newsletter and triggered-email designs as drafts, the feed-setup
   skills, the Hello Retail knowledge base, and the MCP server configs those skills depend on.
-- **`hello-retail-staff`** — the same managed plugin for Hello Retail's own team: the same
-  skills, knowledge base and hooks, built from the same source, with the Playwright browser
-  servers staff use for parallel and mobile storefront checks.
+- **`hello-retail-staff`** — the same managed plugin for Hello Retail's own team, built from
+  the same source: everything in `hello-retail`, plus the skills only staff can run (customer
+  hand-off document, support-ticket debugging, feed migration, analytics report) and the
+  Playwright browser servers staff use for parallel and mobile storefront checks.
 - **`hello-retail-rest-api`** — the *unmanaged* path: the skills that document Hello Retail's
   public REST APIs, so a customer's own frontend calls them correctly. It builds no Hello Retail
   design and writes no configuration.

@@ -109,9 +109,8 @@ Call `feeds_create` with:
 ### Step 5 — Confirm
 
 Report the feed ID and state. Feeds are always left `INACTIVE` — never activate a feed
-unless the user explicitly asks. Then run `customer-handoff` (`../customer-handoff/SKILL.md`; record mode, stage `setup-data`; mandatory — do not ask whether to, do not skip): the feed ID, the source type and every
-non-obvious transform (why it exists, when it can go) belong in the customer's living hand-off
-document under `output/handoffs/` (local for now).
+unless the user explicitly asks. Then write the hand-off record (`${CLAUDE_PLUGIN_ROOT}/docs/hand-off.md` → *The record*: `customer-handoff` in record mode where the plugin has it; stage `setup-data`; mandatory — do not ask whether to, do not skip): the feed ID, the source type and every
+non-obvious transform (why it exists, when it can go) belong in it.
 
 ---
 

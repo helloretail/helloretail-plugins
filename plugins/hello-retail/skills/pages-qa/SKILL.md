@@ -345,8 +345,8 @@ report and apply the Handoff fix plan." After the fix plan come an **Appendix �
 (candidate findings investigated and dismissed, one line each with the evidence — never in the
 findings list) and, last, **Session notes** (the run's own tooling / setup problems — never
 findings, never counted); the shared section rules are in `../qa-checklists/SKILL.md` Step 4.
-Then run `customer-handoff` (`../customer-handoff/SKILL.md`; record mode, stage `pages`; mandatory — do not ask whether to, do not skip)
-so the verdicts and the fix plan land in the customer's living hand-off document under `output/handoffs/` (local for now).
+Then write the hand-off record (`${CLAUDE_PLUGIN_ROOT}/docs/hand-off.md` → *The record*: `customer-handoff` in record mode where the plugin has it; stage `pages`; mandatory — do not ask whether to, do not skip)
+so the verdicts and the fix plan are on record.
 
 **Then close the browser.** After the last report is saved — and when the run stops midway —
 call `browser_close` on every `playwright*` server the run used, subagent workers included:

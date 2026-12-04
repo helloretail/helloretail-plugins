@@ -2,7 +2,13 @@
   "canonical": "hello-retail",
   "plugins": {
     "hello-retail": {
-      "excludeSkills": []
+      "excludeSkills": [
+        "customer-analytics-report",
+        "customer-handoff",
+        "feed-migration",
+        "shopify-legacy-to-v2",
+        "support-debugging"
+      ]
     },
     "hello-retail-staff": {
       "excludeSkills": []

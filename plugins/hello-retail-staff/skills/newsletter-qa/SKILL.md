@@ -309,8 +309,7 @@ what to change, in which file/marker, routed to newsletter-developer or
 triggered-email-developer
 ```
 
-Then run `customer-handoff` (`../customer-handoff/SKILL.md`; record mode, stage `newsletter` (lane N) or `triggered-emails` (lane T); mandatory — do not ask whether to, do not skip) so the verdict and the fix plan land in
-the customer's living hand-off document under `output/handoffs/` (local for now).
+Then write the hand-off record (`${CLAUDE_PLUGIN_ROOT}/docs/hand-off.md` → *The record*: `customer-handoff` in record mode where the plugin has it; stage `newsletter` (lane N) or `triggered-emails` (lane T); mandatory — do not ask whether to, do not skip) so the verdict and the fix plan are on record.
 
 ## Tips from the first probe (2026-09-07)
 

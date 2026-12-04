@@ -9,7 +9,7 @@ description: >
   plugin's hook or a skill says to offer feedback, or when someone says "send feedback",
   "report this to the plugin team", "tell the team the MCP can't do this", "log this gap",
   "this skill is missing something". Trigger even with no details — the conversation holds them.
-  Does NOT answer support tickets (support-debugging) or fix the gap itself.
+  Does NOT answer support tickets or fix the gap itself.
 ---
 
 # Plugin feedback

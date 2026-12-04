@@ -30,7 +30,7 @@
       "name": "hello-retail-staff",
       "displayName": "Hello Retail (staff)",
       "source": "./plugins/hello-retail-staff",
-      "description": "For Hello Retail staff: the hello-retail plugin's skills, knowledge base and hooks from the same source, with the Playwright browser servers for parallel and mobile storefront checks. Install it in place of hello-retail, not next to it.",
+      "description": "For Hello Retail staff: everything in the hello-retail plugin from the same source, plus the staff-only skills (customer hand-off document, support-ticket debugging, feed migration, analytics report) and the Playwright browser servers for parallel and mobile storefront checks. Install it in place of hello-retail, not next to it.",
       "category": "ecommerce",
       "keywords": [
         "hello-retail",

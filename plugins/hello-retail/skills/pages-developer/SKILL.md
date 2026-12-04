@@ -448,9 +448,8 @@ hierarchies use the `$`-separated encoding (`kids$shoes` = Kids > Shoes).
    (`../qa-checklists/references/pages.md`): native-reference survey first, the
    test-div browser probe from the pages cheat sheet, four widths (1440/1024/820/375),
    worst-case tiles, measured verdicts. A FAIL verdict is a successful QA run.
-8. **Hand-off record.** Run `customer-handoff` (`../customer-handoff/SKILL.md`; record mode, stage `pages`; mandatory — do not ask whether to, do not skip) so the design keys, filters/sorting decisions and any
-   workaround land in the customer's living hand-off document under `output/handoffs/` (local for now;
-   `${CLAUDE_PLUGIN_ROOT}/docs/hand-off.md` → *The record — `customer-handoff`*).
+8. **Hand-off record.** Write the hand-off record (`${CLAUDE_PLUGIN_ROOT}/docs/hand-off.md` → *The record*: `customer-handoff` in record mode where the plugin has it; stage `pages`; mandatory — do not ask whether to, do not skip) so the design keys, filters/sorting decisions and any
+   workaround are on record.
 
 ## API (JSON) workflow
 

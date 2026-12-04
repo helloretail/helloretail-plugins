@@ -1798,9 +1798,8 @@ defect; capture that knowledge while you have it:
 The plan **proposes, never applies** — the QA skills stay read-only; the fixer session owns
 the write path and its gates.
 
-**Then run `customer-handoff` (`../customer-handoff/SKILL.md`; record mode, stage `<the feature's stage>`; mandatory — do not ask whether to, do not skip).** A QA report is one task's evidence; the
-customer's living hand-off document under `output/handoffs/` (local for now) is the record across tasks —
-it takes the verdicts, the fix plan as open items, and the brief's Decisions / Declined /
+**Then write the hand-off record (`${CLAUDE_PLUGIN_ROOT}/docs/hand-off.md` → *The record*: `customer-handoff` in record mode where the plugin has it; stage `<the feature's stage>`; mandatory — do not ask whether to, do not skip).** A QA report is one task's evidence; the
+record across tasks takes the verdicts, the fix plan as open items, and the brief's Decisions / Declined /
 Known-open with their author + date.
 
 **Then close the browser.** After the last report is saved — and when the run stops midway —

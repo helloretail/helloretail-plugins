@@ -1,8 +1,9 @@
 # hello-retail-staff
 
-Hello Retail for AI agents, for **Hello Retail's own team**. It carries the same skills,
-knowledge base and hooks as the [`hello-retail`](../hello-retail/) plugin, built from the same
-source, and keeps the Playwright browser servers for parallel and mobile storefront checks.
+Hello Retail for AI agents, for **Hello Retail's own team**. It carries everything in the
+[`hello-retail`](../hello-retail/) plugin, built from the same source, plus the skills only
+staff can run, and keeps the Playwright browser servers for parallel and mobile storefront
+checks.
 Customers and their developers install `hello-retail`.
 
 **Install one of the two, never both.** With both enabled every skill loads twice and the
@@ -56,15 +57,20 @@ if you want to be explicit.
 | `tile-extractor` | Surveys a live category page and converts the storefront product card into a Hello Retail Liquid tile. Invoked by the builders above. |
 | `feed-setup` | Creates a V2 product feed from a feed URL: schema inspection, field mapping, transformation code, created INACTIVE. |
 | `feed-migration` | Ports a legacy V1 crawler spec to a V2 feed, preserving the business logic. |
+| `shopify-legacy-to-v2` | Moves a feed off the legacy Shopify feed helper to the V2 helper while storing the same product data. |
 | `search-qa` · `recom-qa` · `pages-qa` | Full pre-handoff QA of one feature: a rendered pass on the storefront plus a code pass on the design, walked against the master checklists, with screenshots for every FAIL. |
 | `retailmedia-qa` | Pre-handoff QA of Retail Media banners: a code pass on every banner-hosting Search / Recom / Pages design (isBanner branch, `hr-b-image`, banner size, placeholder) plus a rendered pass on desktop, tablet and mobile (placement incl. 404 and sidecart, one box per page by load order, image size, link, crop, tile fit), mapped to the card's banner checklists. Read-only. |
 | `newsletter-qa` | QA of a Newsletter Content tile (through the real renderer) and Triggered Email designs (local Liquid harness). Read-only. |
 | `qa-checklists` | The master QA catalogue by feature (Setup & Data, Product Tile, Recommendations, Search, Pages, Retail Media, Newsletter) and the shared QA procedure the per-feature skills run on. |
 | `customer-handoff` | Writes or updates the customer's living hand-off document under `output/handoffs/` (local for now; company → website, one file per website): platform and theme, the ClickUp card with project owner / developer / CSM and dates, the stage plan derived from the sold features, onboarding performance for management (per-stage ledger, running snapshot, closing figures), the configuration snapshot per feature, every unique case and its solution, decisions, open items, and anonymised learnings for the wiki. Runs automatically at the end of every developer, feed and QA skill; two modes: record a stage, close the onboarding. Read-only towards ClickUp and the dashboard. |
 | `support-debugging` | Triages a pasted support ticket before investigating it: confirms the website and the feature (both arrive unverified), checks the cause against the MCP capability matrix, rules out the known false positives (logged-in reporter, failing feed, content type not enabled), and widens the scope the mail understated. Ends in a hand-back, a request for what's missing, or a draft fix. |
+| `customer-analytics-report` | Generates a branded PDF analytics report for a customer — Search, Recommendations, Pages and Product Agent results — from live data. |
 | `hello-retail-knowledge` | Answers any Hello Retail question from `docs/wiki/`, citing the page. |
 | `browser-login` | Gets the Playwright browsers logged in to Hello Retail: one saved login shared by every worker, so any number of sessions QA in parallel. Runs when a login check fails or on a new machine. |
 | `plugin-feedback` | Sends the plugin team a gap report (customer, goal, what failed, suggested MCP or skill fix) when a tool fails or a step has no tool or skill. Offered automatically at the end of such a task, once per session; asks one question, then sends it with the hello-retail MCP's `feedback_send` tool (no browser, no shell). |
+
+`customer-handoff`, `support-debugging`, `feed-migration`, `shopify-legacy-to-v2` and `customer-analytics-report` are in this
+plugin only; `hello-retail` leaves them out.
 
 Every skill states what it needs before it starts (usually a storefront URL and a `website-uuid`)
 and asks for anything missing rather than guessing.

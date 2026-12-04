@@ -310,9 +310,9 @@ the dashboard is only the fallback when the MCP tools are unavailable. **Do not
 write into the wiki unless the operator explicitly asks** — the wiki holds the
 shared default, not per-customer outputs.
 
-Then run `customer-handoff` in record mode, stage `newsletter` — mandatory, as
-`${CLAUDE_PLUGIN_ROOT}/docs/hand-off.md` → *The record — `customer-handoff`* says — so the design key, the feed fields used and any
-customer-specific decision are in the customer's hand-off document.
+Then write the hand-off record, stage `newsletter` — mandatory, as
+`${CLAUDE_PLUGIN_ROOT}/docs/hand-off.md` → *The record* says (`customer-handoff` in record mode where the plugin has it) — so the design key, the feed fields used and any
+customer-specific decision are on record.
 
 Last, close the browser: call `browser_close` on every `playwright*` server the
 inspection used — also when the build stopped midway

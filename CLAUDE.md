@@ -10,8 +10,10 @@ Node.js is used only for `scripts/validate.mjs` and markdownlint.
 - Three plugins, two integration models. `plugins/hello-retail/` and
   `plugins/hello-retail-staff/` are the **managed** ones — designs Hello Retail hosts and
   renders, written through the MCP as REVIEW drafts. `hello-retail` is for customers and their
-  developers; `hello-retail-staff` is for Hello Retail's own team. They carry the same skills,
-  wiki and hooks, built from one source (`knowledge/`, below).
+  developers; `hello-retail-staff` is for Hello Retail's own team. They are built from one
+  source (`knowledge/`, below): the same wiki, docs and hooks, and the same text for every skill
+  both have. `hello-retail` leaves out the five skills only staff can run — `customer-handoff`,
+  `support-debugging`, `feed-migration`, `shopify-legacy-to-v2`, `customer-analytics-report`.
   `plugins/hello-retail-rest-api/` is the **unmanaged** one — pure documentation of the public
   REST APIs (`core.helloretail.com/serve/…`) for a customer's own frontend; it builds no design
   and writes no configuration, so the draft-only and dashboard-automation rules below do not
@@ -51,6 +53,12 @@ Node.js is used only for `scripts/validate.mjs` and markdownlint.
 - The managed plugins carry the same text. Do not write a customer or a staff variant of a
   skill; what differs between the two plugins lives in the files edited in place (`.mcp.json`,
   `plugin.json`, `README.md`).
+- A skill only Hello Retail staff can run — it needs `internal_*` MCP tools or Hello Retail's own
+  systems — is listed under `hello-retail` → `excludeSkills` in `knowledge/plugins.json`, so it
+  ships in `hello-retail-staff` only. A skill both plugins carry never points at such a skill by
+  path, and names it only as optional ("where the plugin has it"); what to do without it is
+  written once, in `knowledge/docs/` (`hand-off.md` → *The record* for `customer-handoff`). A wiki
+  page that names one says it is in `hello-retail-staff`.
 - In `knowledge/`, write the plugin's name as `hello-retail` (`mcp__plugin_hello-retail_…`,
   `hello-retail:<skill>`); the sync puts each plugin's own name in its copy.
 - Do not bump `plugin.json` → `version` by hand unless a specific version is wanted: the
@@ -164,7 +172,7 @@ owns the whole file. Your PR only ever adds one file under `changelog.d/`.
 The repository is public. Merging to `main` publishes: the Release workflow bumps the version,
 rolls the changelog, tags and cuts a GitHub Release carrying that version's notes.
 
-`hello-retail` and `hello-retail-staff` carry the same skills and both ship the Playwright
-browser servers. `hello-retail` is being prepared for Anthropic's plugin directory, where the
+`hello-retail` and `hello-retail-staff` both ship the Playwright browser servers; `hello-retail`
+already leaves out the five staff-only skills. `hello-retail` is being prepared for Anthropic's plugin directory, where the
 browser is Claude in Chrome and no local server is allowed; staff keep Playwright in
 `hello-retail-staff`.
