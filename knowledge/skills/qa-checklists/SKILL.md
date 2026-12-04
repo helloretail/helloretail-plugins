@@ -778,8 +778,11 @@ available, so resolve it up front:
   return the image inline in the conversation but do not write a file to disk. Verified
   directly (re-verified 2026-07-14): `save_to_disk: true` attaches the image to the chat turn
   and produces no file discoverable anywhere on disk (checked common locations — Downloads,
-  app-support/cache dirs, `/tmp`). Don't assume a future tool version behaves differently
-  without re-checking; don't claim a screenshot is saved unless you've confirmed the file
+  app-support/cache dirs, `/tmp`). **Re-checked 2026-12:** in the Claude desktop app the result
+  of a `screenshot` or `zoom` call names the saved image file, and the file is there (a `zoom`
+  of the failing region is a PNG). So read the tool result: a file path that exists on disk is
+  a capture you can copy into `QA/[customer]/screenshots/`; no path means context-only. Never
+  claim a screenshot is saved unless you've confirmed the file
   exists. **However, Claude in Chrome CAN persist files via the GIF-export recipe** — see
   Evidence screenshots below — so a Chrome-only session still produces on-disk evidence.
 - **Claude in Chrome + Playwright both connected** — run the rendered pass on Claude in Chrome
@@ -1241,7 +1244,11 @@ run that read no HR tiles or matched no products (`hrTiles` / `overlayTiles` 0, 
 as a pass. HR tiles the price script lists as not compared are not covered either — add the
 category pages that hold them, or check those tiles by hand. They need the Playwright backend (its
 `page` object; two of them open a second tab); on Claude in Chrome, do the same checks by hand on
-more tiles than usual and say so in Session notes.
+more tiles than usual and say so in Session notes: price text and computed styles with
+`javascript_tool` on each page (return arrays, not strings), and the tracking requests with
+`read_network_requests` — called once before the real `computer` click, it then lists each
+`/serve/collect/…` request with its method and status, not its payload
+(`${CLAUDE_PLUGIN_ROOT}/docs/browser-login.md` → *Claude in Chrome — measured limits*).
 
 | Script | Covers | Run it |
 |---|---|---|
@@ -1355,7 +1362,10 @@ Two methods exist; both work, pick by what's connected:**
      `QA/[customer]/screenshots/` themselves (`AskUserQuestion`, header *Screenshots*: *Moved
      — continue* / *Can't move them*; no option marked recommended); only after both fail fall back to
      `not persisted — <reason>`.
-- **Plain claude-in-chrome / Control Chrome captures are context-only.** `computer` screenshots
+- **Plain claude-in-chrome / Control Chrome captures are context-only unless the tool result
+  names a saved file.** Where it does (see the preflight above), `cp` that file into
+  `QA/[customer]/screenshots/` under the evidence name and confirm it exists — simpler than the
+  GIF recipe. Where it does not, `computer` screenshots
   return the image inline and write **no file** — gone when the session ends. Only if BOTH
   file methods are unavailable (no Playwright and the GIF export fails), set
   the finding's Screenshot field to `not persisted — browser tool has no file output`, and say

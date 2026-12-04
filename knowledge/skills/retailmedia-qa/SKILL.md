@@ -230,8 +230,10 @@ weight; the network log is too noisy). Keep logic in the script files and return
 **On Claude in Chrome** the three files do not run — they are Playwright code files
 (`${CLAUDE_PLUGIN_ROOT}/docs/browser-login.md` → *Code files*). Take the same per-banner
 measurements by hand on each page and viewport with `javascript_tool` (`getBoundingClientRect`,
-`naturalWidth` / `naturalHeight`, `getComputedStyle`), capture every box that carries a banner
-with the GIF-export recipe, and walk the sidecart paths with real `computer` clicks. Record B10
+`naturalWidth` / `naturalHeight`, `getComputedStyle`; return objects, not long strings), capture
+every box that carries a banner (`../qa-checklists/SKILL.md` → *Evidence screenshots*), and walk
+the sidecart paths with real `computer` clicks, reading the cart requests with
+`read_network_requests` called once before the click. Record B10
 (the pre-init flash) as SKIPPED: it needs a script injected before the page loads. Say in the
 report that the measurements were taken by hand.
 

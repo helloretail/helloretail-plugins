@@ -103,6 +103,6 @@ carry HR cart tracking (Output Rule #11):
 - **React reconciliation removes foreign DOM injected inside its tree.** When testing/harnessing
   a tile on the live page, append it to `document.body` (fixed-position) — like the real HR
   overlay — never inside the React-managed grid.
-- On the Claude in Chrome fallback, the `javascript_tool` blocks outputs containing URLs/query
-  strings; return structural summaries and sliced data per the SKILL.md extraction snippets
-  (Playwright's `browser_evaluate` has no such restriction).
+- On Claude in Chrome, the `javascript_tool` blocks values that hold a query string and cuts
+  every string at 1,000 characters; return objects and arrays per the SKILL.md extraction
+  snippets, never one long string (Playwright's `browser_evaluate` has no such restriction).

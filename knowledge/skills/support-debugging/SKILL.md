@@ -115,7 +115,7 @@ team's standing decision and it is the same in every skill.
 | | Tools | Notes |
 |---|---|---|
 | **Playwright** (default) | `mcp__plugin_hello-retail_playwright__browser_*`, workers `…_playwright-NN__browser_*` | Shipped in the plugin's `.mcp.json`. Isolated session seeded from the saved Hello Retail login; `browser_resize` gives real mobile viewports. Tools missing or session logged out → the `browser-login` skill sets it up (`${CLAUDE_PLUGIN_ROOT}/docs/browser-login.md`). **Never type credentials yourself** |
-| **Claude in Chrome** (fallback) | `mcp__claude-in-chrome__*` | Drives the operator's own Chrome; macOS only, needs the extension. `javascript_tool` blocks output containing URLs. Mobile: ask the operator to open the device Emulator — never resize their window |
+| **Claude in Chrome** (fallback) | `mcp__claude-in-chrome__*` | Drives the operator's own Chrome; needs the extension. `javascript_tool` blocks query-string values and cuts strings at 1,000 characters (`${CLAUDE_PLUGIN_ROOT}/docs/browser-login.md` → *Surveying a storefront*). Mobile: ask the operator to open the device Emulator — never resize their window |
 
 Common actions: navigate → `browser_navigate` / `navigate`; read the DOM → `browser_snapshot` /
 `get_page_text`; run a snippet → `browser_evaluate` / `javascript_tool`; click → `browser_click` /

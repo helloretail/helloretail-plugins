@@ -8,6 +8,13 @@
   hand-off document under `output/handoffs/`. The hand-off message or the QA report is the record.
 - `qa-checklists` no longer says Claude in Chrome is unavailable on Windows.
 
+### Fixed
+
+- `tile-extractor` on Claude in Chrome no longer captures a tile cut off after 1 000 characters,
+  and no longer mistakes an image's `sizes` attribute for a URL.
+- `newsletter-qa` on Claude in Chrome opens the rendered test email over a local address; the
+  file path it used before does not open there.
+
 ### Removed
 
 - The Playwright browser servers and the `browser-login` skill that installed Node.js and

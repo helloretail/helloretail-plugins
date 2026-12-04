@@ -87,17 +87,43 @@ swatches and add-to-cart forms are rendered by JavaScript that a plain HTTP fetc
 | Load a page | `browser_navigate` | `navigate` |
 | Read the rendered DOM | `browser_snapshot` | `get_page_text` / `read_page` |
 | Locate elements | `browser_snapshot` / `browser_evaluate` | `find` |
-| Run a snippet | `browser_evaluate` | `javascript_tool` (needs the `tabId`; blocks output that contains URLs) |
+| Run a snippet | `browser_evaluate` | `javascript_tool` (needs the `tabId`; see *Claude in Chrome — measured limits* below) |
 | Hover | `browser_hover` | `computer` |
 | Real (trusted) click | `browser_click` | `computer` |
-| Screenshot to a file | `browser_take_screenshot` | the GIF-export recipe in `../skills/qa-checklists/SKILL.md` → "Evidence screenshots" |
-| Network requests | `browser_network_requests` | `read_network_requests` |
-| Console messages | `browser_console_messages` | `read_console_messages` |
+| Screenshot to a file | `browser_take_screenshot` | `computer` `screenshot` / `zoom` when the result names the saved file, else the GIF-export recipe — `../skills/qa-checklists/SKILL.md` → "Evidence screenshots" |
+| Network requests | `browser_network_requests` | `read_network_requests` — call it once **before** the action |
+| Console messages | `browser_console_messages` | `read_console_messages` — call it once **before** the action |
 | Press a key | `browser_press_key` | `computer` (key) |
 | Drag | `browser_drag` | `computer` (left_click_drag) |
 | Mouse wheel | `page.mouse.wheel` in a code file | `computer` (scroll) |
-| Mobile viewport | `browser_resize` to a real mobile size | ask the operator to open the device **Emulator** — never resize that browser window |
+| Mobile viewport | `browser_resize` to a real mobile size | ask the operator to open the device **Emulator**; `resize_window` stops at about 500 px |
 | Run a `scripts/*.js` code file | `browser_run_code_unsafe` | not possible — see *Code files* below |
+
+**Claude in Chrome — measured limits** (live run, 2026-12, Shopify demo store). Clicks, hovers,
+key presses, wheel scrolls and drags sent with the `computer` tool are real, trusted input. What
+differs from Playwright:
+
+- **`javascript_tool` cuts every string at 1,000 characters** and marks the cut `[TRUNCATED]`.
+  Return an object or an array, never `JSON.stringify(...)` or one long string: a list of 39
+  tile nodes comes back whole as an array and is cut after 12 as a JSON string.
+- **`javascript_tool` replaces a value with `[BLOCKED: Cookie/query string data]`** when it
+  looks like a query string or cookie — an image `src` with `?v=…`, and sometimes a slice of
+  raw HTML. A plain path or URL without a query passes. Tokenise URL attributes before
+  returning markup (`tile-extractor`'s `collect()` does), and never read a blocked value as
+  "the attribute is empty".
+- **Network and console tracking start at the first `read_network_requests` /
+  `read_console_messages` call.** Call each once before the click you want to observe, and
+  reload the page to see what it requests while loading. A request is listed with its URL,
+  method and status — not its payload.
+- **`resize_window` goes down to about 500 px and no further** (asking for 375 or 390 gives
+  500), and a first call on a maximised window may not take. Read `window.innerWidth` back
+  after every resize. 600 px and wider is reliable; a phone width needs the operator's device
+  Emulator.
+- **A `file://` URL cannot be opened.** Serve the folder on localhost instead
+  (`python3 -m http.server 8765 --bind 127.0.0.1` from that folder, then
+  `http://127.0.0.1:8765/<file>`), and stop the server when the check is done.
+- **A screenshot is a file only when the tool result names its path.** Check the file exists
+  before linking it.
 
 - **The reference is the shop's own product grid** — the paginated category grid. Never a
   third-party recommendation widget, and never a tile inside a Hello Retail box (`.aw-item`,
@@ -119,7 +145,9 @@ only**.
 
 On Claude in Chrome do not try to run one, and do not rewrite it on the fly. Each skill says,
 next to the script, what to do there: the same check by hand on more samples than usual, with
-`javascript_tool` for the measurements and the `computer` tool for real clicks and key presses.
+`javascript_tool` for the measurements and the `computer` tool for real clicks and key presses
+(a listener installed with `javascript_tool` records what a real click, key press or scroll did;
+read it back afterwards).
 Say in the report or the hand-off which checks were done by hand. A check that cannot be done by
 hand is recorded as SKIPPED with that reason, never as a pass.
 

@@ -17,8 +17,10 @@ What this skill adds:
   `mcp__claude-in-chrome__*`. If the session is logged out, the operator logs in themselves
   (`${CLAUDE_PLUGIN_ROOT}/docs/browser-login.md` → *Login check*) — never type credentials
   yourself.
-- Claude in Chrome's `javascript_tool` blocks output containing URLs — the `collect()` snippet in
-  `survey-snippets.md` already works around that.
+- Claude in Chrome's `javascript_tool` cuts every string at 1,000 characters and blocks values
+  that look like a query string, so a snippet returns an object or an array, never one long
+  string — the `collect()` snippet in `survey-snippets.md` does. The measured limits are in
+  `${CLAUDE_PLUGIN_ROOT}/docs/browser-login.md` → *Surveying a storefront*.
 
 ## When the browser work is done
 

@@ -226,9 +226,12 @@ banner by its real button).
    the condition in a scratch copy and rerun; do not grade it.
 3. Open the `file://` output in Playwright, `browser_resize` to **600** and **390** wide,
    `browser_take_screenshot` each to `QA/[customer]/screenshots/te-<trigger>-<width>.png`.
-   On Claude in Chrome: open the same `file://` URL (if the extension cannot open a local
-   file, ask the operator to open it in that Chrome), have the operator set each width in the
-   device Emulator, and capture with the GIF-export recipe in `../qa-checklists/SKILL.md`.
+   On Claude in Chrome a `file://` URL cannot be opened: serve the folder on localhost
+   (`python3 -m http.server 8765 --bind 127.0.0.1` from `QA/<customer>/`), open
+   `http://127.0.0.1:8765/te-<trigger>-voucher-on.html`, and stop the server afterwards.
+   `resize_window` reaches 600 wide (check `window.innerWidth`) but stops at about 500, so the
+   390 capture needs the operator's device Emulator. Capture as
+   `../qa-checklists/SKILL.md` → *Evidence screenshots* says.
 4. Walk Part C3 on the screenshots, one verdict per item, fixture named.
 
 ### Step 5 — Compare with the customer's tile (Part D)
