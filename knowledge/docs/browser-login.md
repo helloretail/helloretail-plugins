@@ -1,0 +1,130 @@
+# Browser login for storefront checks
+
+The rendered passes of the QA skills, the storefront survey in `tile-extractor`, and any draft
+preview need a real browser. Draft (REVIEW / INTERNAL_REVIEW) Search, Recommendations and Pages
+designs only render on a storefront when that browser is **logged in to
+[my.helloretail.com](https://my.helloretail.com)**. Nothing in this plugin handles credentials:
+the login is always a person's own action in a browser window.
+
+## Backends, in order of preference
+
+1. **Playwright** — only in Claude Code running on the operator's own computer. In Claude chat,
+   Cowork or a cloud session there is no Playwright backend and it cannot be set up from there
+   (the shell is a sandbox, not their computer): start at 2. The `playwright*` servers are the
+   ones in this plugin's `.mcp.json`. `playwright` (the
+   default) and the workers `playwright-01` … `playwright-10` run **isolated, headed** Chrome
+   sessions seeded from one saved login, `~/.hr-auth.json` (`%USERPROFILE%\.hr-auth.json` on
+   Windows). Every Claude Code session gets its own browser, so any number of QA runs can go in
+   parallel with no profile locks. `playwright-profile` opens the shared persistent profile the
+   login is done in; it is single-instance and only for logging in. The saved login and the
+   Node + Playwright install the servers launch from are produced once per machine by the
+   `browser-login` skill; until then the servers show as failed in `/mcp`.
+2. **Claude in Chrome** (`mcp__claude-in-chrome__*`) — drives your own Chrome, where the Hello
+   Retail login usually already exists. Use it when no `playwright*` worker exposes tools and
+   the setup cannot be run right now. Screenshots there are context-only; persist evidence files
+   with the GIF-export recipe in `../skills/qa-checklists/SKILL.md` → "Evidence screenshots".
+3. **The Claude Code in-app Browser pane** — last resort. It has no Hello Retail login, so
+   draft designs will not render and the on-site widget is missing. Record the downgrade in the
+   QA report and mark widget-gated checks as SKIPPED unless the operator logs in inside the pane.
+
+Try every live `playwright*` worker before calling Playwright unavailable: one dark worker
+does not mean the fleet is down.
+
+## Login check — a precondition, run before any HR-gated browser work
+
+1. Navigate to `https://my.helloretail.com/`.
+2. Look only at the URL the page ended on. A redirect into `/auth/…` — the sign-in page,
+   `/auth/signin` (`signin.html` on older builds) — means **logged out**. Any other
+   my.helloretail.com page — the dashboard, or a redirect to `/supervisor/…` (supervisor
+   accounts) — means **logged in**.
+3. Logged out on the Playwright backend → stop the task and run the `browser-login` skill: it
+   diagnoses (`check-hr-auth`), refreshes the saved login from the shared profile
+   (`refresh-hr-auth`), or has the operator log in themselves in a window they can see. Never
+   ask for or type credentials, and never put a time limit on the login: the window stays
+   open, untouched, until the operator says they are done. Logged out on Claude in Chrome → ask the operator to log in in
+   their Chrome, wait for their confirmation, re-run the probe.
+4. Resume the task exactly where it stopped. On the Playwright backend, if a browser was already
+   open when the login was refreshed, `browser_close` it first — the next action opens a fresh
+   session that loads the new login.
+5. Leave my.helloretail.com immediately. Nothing under `/supervisor/…` or `/company/…` is ever
+   read, clicked or screenshotted — those pages are off-limits to automation (the bundled
+   `hooks/hooks.json` blocks navigation there), and everything dashboard-side goes through the
+   `hello-retail` MCP. On the Playwright backend delete unread the `page-*.yml` snapshot and
+   `session-*/` log the probe wrote under the worker's `QA/screenshots/…` folder.
+
+If the operator cannot log in, run the pass anyway and record every widget-gated check as
+**SKIPPED — not logged in to Hello Retail**, as `qa-checklists` Step 3 describes.
+
+## First page on each storefront domain
+
+Run the **first-load popup sweep** from `../skills/qa-checklists/SKILL.md`: accept the
+cookie/consent banner by clicking its real button (declining or deleting the overlay leaves Hello
+Retail blocked and looks like a broken implementation), close newsletter and discount popups
+without entering anything, and answer region pickers with the market under work — then check the
+URL did not redirect. Prices, lazy images and Hello Retail itself are often consent-gated, so a
+banner that was swept away without an answer gives a wrong reading of the page. The `playwright`
+server and its workers run isolated sessions, so the sweep is repeated in every new session;
+only `playwright-profile` and Claude in Chrome remember the answers.
+
+## Surveying a storefront
+
+**A storefront is read in a real browser, always.** Tiles, prices, sale and stock states,
+swatches and add-to-cart forms are rendered by JavaScript that a plain HTTP fetch never runs.
+
+- **Never `WebFetch`, `curl` or any other HTTP client** for a storefront page. They return the
+  pre-render skeleton: a tile with blank prices, missing states or the wrong DOM.
+- **Backend:** Playwright first, Claude in Chrome when no `playwright*` worker exposes tools
+  (the order above). The same in every skill.
+
+| Task | Playwright | Claude in Chrome |
+|---|---|---|
+| Load a page | `browser_navigate` | `navigate` |
+| Read the rendered DOM | `browser_snapshot` | `get_page_text` / `read_page` |
+| Locate elements | `browser_snapshot` / `browser_evaluate` | `find` |
+| Run a snippet | `browser_evaluate` | `javascript_tool` (needs the `tabId`; blocks output that contains URLs) |
+| Hover | `browser_hover` | `computer` |
+| Real (trusted) click | `browser_click` | `computer` |
+| Mobile viewport | `browser_resize` to a real mobile size | ask the operator to open the device **Emulator** — never resize that browser window |
+
+- **The reference is the shop's own product grid** — the paginated category grid. Never a
+  third-party recommendation widget, and never a tile inside a Hello Retail box (`.aw-item`,
+  `[data-aw_source]`, `#aw-box-…`).
+- **Neither browser is connected** → do not fetch the page yourself. Ask the operator to enable
+  one (Playwright: the one-time `browser-login` setup; Claude in Chrome: the extension), or to
+  paste the rendered tile HTML from DevTools — one full product card, and ideally a sale and a
+  sold-out one.
+- **Only the customer's public storefront is driven.** No page under my.helloretail.com, apart
+  from the login check above.
+
+## Close the browser when the work is done
+
+A `playwright*` server keeps its headed Chrome open until `browser_close` is called on it or the
+Claude Code session ends. Windows left open pile up, ignore Cmd-Q and block a macOS restart or
+shutdown until they are force quit. So every task that drove a Playwright browser ends with this
+step:
+
+1. When the browser work is finished — the survey is done, the last screenshot is on disk, the
+   report or reply is written — call `browser_close` on **every** `playwright*` server the task
+   opened a browser on: `playwright`, each `playwright-NN` worker, and `playwright-profile`.
+2. **Also when the task stops midway** — a failed step, a blocked login, the operator cancelling.
+   Close first, then report.
+3. **Subagents:** a subagent calls `browser_close` on its own worker before it returns. The
+   session that started it then closes every worker it handed out again, so a subagent that
+   failed or was stopped leaves nothing open.
+4. **Not mid-run.** Closing discards the session's consent cookie and on-site widget state, so
+   close once, at the end. A skill that another skill invoked (`tile-extractor` from a
+   `*-developer` skill, a QA skill run as self-QA after a build) leaves the browser to its caller;
+   the last skill of the run closes it.
+5. **Login exception:** while the operator is logging in on `playwright-profile`, leave that
+   window open. Close it only after the login check has passed in it — `browser-login` step 3 —
+   and before `refresh-hr-auth` saves the login.
+
+This applies to the Playwright backend only. Claude in Chrome is the operator's own browser —
+never close it.
+
+## Output
+
+Screenshots and reports are written to `QA/<customer>/…` **in the current working directory**;
+the Playwright servers also write their own snapshots and session logs under `QA/screenshots/`
+(one sub-folder per worker). Open Claude Code in one dedicated folder for QA work (for example
+`~/HR-QA`) and keep that folder out of version control — the reports name customers.

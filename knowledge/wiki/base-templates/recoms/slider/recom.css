@@ -1,0 +1,95 @@
+/* ==========================================================================
+   CUSTOM_STYLING_BLOCK slot — stays empty.
+   The recom box is injected into the live storefront, so the customer's own
+   theme CSS styles the copied tile. Only two kinds of rule may ever be added
+   below this line, both by the recom-developer skill: prev/next arrow and
+   box-shell parity (shell chrome, not tile), and a theme rule restated
+   verbatim, rescoped to #hello-retail-{{ key }}, when it provably cannot
+   reach the slider. Never a rule that re-creates the tile's look.
+   ========================================================================== */
+{{ CUSTOM_STYLING_BLOCK }}
+
+/* ==========================================================================
+   BASE SCAFFOLD — team-canonical. Styles the default tile classes, the
+   swiper prev/next buttons, and the Retail Media (banner) markup.
+   Keep across all customers; tune values per design rather than rewriting.
+   ========================================================================== */
+#hello-retail-{{ key }} .hr-product {
+	height: 100%;
+	border: 1px solid #aaa;
+	text-align: center;
+	margin: 10px 5px;
+}
+#hello-retail-{{ key }} .hr-image {
+	height: 250px;
+	background-repeat: no-repeat;
+	background-size: contain;
+	background-position: center top;
+	margin: 10px 10px;
+}
+#hello-retail-{{ key }} .hr-title {
+	font-weight: bold;
+	min-height: 2.4em;
+	line-height: 1.2em;
+}
+#hello-retail-{{ key }} .hr-price {}
+#hello-retail-{{ key }} .hr-old-price {
+	color: #aaa;
+	text-decoration: line-through;
+}
+#hello-retail-{{ key }} a {
+	text-decoration: none;
+	color: #000;
+}
+/* Styled prev/next buttons */
+#hello-retail-{{ key }} .swiper-button-prev,
+#hello-retail-{{ key }} .swiper-button-next {
+	color: #000;
+	top: calc((100% - 44px)/2) !important;
+	background-color: white;
+	width: 40px;
+	height: 40px;
+	border-radius: 100%;
+	box-shadow: 0px 0px 5px 1px #bbb;
+	transition: 0.2s;
+	opacity: 0.5;
+}
+#hello-retail-{{ key }} .swiper-button-prev:hover,
+#hello-retail-{{ key }} .swiper-button-next:hover {
+	opacity: 1;
+}
+#hello-retail-{{ key }} .swiper-button-prev::after,
+#hello-retail-{{ key }} .swiper-button-next::after {
+	font-size: 20px;
+	font-weight: 600;
+}
+#hello-retail-{{ key }} .swiper-button-prev {
+	left: 5px;
+	padding-right: 3px;
+}
+#hello-retail-{{ key }} .swiper-button-next {
+	right: 5px;
+	padding-left: 3px;
+}
+/* Prevent clicks on disabled arrow entering product page */
+#hello-retail-{{ key }} .swiper-button-prev.swiper-button-disabled,
+#hello-retail-{{ key }} .swiper-button-next.swiper-button-disabled {
+	pointer-events: auto;
+	opacity: 0.5 !important;
+}
+/* RM code */
+#hello-retail-{{ key }} .hr-b-container {
+	display: inline-block;
+	width: 100%;
+	height: 100%;
+}
+#hello-retail-{{ key }} .hr-b-image {
+	width: 100%;
+	height: 100%;
+	background-position: center;
+	background-size: cover;
+	background-repeat: no-repeat;
+}
+#hello-retail-{{ key }} .swiper-slide {
+	height: unset !important;
+}

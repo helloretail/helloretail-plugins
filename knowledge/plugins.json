@@ -1,0 +1,11 @@
+{
+  "canonical": "hello-retail",
+  "plugins": {
+    "hello-retail": {
+      "excludeSkills": []
+    },
+    "hello-retail-staff": {
+      "excludeSkills": []
+    }
+  }
+}

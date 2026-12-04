@@ -1,0 +1,25 @@
+{
+  "name": "hello-retail-staff",
+  "displayName": "Hello Retail (staff)",
+  "version": "1.68.1",
+  "description": "For Hello Retail staff: the same skills, knowledge base and hooks as the hello-retail plugin, built from one source, with the Playwright browser servers for parallel and mobile storefront checks. Skills build and QA Search, Recommendations, Pages, newsletter and triggered-email designs as REVIEW drafts and set up product feeds via the hello-retail MCP.",
+  "author": {
+    "name": "Hello Retail D&TS",
+    "email": "support@helloretail.com"
+  },
+  "homepage": "https://github.com/helloretail/helloretail-plugins",
+  "repository": "https://github.com/helloretail/helloretail-plugins",
+  "license": "MIT",
+  "keywords": [
+    "hello-retail",
+    "ecommerce",
+    "site-search",
+    "product-recommendations",
+    "product-feeds",
+    "liquid",
+    "qa",
+    "knowledge-base",
+    "staff",
+    "playwright"
+  ]
+}

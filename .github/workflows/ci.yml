@@ -30,6 +30,11 @@ jobs:
 
       - run: npm ci
 
+      # skills/, docs/ and hooks/ of the managed plugins are copies of knowledge/. A copy that was
+      # edited by hand, or a source change committed without `npm run sync`, fails here.
+      - name: Generated plugin folders match knowledge/
+        run: npm run sync:check
+
       # Structural checks + `claude plugin validate --strict` (pulled via npx, see scripts/validate.mjs)
       - name: Validate
         run: npm run validate
@@ -54,8 +59,9 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
-      # Provenance frontmatter, links, orphans and customer-identifiable data under
-      # plugins/*/docs/wiki. markdownlint skips the wiki on purpose; this is its gate.
+      # Provenance frontmatter and customer-identifiable data in knowledge/wiki; links, orphans
+      # and skill paths in each plugin's copy. markdownlint skips the wiki on purpose; this is
+      # its gate.
       - run: npm run lint:wiki
 
   lint-changelog:

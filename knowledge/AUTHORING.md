@@ -5,7 +5,7 @@ The team standard for writing a skill. It's written so two audiences can use it:
 - **A person** following the steps by hand, and
 - **Claude** — you can say *"use the authoring playbook in `AUTHORING.md` to scaffold a `recom-self-qa` skill"* and Claude will follow this doc to generate the folder, `SKILL.md`, and reference files.
 
-The reference example throughout is [`hr-feed-setup/`](./hr-feed-setup/) — read its `SKILL.md` alongside this; it's the cleanest example of the structure we want. For the catalogue of existing skills and how teammates run them, see the [README](./README.md).
+The reference example throughout is [`hr-feed-setup/`](./skills/feed-setup/) — read its `SKILL.md` alongside this; it's the cleanest example of the structure we want. For the catalogue of existing skills and how teammates run them, see the plugin [README](../plugins/hello-retail/README.md).
 
 ## 0. Decide whether it should be a skill at all
 
@@ -22,13 +22,13 @@ If you're adding real, durable, procedural value, continue.
 Kebab-case, named for the *job to be done*, not the feature:
 
 ```
-plugins/hello-retail/skills/<skill-name>/
+knowledge/skills/<skill-name>/
   SKILL.md            # required — frontmatter + agent-facing body
   references/         # optional — deep detail loaded only when needed
     <platform>.md
 ```
 
-> **Edit here, ship by version bump.** `plugins/hello-retail/skills/<name>/` is the source of truth — there is no generated mirror. Every shipped change bumps `plugins/hello-retail/.claude-plugin/plugin.json` → `version` (see the repo CONTRIBUTING.md).
+> **Edit under `knowledge/`, then sync.** `knowledge/skills/<name>/` is the source of truth. `npm run sync` copies it into `plugins/hello-retail/skills/` and `plugins/hello-retail-staff/skills/`; those copies are committed with the source and never edited by hand. Both plugins carry the same text — do not write a customer or a staff variant of a skill. Every shipped change bumps each plugin's `version`; the Release workflow does that after merge (see the repo CONTRIBUTING.md).
 
 ## 2. Write the frontmatter — this is the most important part
 
@@ -114,8 +114,10 @@ Keep `SKILL.md` scannable. Anything long or platform-specific — per-platform q
 
 ## 7. Register and ship
 
-1. Add a row to the [README](./README.md)'s **Available** table (skill, role, when to use).
-2. Bump `version` in `plugins/hello-retail/.claude-plugin/plugin.json` (minor for a new skill).
+1. Add a row to the skill table of each plugin README that carries the skill
+   ([`hello-retail`](../plugins/hello-retail/README.md), [`hello-retail-staff`](../plugins/hello-retail-staff/README.md)).
+   A skill only one plugin should carry goes on the other's `excludeSkills` list in `knowledge/plugins.json`.
+2. Run `npm run sync`, and add a release note to each plugin's `changelog.d/`. Title the PR `feat: …` (minor for a new skill); the Release workflow bumps the versions.
 3. Commit on a branch and open a PR. Once merged, every installed machine gets it on its next marketplace update.
 
 ## Minimal template to copy

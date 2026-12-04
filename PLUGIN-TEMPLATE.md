@@ -12,7 +12,7 @@ Where it sits among the other documents:
 |---|---|
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Repo ground rules, the PR flow, how versions are bumped |
 | **PLUGIN-TEMPLATE.md** (this file) | The full shape of a plugin and of the marketplace around it, and why each piece is there |
-| [plugins/hello-retail/AUTHORING.md](plugins/hello-retail/AUTHORING.md) | How to write one skill well — the detailed playbook |
+| [knowledge/AUTHORING.md](knowledge/AUTHORING.md) | How to write one skill well — the detailed playbook |
 | [CLAUDE.md](CLAUDE.md) | The rules Claude Code applies while editing here, including the release-notes format |
 
 Rules marked **CI** are enforced by `npm run check` (`scripts/validate.mjs` plus markdownlint)
@@ -39,12 +39,14 @@ started. Each entry says whether it can be copied as is.
 ```
 .claude-plugin/marketplace.json   the marketplace manifest: name, owner, list of plugins  (adapt)
 plugins/                          one directory per plugin                                 (content)
+knowledge/                        source shared by plugins that carry the same skills      (content; only when two plugins share)
+scripts/sync-plugins.mjs          copies knowledge/ into those plugins; `--check` is the CI gate  (copy with knowledge/)
 plugins/README.md                 one-table index of the plugins in this repo              (adapt)
 scripts/validate.mjs              structural checks + `claude plugin validate --strict`    (copy; review FORBIDDEN_TRACKED)
 scripts/bump-version.mjs          bumps changed plugins' versions after merge              (copy)
 scripts/changelog.mjs             collects `changelog.d/` fragments, rolls them to `## <version>`  (copy)
 scripts/changelog-lint.mjs        release-note gate: fragment format, no `## Unreleased` in CHANGELOG.md   (copy)
-scripts/wiki-lint.mjs             docs/wiki gate: provenance frontmatter, links, orphans, customer data  (copy)
+scripts/wiki-lint.mjs             wiki gate: frontmatter and customer data in knowledge/wiki, links and orphans in each copy  (copy)
 .github/workflows/ci.yml          validate · markdown lint · wiki lint · shellcheck · secret scan · version preview  (copy)
 .github/workflows/release.yml     on main: bump → roll fragments into changelog → commit → tag → GitHub Release  (copy; adapt the marketplace name in the release body)
 .github/CODEOWNERS                who reviews what                                         (adapt)
@@ -79,7 +81,7 @@ plugins/<plugin-name>/
 ├── README.md                REQUIRED  what the plugin is for, install, the skill table, what it needs   CI (warning)
 ├── CHANGELOG.md             REQUIRED  released history; written by release.yml, never by hand      (release.yml owns it)
 ├── changelog.d/             REQUIRED  release notes, one new .md file per PR + a README on the format
-├── AUTHORING.md             recommended  the skill playbook for this plugin
+├── AUTHORING.md             recommended  the skill playbook (here: knowledge/AUTHORING.md, shared by both managed plugins)
 ├── skills/
 │   └── <skill-name>/
 │       ├── SKILL.md         REQUIRED  frontmatter name (== directory) + description + body        CI
@@ -101,13 +103,46 @@ What each piece is for, and the rule attached to it:
 | `README.md` | For whoever installs the plugin — a customer or a Hello Retail colleague: what it does, how to install, one table of skills, what it needs (MCPs, browsers, runtimes), the rules the skills follow, a short layout block. | Keep the skill table current — adding a skill adds a row. |
 | `CHANGELOG.md` | The released history. The Release workflow writes it and nobody else — a PR never touches it. | Hand-editing it is what makes every second open PR conflict, and after a release the edit lands in the published section instead. **CI** |
 | `changelog.d/` | The release notes for the next version: one new `.md` file per PR, named after the branch, plus a `README.md` explaining the format. A new file per PR is why concurrent PRs never conflict here. | Only `### Added / Changed / Fixed / Removed`, one bullet per user-visible change, skill name first, no paths, no PR numbers, no customer data. Format in `CLAUDE.md` → "Release notes". **CI** |
-| `AUTHORING.md` | The team standard for writing a skill in this plugin, usable by a person or by Claude. | Ship it inside the plugin so it travels with the skills it describes. |
+| `AUTHORING.md` | The team standard for writing a skill in this plugin, usable by a person or by Claude. | Keep it beside the skills' source. For the managed plugins that is `knowledge/AUTHORING.md`. |
 | `skills/<skill>/SKILL.md` | The skill: a repeatable, multi-step procedure. | One `SKILL.md` per directory, exactly one level deep — a nested `skills/<a>/…/SKILL.md` is never discovered. **CI** |
 | `skills/<skill>/references/` | Anything long or platform-specific: per-platform quirks, snippet libraries, templates, harness scripts (`.py`, `.rb`, `.js` are fine here). | Loaded only when the body says "read `references/<x>.md` before …". Keeps `SKILL.md` cheap. |
 | `skills/<skill>/scripts/` | Executable helpers the skill tells the operator or the model to run. | `#!/usr/bin/env bash`, `set -euo pipefail`, a header comment with usage, ShellCheck-clean at `warning`. **CI** |
-| `docs/` | Runtime documents: the knowledge base (`docs/wiki/`), setup guides (`docs/browser-login.md`). | The copy here is the source of truth, not a mirror. Skills reach it as `${CLAUDE_PLUGIN_ROOT}/docs/…`. |
+| `docs/` | Runtime documents: the knowledge base (`docs/wiki/`), setup guides (`docs/browser-login.md`). | Skills reach it as `${CLAUDE_PLUGIN_ROOT}/docs/…`. In a plugin that stands alone, the copy here is the source of truth. In `hello-retail` and `hello-retail-staff` it is generated from `knowledge/` — see below. |
 | `.mcp.json` | MCP servers the plugin needs, registered on install. | Public URLs and home-relative paths only. No tokens — auth happens on first use (`/mcp`). Must parse. **CI** |
 | `hooks/hooks.json` | Hard policy the model cannot talk itself out of, e.g. a deny on browser automation against an admin dashboard. | A hook enforces a rule that already exists in prose; it does not replace the prose. Must parse. **CI** |
+
+### Two plugins from one source
+
+`hello-retail` and `hello-retail-staff` carry the same skills, wiki, shared docs and hooks. An
+installed plugin gets only its own folder, and a path that climbs out of it with `..` is refused
+by the plugin directory, so the two cannot share files at run time. They share a **source**
+instead:
+
+```
+knowledge/
+├── wiki/          → plugins/<plugin>/docs/wiki/
+├── docs/          → plugins/<plugin>/docs/
+├── skills/        → plugins/<plugin>/skills/
+├── hooks/         → plugins/<plugin>/hooks/
+├── AUTHORING.md   the skill playbook (not copied)
+└── plugins.json   which plugins are built, and the skills each one leaves out
+```
+
+- `npm run sync` (`scripts/sync-plugins.mjs`) writes the copies; they are committed, because
+  Claude Code and the plugin directory install straight from the repository.
+- `skills/`, `docs/` and `hooks/` in those plugins are generated and never edited by hand.
+  `npm run sync:check` fails when they differ from the source. **CI**
+- The copy is plain. The one rewrite is the plugin's own name, which Claude Code puts into tool
+  and skill names: in a plugin other than `hello-retail`, `plugin_hello-retail_` becomes
+  `plugin_<plugin>_` and `hello-retail:<skill>` becomes `<plugin>:<skill>`. Write the source with
+  `hello-retail`.
+- What differs between the two plugins is in the files edited in place: `plugin.json`,
+  `.mcp.json`, `README.md`, `changelog.d/`.
+- A plugin may leave skills out (`excludeSkills`). A path that a skill it does carry writes to a
+  skill it does not is an error. **CI**
+- A hook matcher that names a plugin's MCP tools must not hard-code the plugin name
+  (`mcp__(plugin_[a-z0-9-]+_)?playwright…`): a renamed plugin renames its tools, and a matcher
+  that stops matching fails silently.
 
 ## 4. Skill directory in detail
 
@@ -345,8 +380,9 @@ folders in the operator's working directory — `QA/<customer>/`, `QA/screenshot
 - Lint is lenient on purpose: long lines, tabs inside fenced Liquid/JS, inline HTML and multiple
   H1s are allowed because skill bodies are prose for a model. Headings, lists, tables and fences
   still need blank lines around them. **CI**
-- `docs/wiki/**`, `skills/*/references/wiki/**` and every `CHANGELOG.md` are excluded from lint —
-  imported knowledge and release notes are not reformatted to satisfy a linter. The wiki has its own
+- `knowledge/wiki/**` and every `CHANGELOG.md` are excluded from lint —
+  imported knowledge and release notes are not reformatted to satisfy a linter. The generated
+  `skills/` and `docs/` of the managed plugins are excluded too: they are linted once, at the source. The wiki has its own
   gate instead, `scripts/wiki-lint.mjs`: every page opens with `source` / `verified` frontmatter, every
   relative link resolves, no page is orphaned, and nothing customer-identifiable (UUIDs, e-mails, shop
   domains, images) is present. **CI**
@@ -411,7 +447,7 @@ mkdir -p "plugins/$name/.claude-plugin" "plugins/$name/skills" "plugins/$name/do
 5. If the skills read shared knowledge, put it under `docs/` and reference it as
    `${CLAUDE_PLUGIN_ROOT}/docs/…`. If they need MCP servers, add `.mcp.json`. If a rule must be
    enforced rather than asked, add `hooks/hooks.json`.
-6. Copy `AUTHORING.md` from `plugins/hello-retail/` and adapt the example skill and the hard
+6. Copy `knowledge/AUTHORING.md` and adapt the example skill and the hard
    rules to the new domain.
 7. Add the plugin to `.claude-plugin/marketplace.json` under `plugins` with
    `"source": "./plugins/<plugin-name>"`, and a row to `plugins/README.md`.

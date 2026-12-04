@@ -1,7 +1,9 @@
 # hello-retail
 
 Hello Retail for AI agents. It is for Hello Retail customers — and the developers or agencies
-working on their shop — as well as Hello Retail's own team. One plugin with three things in it:
+working on their shop. Hello Retail's own team uses the
+[`hello-retail-staff`](../hello-retail-staff/) plugin, which carries the same skills from the same
+source: install one of the two, never both. One plugin with three things in it:
 
 - **Skills** that build and QA Hello Retail Search, Recommendations, Pages, newsletter and
   triggered-email designs, and set up product feeds — all through the `hello-retail` MCP, all as
@@ -83,13 +85,17 @@ and asks for anything missing rather than guessing.
 
 ```
 .claude-plugin/plugin.json   name, semver version, description
-skills/<skill>/SKILL.md      + references/ scripts/ — paths into the wiki are ${CLAUDE_PLUGIN_ROOT}/docs/wiki/…
-docs/wiki/                   the knowledge base (source of truth — edit here)
-docs/browser-login.md        browser backends and the login check
 .mcp.json                    hello-retail (HTTP) + playwright, playwright-01…10 (isolated, shared login) + playwright-profile
-hooks/hooks.json             dashboard guard
-AUTHORING.md                 how to write a skill for this plugin
+README.md  CHANGELOG.md  changelog.d/
+skills/<skill>/SKILL.md      generated — + references/ scripts/; paths into the wiki are ${CLAUDE_PLUGIN_ROOT}/docs/wiki/…
+docs/wiki/                   generated — the knowledge base
+docs/browser-login.md        generated — browser backends and the login check
+hooks/                       generated — dashboard guard, design-field guard, feedback nudge
+GENERATED.txt                says the same, for anyone who opens the folder first
 ```
 
-Changing anything here means bumping `version` in `.claude-plugin/plugin.json` — see the repo
-[CONTRIBUTING.md](../../CONTRIBUTING.md).
+`skills/`, `docs/` and `hooks/` are **generated**: their source is `knowledge/` at the root of
+the repository, shared with the `hello-retail-staff` plugin. Edit there, run `npm run sync`, commit both —
+CI fails when a generated folder differs from its source. The rest of this folder is edited in
+place. The skill playbook is [`knowledge/AUTHORING.md`](../../knowledge/AUTHORING.md); see the
+repo [CONTRIBUTING.md](../../CONTRIBUTING.md) for versioning and release notes.

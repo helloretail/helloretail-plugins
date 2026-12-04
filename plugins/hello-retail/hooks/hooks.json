@@ -1,13 +1,13 @@
 {
-  "description": "Blocks browser automation against the my.helloretail.com Supervisor and dashboard pages, on every playwright server this plugin ships (playwright, playwright-01…10, playwright-profile — their tools are named mcp__plugin_hello-retail_playwright*__…) and on the other browser backends. Dashboard reads and writes go through the hello-retail MCP; the only sanctioned my.helloretail.com navigation is the login check's read-only probe of the root URL. Also blocks a pages/search/recoms design write that puts a <style> element in a markup field (templateHtml, resultTemplate, inputTemplate, templateCode) — CSS goes only in the stylesheet field. Also nudges the model to offer the plugin-feedback skill: a standing rule at session start, and a reminder on the first failed Hello Retail tool or skill call of a session.",
+  "description": "Blocks browser automation against the my.helloretail.com Supervisor and dashboard pages, on every playwright server this plugin ships (playwright, playwright-01…10, playwright-profile — their tools are named mcp__plugin_hello-retail_playwright*__…; the matcher accepts any plugin name) and on the other browser backends. Dashboard reads and writes go through the hello-retail MCP; the only sanctioned my.helloretail.com navigation is the login check's read-only probe of the root URL. Also blocks a pages/search/recoms design write that puts a <style> element in a markup field (templateHtml, resultTemplate, inputTemplate, templateCode) — CSS goes only in the stylesheet field. Also nudges the model to offer the plugin-feedback skill: a standing rule at session start, and a reminder on the first failed Hello Retail tool or skill call of a session.",
   "hooks": {
     "PreToolUse": [
       {
-        "matcher": "mcp__(plugin_hello-retail_)?playwright[^_]*__browser_(navigate|evaluate|run_code_unsafe)|mcp__claude-in-chrome__(navigate|javascript_tool|browser_batch)|mcp__Claude_Browser__(navigate|javascript_tool|preview_start)|mcp__Control_Chrome__(open_url|execute_javascript)|WebFetch",
+        "matcher": "mcp__(plugin_[a-z0-9-]+_)?playwright[^_]*__browser_(navigate|evaluate|run_code_unsafe)|mcp__claude-in-chrome__(navigate|javascript_tool|browser_batch)|mcp__Claude_Browser__(navigate|javascript_tool|preview_start)|mcp__Control_Chrome__(open_url|execute_javascript)|WebFetch",
         "hooks": [
           {
             "type": "command",
-            "command": "IN=$(cat); if printf \"%s\" \"$IN\" | grep -qiE \"my\\.helloretail\\.com[^\\\"]*(supervisor|company)\"; then echo \"{\\\"hookSpecificOutput\\\":{\\\"hookEventName\\\":\\\"PreToolUse\\\",\\\"permissionDecision\\\":\\\"deny\\\",\\\"permissionDecisionReason\\\":\\\"BLOCKED: my.helloretail.com Supervisor/dashboard pages are off-limits to browser automation. Use the hello-retail MCP for all dashboard reads/writes. The only sanctioned my.helloretail.com navigation is the login-preflight probe of the root URL. Reaching for the dashboard usually means the MCP has no tool for this step: tell the operator, give the manual route, and offer the hello-retail:plugin-feedback report.\\\"}}\"; fi",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/dashboard-guard.sh\"",
             "timeout": 10,
             "statusMessage": "Hello Retail dashboard guard"
           }
