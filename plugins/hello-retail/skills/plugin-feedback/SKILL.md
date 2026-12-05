@@ -5,8 +5,8 @@ description: >
   a step with no hello-retail MCP tool, a tool that errors or cannot do what the step needs, a task
   no skill covers, or a skill instruction that turned out wrong. Writes the report from the
   conversation (which customer, what they were trying to do, what went wrong, what to add to the
-  MCP or skill), asks once, and sends it with the hello-retail MCP's feedback_send tool. Use when the
-  plugin's hook or a skill says to offer feedback, or when someone says "send feedback",
+  MCP or skill), asks once, and sends it with the hello-retail MCP's feedback_send tool. Use when a
+  skill or the plugin's hook says to offer feedback, or when someone says "send feedback",
   "report this to the plugin team", "tell the team the MCP can't do this", "log this gap",
   "this skill is missing something". Trigger even with no details — the conversation holds them.
   Does NOT answer support tickets or fix the gap itself.

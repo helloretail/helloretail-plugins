@@ -62,8 +62,9 @@ public pages (`tile-extractor` run on its own, `newsletter-developer`,
    session that loads the new login.
 5. Once logged in, leave my.helloretail.com immediately (while logged out the tab stays on the
    sign-in page for the operator). Nothing under `/supervisor/…` or `/company/…` is ever
-   read, clicked or screenshotted — those pages are off-limits to automation (the bundled
-   `hooks/hooks.json` blocks navigation there), and everything dashboard-side goes through the
+   read, clicked or screenshotted — those pages are off-limits to automation (where the plugin
+   ships hooks — the staff plugin, in Claude Code — one blocks navigation there; everywhere else
+   this rule is the only guard), and everything dashboard-side goes through the
    `hello-retail` MCP. On the Playwright backend delete unread the `page-*.yml` snapshot and
    `session-*/` log the probe wrote under the worker's `QA/screenshots/…` folder.
 

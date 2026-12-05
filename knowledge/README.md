@@ -2,7 +2,7 @@
 
 The source the two managed plugins are built from. `hello-retail` (customers and their
 developers) and `hello-retail-staff` (Hello Retail's own team) are built from the same skills,
-wiki, shared docs and hooks; `hello-retail` leaves out the skills only staff can run. An installed plugin gets only its own folder, so they cannot share files
+wiki and shared docs; `hello-retail` leaves out the skills only staff can run and the hooks. An installed plugin gets only its own folder, so they cannot share files
 at run time; what they share is written once here and copied into each plugin.
 
 | Here | Becomes, in each plugin | What it is |
@@ -10,9 +10,9 @@ at run time; what they share is written once here and copied into each plugin.
 | `wiki/` | `docs/wiki/` | The knowledge base — the source of truth |
 | `docs/` | `docs/` | Behaviour the skills share: browser login, design writes, hand-off, asking the operator |
 | `skills/` | `skills/` | One folder per skill: `SKILL.md`, `references/`, `scripts/` |
-| `hooks/` | `hooks/` | `hooks.json` and the scripts it runs |
+| `hooks/` | `hooks/` — in `hello-retail-staff` only | `hooks.json` and the scripts it runs. `hello-retail` ships no hooks: the plugin directory refuses command hooks, so there the rule in the skill text is the only guard |
 | `AUTHORING.md` | not copied | The skill playbook |
-| `plugins.json` | not copied | Which plugins are built, and the skills each one leaves out |
+| `plugins.json` | not copied | Which plugins are built, the skills each one leaves out, and whether it carries `hooks/` |
 
 ## Changing something
 

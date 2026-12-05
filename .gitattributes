@@ -29,7 +29,6 @@ package-lock.json                              linguist-generated
 # Built from knowledge/ by scripts/sync-plugins.mjs: review the source, not the copies
 plugins/hello-retail/skills/**                 linguist-generated
 plugins/hello-retail/docs/**                   linguist-generated
-plugins/hello-retail/hooks/**                  linguist-generated
 plugins/hello-retail-staff/skills/**           linguist-generated
 plugins/hello-retail-staff/docs/**             linguist-generated
 plugins/hello-retail-staff/hooks/**            linguist-generated

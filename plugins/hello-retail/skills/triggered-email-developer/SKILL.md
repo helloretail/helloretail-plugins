@@ -104,8 +104,8 @@ report on this was already sent this session.
 
 **Never open my.helloretail.com in a browser** (Playwright, Claude in Chrome, any other) to
 paste or save a design, not even with the operator's say-so. Dashboard work is the operator's.
-In Claude Code a plugin hook blocks it; in Claude chat and Cowork nothing does, so this rule is
-the only guard.
+Where the plugin ships hooks (the staff plugin, in Claude Code) one blocks it; everywhere else
+nothing does, so this rule is the only guard.
 
 ## Resources
 

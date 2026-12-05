@@ -12,10 +12,9 @@ source with the staff-only skills added: install one of the two, never both. One
 - **The knowledge base** (`docs/wiki/`) — how the platform works, per-platform install nuance,
   base templates, code cheat-sheets, translations, glossary — and a knowledge skill that answers
   questions from it with citations.
-- **The configuration the skills need**: the `hello-retail` MCP server (OAuth on first use) and
-  a hook that blocks browser automation against the Hello Retail dashboard. The plugin starts no
-  local server and installs nothing; storefront checks run in your own Chrome through the
-  Claude in Chrome extension.
+- **The configuration the skills need**: the `hello-retail` MCP server (OAuth on first use).
+  The plugin starts no local server, runs no hooks and installs nothing; storefront checks run in
+  your own Chrome through the Claude in Chrome extension.
 
 ## Install
 
@@ -77,8 +76,8 @@ and asks for anything missing rather than guessing.
    `QA/` and `output/` in your working directory; keep those folders out of version control.
 3. **The no-dashboard-automation rule** — no browser automation against my.helloretail.com, not
    the Supervisor UI and not the customer dashboard. Everything dashboard-side goes through the
-   `hello-retail` MCP; the bundled hook enforces it. The single exception is the read-only
-   login probe of the root URL.
+   `hello-retail` MCP. This plugin ships no hook, so the rule in the skills is the guard. The
+   single exception is the read-only login probe of the root URL.
 
 ## Layout
 
@@ -89,11 +88,10 @@ README.md  CHANGELOG.md  changelog.d/
 skills/<skill>/SKILL.md      generated — + references/ scripts/; paths into the wiki are ${CLAUDE_PLUGIN_ROOT}/docs/wiki/…
 docs/wiki/                   generated — the knowledge base
 docs/browser-login.md        generated — browser backends and the login check
-hooks/                       generated — dashboard guard, design-field guard, feedback nudge
 GENERATED.txt                says the same, for anyone who opens the folder first
 ```
 
-`skills/`, `docs/` and `hooks/` are **generated**: their source is `knowledge/` at the root of
+`skills/` and `docs/` are **generated**: their source is `knowledge/` at the root of
 the repository, shared with the `hello-retail-staff` plugin. Edit there, run `npm run sync`, commit both —
 CI fails when a generated folder differs from its source. The rest of this folder is edited in
 place. The skill playbook is [`knowledge/AUTHORING.md`](../../knowledge/AUTHORING.md); see the

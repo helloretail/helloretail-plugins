@@ -11,10 +11,11 @@ Node.js is used only for `scripts/validate.mjs` and markdownlint.
   `plugins/hello-retail-staff/` are the **managed** ones — designs Hello Retail hosts and
   renders, written through the MCP as REVIEW drafts. `hello-retail` is for customers and their
   developers; `hello-retail-staff` is for Hello Retail's own team. They are built from one
-  source (`knowledge/`, below): the same wiki, docs and hooks, and the same text for every skill
+  source (`knowledge/`, below): the same wiki and docs, and the same text for every skill
   both have. `hello-retail` leaves out the six skills only staff can run — `customer-handoff`,
   `support-debugging`, `feed-migration`, `shopify-legacy-to-v2`, `customer-analytics-report`,
-  `browser-login` — and ships no Playwright server: its browser is Claude in Chrome.
+  `browser-login` — and ships no Playwright server and no hooks: its browser is Claude in
+  Chrome, and the plugin directory refuses command hooks.
   `plugins/hello-retail-rest-api/` is the **unmanaged** one — pure documentation of the public
   REST APIs (`core.helloretail.com/serve/…`) for a customer's own frontend; it builds no design
   and writes no configuration, so the draft-only and dashboard-automation rules below do not
@@ -23,11 +24,13 @@ Node.js is used only for `scripts/validate.mjs` and markdownlint.
 - `knowledge/` — the source the managed plugins are built from, edited once: `wiki/` (the
   knowledge base, the source of truth), `skills/<skill>/SKILL.md`, `docs/` (behaviour the skills
   share, e.g. `browser-login.md`), `hooks/` (`hooks.json` and its scripts), `AUTHORING.md` (the
-  skill playbook), and `plugins.json` (which plugins are built, and which skills each leaves out).
+  skill playbook), and `plugins.json` (which plugins are built, which skills each leaves out, and
+  whether it carries `hooks/` — only `hello-retail-staff` does).
 - `plugins/hello-retail/`, `plugins/hello-retail-staff/` — the managed plugins. Edited in place:
   `.claude-plugin/plugin.json` (name == directory, semver `version`), `.mcp.json`, `README.md`,
-  `changelog.d/`. **Generated, never edited:** `skills/`, `docs/` (including `docs/wiki/`) and
-  `hooks/` — `GENERATED.txt` in each plugin says so.
+  `changelog.d/`. **Generated, never edited:** `skills/`, `docs/` (including `docs/wiki/`) and,
+  in `hello-retail-staff`, `hooks/` — `GENERATED.txt` in each plugin says so. `hello-retail` has
+  no `hooks/` folder, and the sync check fails if one appears.
 - `scripts/sync-plugins.mjs` — copies `knowledge/` into each managed plugin (`npm run sync`).
   The copy is plain; the only rewrite is the plugin's own name in tool and skill names
   (`plugin_hello-retail_…`, `hello-retail:<skill>`) for a plugin that is not `hello-retail`.
@@ -174,9 +177,11 @@ The repository is public. Merging to `main` publishes: the Release workflow bump
 rolls the changelog, tags and cuts a GitHub Release carrying that version's notes.
 
 `hello-retail` is being prepared for Anthropic's plugin directory: its `.mcp.json` holds only the
-`hello-retail` HTTP server, it installs nothing, and its browser is Claude in Chrome.
-`hello-retail-staff` keeps the Playwright servers and the `browser-login` skill that sets them
-up. A skill both plugins carry therefore words every browser step for both backends: the
+`hello-retail` HTTP server, it ships no hooks, it installs nothing, and its browser is Claude in
+Chrome. `hello-retail-staff` keeps the Playwright servers, the `browser-login` skill that sets
+them up, and the hooks. A rule a hook enforces is therefore always written in the skill text as
+well — in `hello-retail` the text is the only guard — and shared text never promises that a hook
+will block something: it says "where the plugin ships hooks". A skill both plugins carry therefore words every browser step for both backends: the
 Playwright tool "where the plugin ships it", and the Claude in Chrome route — never a setup or
 install instruction (`knowledge/docs/browser-login.md` is the one place that says which browser
 a plugin has). The eight Playwright code files under `skills/*/scripts/*.js` still have only a

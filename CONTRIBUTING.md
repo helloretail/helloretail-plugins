@@ -12,10 +12,10 @@
 3. **No secrets.** MCP configs may reference `${HOME}`-style paths and public URLs only. Auth
    state (`.hr-auth.json`), tokens and `.env` files never enter the repo.
 4. **One source of truth.** The two managed plugins, `hello-retail` and `hello-retail-staff`,
-   are built from the same skills, wiki, shared docs and hooks; `hello-retail` leaves out the
-   skills only staff can run (`excludeSkills` in `knowledge/plugins.json`). Their source is `knowledge/`; edit there,
+   are built from the same skills, wiki and shared docs; `hello-retail` leaves out the
+   skills only staff can run and the hooks (`excludeSkills` and `hooks` in `knowledge/plugins.json`). Their source is `knowledge/`; edit there,
    run `npm run sync`, and commit the source and the copies together. `skills/`, `docs/` and
-   `hooks/` inside those two plugins are generated — never edit them, CI fails when they differ
+   `hooks/` (staff only) inside those two plugins are generated — never edit them, CI fails when they differ
    from the source. Everything else (`plugin.json`, `.mcp.json`, `README.md`, `changelog.d/`, and
    all of `hello-retail-rest-api`) is edited in place. Both managed plugins carry the same text:
    do not write a customer or a staff variant of a skill.

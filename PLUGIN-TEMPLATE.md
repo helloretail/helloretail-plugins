@@ -113,8 +113,9 @@ What each piece is for, and the rule attached to it:
 
 ### Two plugins from one source
 
-`hello-retail` and `hello-retail-staff` are built from the same skills, wiki, shared docs and
-hooks; `hello-retail` leaves out the skills only staff can run (`excludeSkills`). An
+`hello-retail` and `hello-retail-staff` are built from the same skills, wiki and shared docs;
+`hello-retail` leaves out the skills only staff can run (`excludeSkills`) and the hooks
+(`"hooks": false` — the plugin directory refuses command hooks). An
 installed plugin gets only its own folder, and a path that climbs out of it with `..` is refused
 by the plugin directory, so the two cannot share files at run time. They share a **source**
 instead:
@@ -124,9 +125,9 @@ knowledge/
 ├── wiki/          → plugins/<plugin>/docs/wiki/
 ├── docs/          → plugins/<plugin>/docs/
 ├── skills/        → plugins/<plugin>/skills/
-├── hooks/         → plugins/<plugin>/hooks/
+├── hooks/         → plugins/<plugin>/hooks/        (not into a plugin with "hooks": false)
 ├── AUTHORING.md   the skill playbook (not copied)
-└── plugins.json   which plugins are built, and the skills each one leaves out
+└── plugins.json   which plugins are built, the skills each one leaves out, whether it has hooks
 ```
 
 - `npm run sync` (`scripts/sync-plugins.mjs`) writes the copies; they are committed, because

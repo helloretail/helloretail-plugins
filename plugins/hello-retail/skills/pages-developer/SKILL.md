@@ -406,7 +406,7 @@ hierarchies use the `$`-separated encoding (`kids$shoes` = Kids > Shoes).
    `templateJs`), against the last verified copy. First, `grep -n -i '<style' <templateHtml
    file>` must print nothing: new CSS lives in `templateCss` only, never in a `<style>` block
    in `templateHtml` (`${CLAUDE_PLUGIN_ROOT}/docs/design-writes.md` → *Each language in its
-   own field*; the plugin's hook denies the write otherwise). Then ask the `Push` gate: *Push as
+   own field*; nothing but this check stops the write unless the plugin ships hooks). Then ask the `Push` gate: *Push as
    draft* / *Don't push*, *Other* for changes, neither recommended
    (`${CLAUDE_PLUGIN_ROOT}/docs/design-writes.md` → *The sequence*, steps 4–5). *Don't push* ends
    without a write; *Other* carries a change — make it, show the new diff, ask again.

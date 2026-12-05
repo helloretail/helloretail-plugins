@@ -30,6 +30,9 @@
 - The Playwright browser servers and the `browser-login` skill that installed Node.js and
   Playwright are no longer in `hello-retail`. The plugin starts no local server and installs
   nothing. Hello Retail staff keep both in `hello-retail-staff`.
+- `hello-retail` no longer runs hooks. The block on browser automation against the Hello Retail
+  dashboard and the check that keeps `<style>` out of a design's markup are now rules the skills
+  follow, not calls the plugin refuses. `hello-retail-staff` keeps the hooks.
 - `customer-handoff`, `support-debugging`, `feed-migration`, `shopify-legacy-to-v2` and
   `customer-analytics-report` are no longer in `hello-retail`: they do Hello Retail staff work and
   need tools only staff have. Staff install `hello-retail-staff` in place of this plugin to keep them.

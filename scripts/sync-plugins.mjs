@@ -15,6 +15,8 @@
  * `knowledge/plugins.json` lists the plugins built this way:
  *   canonical       the plugin whose name the source is written with (`hello-retail`)
  *   excludeSkills   skill directories a plugin does not carry
+ *   hooks           false for a plugin that carries no hooks/ folder (default: it does). The
+ *                   plugin directory refuses command hooks, so `hello-retail` ships none.
  *
  * The copy is plain: no filtering inside files. The one rewrite is the plugin's own name,
  * which Claude Code bakes into tool and skill names. In every plugin but the canonical one,
@@ -85,13 +87,15 @@ function render(buffer, plugin) {
   return out === text ? buffer : Buffer.from(out, "utf8");
 }
 
-function notice(plugin) {
+function notice(plugin, { hooks = true }) {
   return [
     `Generated folders in plugins/${plugin}/ - do not edit them here.`,
     "",
     "  docs/     from knowledge/docs/ and knowledge/wiki/",
     "  skills/   from knowledge/skills/",
-    "  hooks/    from knowledge/hooks/",
+    ...(hooks
+      ? ["  hooks/    from knowledge/hooks/"]
+      : ["", "This plugin carries no hooks/ folder (knowledge/plugins.json): do not add one."]),
     "",
     "Edit the file under knowledge/, run `npm run sync`, and commit both. CI fails when",
     "these folders differ from what the sync writes. Everything else in this plugin",
@@ -101,7 +105,7 @@ function notice(plugin) {
 }
 
 /** Every generated file of one plugin: path inside the plugin → { data, mode }. */
-function expected(plugin, { excludeSkills = [] }) {
+function expected(plugin, { excludeSkills = [], hooks = true }) {
   const files = new Map();
   for (const skill of excludeSkills) {
     if (!existsSync(join(SOURCE, "skills", skill))) {
@@ -109,6 +113,7 @@ function expected(plugin, { excludeSkills = [] }) {
     }
   }
   for (const [from, to] of MAPPING) {
+    if (from === "hooks" && !hooks) continue;
     const base = join(SOURCE, from);
     for (const file of walk(base)) {
       const inside = posix(relative(base, file));
@@ -123,7 +128,7 @@ function expected(plugin, { excludeSkills = [] }) {
       });
     }
   }
-  files.set(NOTICE, { data: Buffer.from(notice(plugin), "utf8"), mode: 0o644 });
+  files.set(NOTICE, { data: Buffer.from(notice(plugin, { hooks }), "utf8"), mode: 0o644 });
   return files;
 }
 
@@ -190,7 +195,8 @@ for (const [plugin, options] of Object.entries(config.plugins)) {
   }
   if (!CHECK) for (const root of GENERATED_ROOTS) removeEmptyDirs(join(pluginDir, root));
 
-  console.log(`sync: plugins/${plugin} — ${want.size} generated files${options.excludeSkills?.length ? `, without ${options.excludeSkills.join(", ")}` : ""}`);
+  const without = [...(options.excludeSkills ?? []), ...(options.hooks === false ? ["hooks/"] : [])];
+  console.log(`sync: plugins/${plugin} — ${want.size} generated files${without.length ? `, without ${without.join(", ")}` : ""}`);
 }
 
 if (problems.length) {

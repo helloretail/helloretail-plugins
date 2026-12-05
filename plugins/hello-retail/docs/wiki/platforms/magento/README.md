@@ -59,7 +59,7 @@ as `extraAttributes` in the feed URL. **The feed is therefore not a way to disco
 available** — it only shows what's already being exported. Ask `awext/info` instead:
 
 ```bash
-curl -s -H "Authorization: Bearer $HR_FEED_TOKEN" \
+curl -s -H "Authorization: Bearer <FEED_TOKEN>" \
   "https://SHOP_DOMAIN/rest/V1/awext/info" | jq '.[0]'
 ```
 
@@ -100,7 +100,7 @@ that isn't in the list is dead weight. Worth diffing on every feed you inherit:
 
 ```bash
 # codes offered by the shop
-curl -s -H "Authorization: Bearer $HR_FEED_TOKEN" "https://SHOP_DOMAIN/rest/V1/awext/info" \
+curl -s -H "Authorization: Bearer <FEED_TOKEN>" "https://SHOP_DOMAIN/rest/V1/awext/info" \
   | jq -r '.[0] | (.product_attributes[].attribute_code, .extensions_attributes[].attribute_code)' \
   | sort -u > available.txt
 

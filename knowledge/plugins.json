@@ -9,7 +9,8 @@
         "feed-migration",
         "shopify-legacy-to-v2",
         "support-debugging"
-      ]
+      ],
+      "hooks": false
     },
     "hello-retail-staff": {
       "excludeSkills": []

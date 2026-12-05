@@ -19,8 +19,8 @@ Every plugin here must also be listed in [`../.claude-plugin/marketplace.json`](
 `npm run validate` enforces all of the above. The full layout with the reasons behind it, file
 templates and the checklist for adding a plugin are in [`../PLUGIN-TEMPLATE.md`](../PLUGIN-TEMPLATE.md).
 
-`hello-retail` and `hello-retail-staff` are built from one source: their `skills/`, `docs/` and
-`hooks/` folders are copies of [`../knowledge/`](../knowledge/), written by `npm run sync` and
+`hello-retail` and `hello-retail-staff` are built from one source: their `skills/` and `docs/` folders, and
+`hello-retail-staff`'s `hooks/` folder, are copies of [`../knowledge/`](../knowledge/), written by `npm run sync` and
 never edited by hand. A plugin still cannot reach `../` at run time — which is exactly why the
 shared files are copied into each one.
 

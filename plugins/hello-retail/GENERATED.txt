@@ -2,7 +2,8 @@ Generated folders in plugins/hello-retail/ - do not edit them here.
 
   docs/     from knowledge/docs/ and knowledge/wiki/
   skills/   from knowledge/skills/
-  hooks/    from knowledge/hooks/
+
+This plugin carries no hooks/ folder (knowledge/plugins.json): do not add one.
 
 Edit the file under knowledge/, run `npm run sync`, and commit both. CI fails when
 these folders differ from what the sync writes. Everything else in this plugin

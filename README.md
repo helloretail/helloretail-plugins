@@ -32,7 +32,7 @@ plugins/hello-retail-staff/       # the managed plugin for Hello Retail staff �
 plugins/hello-retail-rest-api/   # the REST API plugin (see plugins/hello-retail-rest-api/README.md)
 plugins/<plugin>/CHANGELOG.md     # released versions only; notes are written per PR under `changelog.d/`
 PLUGIN-TEMPLATE.md                # the plugin layout, file templates and conventions — start a new plugin from it
-scripts/sync-plugins.mjs          # copies knowledge/ into the managed plugins' skills/, docs/ and hooks/
+scripts/sync-plugins.mjs          # copies knowledge/ into the managed plugins' skills/, docs/ and (staff only) hooks/
 scripts/validate.mjs              # structural checks + `claude plugin validate --strict`
 scripts/bump-version.mjs          # bumps changed plugins' versions (level from the merge commit title)
 scripts/changelog.mjs             # folds `changelog.d/` fragments into `## <version>`, reads it back for the Release
@@ -142,7 +142,8 @@ npm run check      # validate + lint — the same checks CI runs
 1. Edit skills, wiki pages, shared docs and hooks under `knowledge/`, then run `npm run sync`
    and commit the source and the copies together. An installed plugin gets only its own folder,
    so `hello-retail` and `hello-retail-staff` cannot share files at run time; the sync copies
-   `knowledge/` into each one's `skills/`, `docs/` and `hooks/`. Those three folders are
+   `knowledge/` into each one's `skills/` and `docs/`, and into `hello-retail-staff`'s `hooks/`
+   (`hello-retail` ships no hooks). Those folders are
    generated and never edited by hand — `npm run check` fails when they differ from the source.
    Skills still reference the wiki as `${CLAUDE_PLUGIN_ROOT}/docs/wiki/…`. Everything else in a
    plugin folder (`plugin.json`, `.mcp.json`, `README.md`, `changelog.d/`) is edited in place, and
