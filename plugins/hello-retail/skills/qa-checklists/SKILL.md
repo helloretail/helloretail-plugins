@@ -841,9 +841,12 @@ Show toggles — which is easy to misread as "nothing to enable" when the real p
 logged in." So as soon as the browser is open (Claude in Chrome, Playwright, or any other
 browser tool), and before any widget interaction:
 
-1. Navigate to `https://my.helloretail.com`. Dashboard loads → logged in, proceed. Redirected
-   to a login screen → not logged in. **This root-URL probe is the only my.helloretail.com
-   navigation allowed.** Read the state and leave for the storefront immediately — never
+1. Navigate to `https://my.helloretail.com`. Judge by the URL the page ended on: under
+   `/auth/…` (the sign-in page) → not logged in; any other my.helloretail.com page → logged in,
+   proceed. On Claude in Chrome read that URL from the tab list (`tabs_context_mcp`) — the
+   result of `navigate` can still show the root URL from before the redirect, which reads as
+   "logged in" when it is not (`${CLAUDE_PLUGIN_ROOT}/docs/browser-login.md` → *Login check*).
+   **This root-URL probe is the only my.helloretail.com navigation allowed.** Read the state and leave for the storefront immediately — never
    click, browse, or screenshot anything under `/company/…` or `/supervisor/…`. Both surfaces
    are off-limits to browser automation (Supervisor by the no-dashboard-automation rule, the dashboard by
    team policy); every dashboard fact comes from the `hello-retail` MCP or the operator.
@@ -853,11 +856,13 @@ browser tool), and before any widget interaction:
    Playwright backend **delete unread** the artifacts the navigate call auto-saves under
    `QA/screenshots/NN/` (the `page-*.yml` snapshot and the `session-*/` log) — Supervisor
    captures must never persist.
-2. If not logged in, **pause and ask the operator to log in themselves** in that browser
+2. If not logged in, **stop and wait for the operator to log in themselves** in that browser
    window (never enter credentials yourself — handling the operator's password is prohibited).
    Wait for their answer — `AskUserQuestion`, header *HR login*: *Logged in — continue* /
    *Can't log in now* (point 3 below); no option marked recommended — re-check
-   `my.helloretail.com`, then continue the pass.
+   `my.helloretail.com`, then continue the pass. Nothing widget-gated runs while waiting, and
+   silence is not an answer: `${CLAUDE_PLUGIN_ROOT}/docs/browser-login.md` → *Waiting for the
+   login*.
 3. If the operator can't log in right now, still run the pass — but every widget-gated check
    (enabling drafts, reading Show states, the Step 2 not-listed diagnostic) is recorded as
    **SKIPPED — not logged in to Hello Retail**, never silently omitted, and the report says so

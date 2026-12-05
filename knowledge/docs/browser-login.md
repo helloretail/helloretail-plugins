@@ -37,6 +37,13 @@ unavailable: one dark worker does not mean the fleet is down.
 
 ## Login check — a precondition, run before any HR-gated browser work
 
+**When:** once per task, as soon as the browser is open and before the first storefront page —
+in the QA skills and in the developer skills that open the on-site widget or render a draft
+(`search-developer`, `recom-developer`, `pages-developer`). Checking at the start means the
+wait comes before the work, not after a draft is pushed. A skill whose browser steps are all on
+public pages (`tile-extractor` run on its own, `newsletter-developer`,
+`triggered-email-developer`, `newsletter-qa`) does not run it.
+
 1. Navigate to `https://my.helloretail.com/`.
 2. Look only at the URL the page ended on. A redirect into `/auth/…` — the sign-in page,
    `/auth/signin` (`signin.html` on older builds) — means **logged out**. Any other
@@ -44,23 +51,55 @@ unavailable: one dark worker does not mean the fleet is down.
    accounts) — means **logged in**. On Claude in Chrome the result of `navigate` can still show
    the root URL, from before the redirect: read the URL again with `tabs_context_mcp` and judge
    that one.
-3. Logged out on the Playwright backend → stop the task and run that plugin's `browser-login`
-   skill: it diagnoses, refreshes the saved login from the shared profile, or has the operator
-   log in themselves in a window they can see. Never
-   ask for or type credentials, and never put a time limit on the login: the window stays
-   open, untouched, until the operator says they are done. Logged out on Claude in Chrome → ask the operator to log in in
-   their Chrome, wait for their confirmation, re-run the probe.
+3. **Logged out → the task stops here and waits.** On Claude in Chrome follow *Waiting for the
+   login* below. On the Playwright backend run that plugin's `browser-login` skill: it
+   diagnoses, refreshes the saved login from the shared profile, or has the operator log in
+   themselves in a window they can see. On both: never ask for or type credentials, and never
+   put a time limit on the login — the window stays open, untouched, until the operator says
+   they are done.
 4. Resume the task exactly where it stopped. On the Playwright backend, if a browser was already
    open when the login was refreshed, `browser_close` it first — the next action opens a fresh
    session that loads the new login.
-5. Leave my.helloretail.com immediately. Nothing under `/supervisor/…` or `/company/…` is ever
+5. Once logged in, leave my.helloretail.com immediately (while logged out the tab stays on the
+   sign-in page for the operator). Nothing under `/supervisor/…` or `/company/…` is ever
    read, clicked or screenshotted — those pages are off-limits to automation (the bundled
    `hooks/hooks.json` blocks navigation there), and everything dashboard-side goes through the
    `hello-retail` MCP. On the Playwright backend delete unread the `page-*.yml` snapshot and
    `session-*/` log the probe wrote under the worker's `QA/screenshots/…` folder.
 
-If the operator cannot log in, run the pass anyway and record every widget-gated check as
-**SKIPPED — not logged in to Hello Retail**, as `qa-checklists` Step 3 describes.
+### Waiting for the login
+
+A logged-out browser is not something to work around. The skill stops at that step and waits
+for the operator.
+
+1. **Leave the tab on the sign-in page.** The operator can log in right there; any other tab of
+   the same Chrome works too.
+2. **Ask and wait** — `AskUserQuestion`, header *HR login*: *Logged in — continue* / *Can't log
+   in now*; no option marked recommended. The question says that the browser is not logged in
+   to my.helloretail.com, that the login is theirs to type, and that the skill is waiting for
+   it.
+3. **While waiting, do nothing that needs the login**: no widget, no draft preview. Do not put
+   another route in its place — markup injected by hand instead of the widget, the in-app
+   Browser pane, the LIVE design standing in for the draft — and do not read silence, a
+   timeout or a message about something else as "logged in". Steps that need no login and no
+   browser (reading the design and the feed through the `hello-retail` MCP) may go on; say
+   which ones did.
+4. ***Logged in — continue*** → run the probe again (steps 1–2). Still under `/auth/…` → say so
+   and ask again; do not continue on the operator's word alone. Logged in → resume at the step
+   that stopped (step 4 above).
+5. ***Can't log in now*** → the operator has chosen to go on without the login. Nothing is
+   skipped silently:
+   - **QA skill:** run the pass and record every widget-gated check as **SKIPPED — not logged
+     in to Hello Retail**, said at the top of the report (`qa-checklists` Step 3).
+   - **Developer skill:** do the steps that need no login — the survey of public pages, the
+     build, the diff, the draft write after its `Push` gate. Every step that needed the widget
+     or a rendered draft goes into the hand-off as **NOT VERIFIED — not logged in to Hello
+     Retail**, with what the operator has to look at before publishing. Never report such a
+     draft as verified, and never offer self-QA on it as if it had been seen.
+
+**A widget that is missing, or opens with no Show toggles, is a logged-out browser first.** The
+login can expire during a long task. Run the probe again before reading it as "nothing to
+enable", "the script is not installed" or "the draft does not exist".
 
 ## First page on each storefront domain
 

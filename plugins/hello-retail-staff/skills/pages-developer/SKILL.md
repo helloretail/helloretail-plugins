@@ -148,6 +148,15 @@ hierarchies use the `$`-separated encoding (`kids$shoes` = Kids > Shoes).
    inputs go in their own section below the last token, never between them:
    `${CLAUDE_PLUGIN_ROOT}/docs/wiki/base-templates/foundation-rules.md` → *Adding
    customer-specific inputs*.
+2b. **HR login check — before any browser work.** A Pages draft only renders on the
+   storefront in a browser logged in to my.helloretail.com, and steps 6b and 7 preview it. As
+   soon as the browser is open, before the first storefront page, run the probe in
+   `${CLAUDE_PLUGIN_ROOT}/docs/browser-login.md` → *Login check*. **Logged out → stop and wait** for the
+   operator to log in (same file → *Waiting for the login*: the *HR login* picker, no time
+   limit, never type credentials). Only *Can't log in now* lets the build go on, and then the
+   previews of steps 6b and 7 are reported as **NOT VERIFIED — not logged in to Hello Retail**
+   in the hand-off. A preview that shows nothing is a logged-out browser first: run the probe
+   again before debugging the design.
 3. **Tile body.** Comes from `tile-extractor`, started as a background subagent with
    `target surface = pages` — **read `${CLAUDE_PLUGIN_ROOT}/docs/tile-delegation.md` and follow it**: how to invoke the tile skill, the
    recom-tile reuse check and its `Tile source` question, what to do with each section it

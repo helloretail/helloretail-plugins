@@ -195,6 +195,9 @@ guessing. See `references/hr-feed-fields.md`.
 
 ### 4. Inspect the live storefront tile
 
+No Hello Retail login is needed for this skill's browser steps — the category page is public
+and the render check is a local page — so do not run the login check or wait for one.
+
 Open the category page in a real browser and read the **real** tile for brand tokens: font
 family + web-safe fallback, colours (hex), price format, title/vendor casing and
 letter-spacing, and what stacks vs shares a row. **Follow `${CLAUDE_PLUGIN_ROOT}/docs/email-tile-inspection.md` → *1. Read the live tile*** —

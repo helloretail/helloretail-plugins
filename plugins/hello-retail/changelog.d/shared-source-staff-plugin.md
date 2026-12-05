@@ -19,6 +19,11 @@
   was tested.
 - The QA and developer skills on Claude in Chrome put the on-site widget back as they found it
   and close only the tabs they opened, so a draft you were previewing is still shown afterwards.
+- `search-developer`, `recom-developer` and `pages-developer` now check the Hello Retail login as
+  soon as the browser is open. If the browser is not logged in they stop and wait for you to log
+  in, instead of going on and finding no widget or no draft later.
+- The QA skills on Claude in Chrome no longer read a logged-out browser as logged in: the login
+  is judged by the address the page ends on.
 
 ### Removed
 
