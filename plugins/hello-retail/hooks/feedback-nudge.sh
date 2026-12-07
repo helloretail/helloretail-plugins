@@ -29,10 +29,12 @@ case "$event" in
     tool=$(field tool_name)
     # Hello Retail MCP tools (plugin, claude.ai connector or local name), the plugin's
     # browsers, and the Skill tool (a missing skill fails here).
-    if ! printf '%s' "$tool" | grep -qE '^Skill$|hello-retail|playwright|__(search|recoms|pages|feeds|productData|productAgents|productIntelligence|website|newsletterContent|retailMedia|dataFields|contentData|orders|apiLog|auditLog|docs)_'; then
+    # Here-strings, not `printf | grep -q`: under pipefail, grep -q exiting early can fail the
+    # pipe (SC2337).
+    if ! grep -qE '^Skill$|hello-retail|playwright|__(search|recoms|pages|feeds|productData|productAgents|productIntelligence|website|newsletterContent|retailMedia|dataFields|contentData|orders|apiLog|auditLog|docs)_' <<<"$tool"; then
       exit 0
     fi
-    if printf '%s' "$input" | grep -qE '"is_interrupt"[[:space:]]*:[[:space:]]*true'; then
+    if grep -qE '"is_interrupt"[[:space:]]*:[[:space:]]*true' <<<"$input"; then
       exit 0
     fi
     session=$(field session_id | tr -cd 'A-Za-z0-9-')
