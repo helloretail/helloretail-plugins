@@ -116,8 +116,10 @@ this is the case: **skip the rendered walk entirely** (steps 3–4), record the 
 `SKIPPED — API-based` per `../qa-checklists/SKILL.md` Step 2, still run the feed/data checks,
 capture one widget screenshot as evidence, and write the report with the operator-manual items
 that remain meaningful (analytics, config checks). The API integration itself — requests, click
-tracking, `trackingUserId` — is QA'd by `api-qa`; offer to run it. The widget's Show toggle and
-a rendering page do NOT contradict this — the products render because the customer's backend put them there, not because HR painted them.
+tracking, `trackingUserId` — is QA'd by `api-qa`: ask whether to run it (*API QA* question,
+`../qa-checklists/SKILL.md` Step 2). The widget's Show toggle and a rendering page do NOT
+contradict this — the products render because the customer's backend put them there, not
+because HR painted them.
 
 On **every** page you visit, click `#addwishPageAdd` to open the on-site HR widget and switch
 **Show** ON for every solution listed under `#addwish-panel-root` — Pages plus any recoms/search

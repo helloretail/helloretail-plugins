@@ -6,5 +6,5 @@
 
 ### Changed
 
-- `search-qa`, `recom-qa`, `pages-qa` and `qa-checklists` offer `api-qa` when they skip a
-  feature as API-based, instead of leaving the API checks on the operator's manual list.
+- `search-qa`, `recom-qa`, `pages-qa` and `qa-checklists` ask whether to run `api-qa` when
+  they skip a feature as API-based; on "Not now" the API check goes on the operator's manual list.
