@@ -443,8 +443,8 @@ API-based — that's why Signal 1 is the strongest:
   when you can see HR painting the feature.
 - **Clearly API-based** — Signal 1 plus corroboration from 2 or 3: tell the operator the feature
   is API-based and that you are **skipping its QA**; record it in the report as
-  `SKIPPED — API-based`. The data-side checks (feed quality) still apply, and the operator's
-  API-log item remains on their manual list.
+  `SKIPPED — API-based`. The data-side checks (feed quality) still apply, and the API
+  integration itself is QA'd by the `api-qa` skill — offer to run it.
 - **Unclear** — nothing renders even after the widget enable AND you can't resolve why (MCP
   coordinates are missing, signals conflict, or custom designs exist but nothing renders):
   **ask the operator** whether the feature is API-based and whether you should test it — one

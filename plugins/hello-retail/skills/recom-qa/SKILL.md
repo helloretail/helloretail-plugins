@@ -138,7 +138,8 @@ Supervisor-adjacent checks without touching the Supervisor UI):
 untouched shared standard design (`standard: true`) and the company has **zero custom designs**,
 the recoms are almost certainly **API-based** — corroborate via the raw storefront HTML (the
 customer's own components fed by HR data, no `.hr-product` markup) and tell the operator you're
-skipping the rendered QA per the decision rule (`SKIPPED — API-based`). Ask the operator when
+skipping the rendered QA per the decision rule (`SKIPPED — API-based`); offer `api-qa` for the
+API integration. Ask the operator when
 the signals conflict — `AskUserQuestion`, header *Delivery*, the options and the recommendation
 from that decision rule (`../qa-checklists/SKILL.md` Step 2). Only **LIVE** boxes count for
 the nothing-renders signal — a draft-only setup is a pre-launch onboarding, not API-based.
