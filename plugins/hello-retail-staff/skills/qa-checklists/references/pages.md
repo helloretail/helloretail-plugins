@@ -8,7 +8,7 @@ HR-rendered category pages. For tile-level items use `product-tile.md`.
 > `hr-search-product-code="pa-<pagesKey>|…"` on the customer's own markup in the raw HTML).
 > The customer owns that UI and logic — record the feature as `SKIPPED — API-based`
 > (qa-checklists SKILL.md Step 2), keep the feed/data + operator items, and stop here.
-> What else D&TS should QA on API-based Pages is TBD with the QA team (2026-07-20).
+> The API integration itself is QA'd by `api-qa` — ask whether to run it (*API QA*, same Step 2).
 
 > **No native reference:** Pages *replaces* the customer's category page. If toggling Pages
 > off (widget Show switch) reveals a blank page / empty container, there is no native design

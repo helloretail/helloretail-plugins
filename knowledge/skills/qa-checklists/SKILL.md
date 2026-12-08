@@ -443,8 +443,8 @@ API-based — that's why Signal 1 is the strongest:
   when you can see HR painting the feature.
 - **Clearly API-based** — Signal 1 plus corroboration from 2 or 3: tell the operator the feature
   is API-based and that you are **skipping its QA**; record it in the report as
-  `SKIPPED — API-based`. The data-side checks (feed quality) still apply, and the operator's
-  API-log item remains on their manual list.
+  `SKIPPED — API-based`. The data-side checks (feed quality) still apply, and the API
+  integration itself is QA'd by the `api-qa` skill — ask whether to run it (below).
 - **Unclear** — nothing renders even after the widget enable AND you can't resolve why (MCP
   coordinates are missing, signals conflict, or custom designs exist but nothing renders):
   **ask the operator** whether the feature is API-based and whether you should test it — one
@@ -452,6 +452,18 @@ API-based — that's why Signal 1 is the strongest:
   (recorded `SKIPPED — API-based`) / *Unsure — walk it anyway*, the option the strongest
   available signal supports first and marked "(Recommended)", the signals for and against in
   the descriptions.
+
+**Offer the API QA — ask, never start it unasked.** Whenever a feature ends up
+`SKIPPED — API-based` (clearly API-based, or the operator picked *API-based — skip it*), ask
+whether to QA the API integration with `api-qa` — one `AskUserQuestion` call, header *API QA*,
+one question naming the API-based features: *Run api-qa after this QA (Recommended)* — the
+requests, click tracking and `trackingUserId` checked in the API log, which `api-qa` switches
+on only after its own yes / *Not now* — the API checks go on the operator's manual list. Ask
+it once per run, after the *Delivery* answer when there was one. On *Run api-qa*,
+finish this skill's report first, then start `api-qa` for the same domain and card (load it
+with the Skill tool as `hello-retail:api-qa`). On *Not now*, or with no operator to answer,
+don't run it: put "API QA of [features] with `api-qa`" on the operator's manual list and say in
+the report that the API integration was not checked.
 
 ### Step 2.2 — Detect client-side routing (is the storefront an SPA?)
 

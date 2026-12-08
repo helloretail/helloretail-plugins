@@ -127,7 +127,8 @@ which variants a tile shows and where a variant click leads, and tablet tiles pe
 **Delivery-mode detection first** (`../qa-checklists/SKILL.md` Step 2): if the search is
 **API-based** (custom frontend against the Search API — `search_listConfigs` shows a config with
 no design attached, the `target=NONE` pattern; the storefront renders its own components), tell
-the operator and skip its QA per the decision rule (`SKIPPED — API-based`). Ask the operator
+the operator and skip its QA per the decision rule (`SKIPPED — API-based`), then ask whether
+to QA the API integration with `api-qa` (*API QA*, same Step 2). Ask the operator
 when the signals conflict — `AskUserQuestion`, header *Delivery*, the options and the
 recommendation from that decision rule (`../qa-checklists/SKILL.md` Step 2).
 
