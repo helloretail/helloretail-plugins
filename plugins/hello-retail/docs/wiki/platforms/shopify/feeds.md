@@ -5,7 +5,7 @@ verified: 2026-10-26
 
 # Shopify — Feeds
 
-Feed notes for Shopify customers. Read alongside the `feed-setup` skill, which owns the general V2 feed-creation flow, and `shopify-legacy-to-v2` when moving a feed off the legacy Shopify feed helper.
+Feed notes for Shopify customers. Read alongside the `feed-setup` skill, which owns the general V2 feed-creation flow, and `shopify-legacy-to-v2` (`hello-retail-staff` plugin) when moving a feed off the legacy Shopify feed helper.
 
 ---
 

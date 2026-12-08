@@ -1,6 +1,14 @@
 #!/usr/bin/env node
 /**
- * Content checks for the knowledge base under plugins/<plugin>/docs/wiki/.
+ * Content checks for the knowledge base. Its source is knowledge/wiki/; scripts/sync-plugins.mjs
+ * copies it into each managed plugin as plugins/<plugin>/docs/wiki/.
+ *
+ * Two kinds of run:
+ *   source   knowledge/wiki/ — what a page says: frontmatter, h1, identifiable, person,
+ *            internal-ref, phrase, marketing, stale. Reported once, at the path to edit.
+ *   copy     each plugins/<plugin>/docs/wiki/ — what a plugin can reach: broken-link, orphan,
+ *            skill-path. A plugin is installed as its own folder and may not carry every
+ *            skill, so these are checked in every copy, against that plugin's own skills.
  *
  * Runs in CI (`.github/workflows/ci.yml`) and locally via `npm run lint:wiki`, which
  * `npm run check` includes. markdownlint deliberately skips the wiki, so this is the
@@ -44,6 +52,7 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = resolve(fileURLToPath(new URL("..", import.meta.url)));
 const PLUGINS_DIR = join(ROOT, "plugins");
+const SOURCE_WIKI = join(ROOT, "knowledge", "wiki");
 const STRICT = process.argv.includes("--strict");
 const STALE_DAYS = 180;
 
@@ -211,11 +220,18 @@ function eachMatch(lines, re, fn) {
 }
 
 // ---------------------------------------------------------------------------
-// per-plugin run
+// one run: the source (content checks) or one plugin's copy (structure checks)
 // ---------------------------------------------------------------------------
-function lintWiki(pluginDir) {
-  const wiki = join(pluginDir, "docs", "wiki");
-  const relWiki = (p) => relative(wiki, p);
+/**
+ * @param wiki       the wiki folder to read
+ * @param pluginDir  the plugin whose copy this is, or null for the source
+ * A copy's findings are reported at its path in the repository, so two copies do not look
+ * like one; the source's are reported relative to knowledge/wiki/, where the page is edited.
+ */
+function lintWiki(wiki, pluginDir) {
+  const content = pluginDir === null;
+  const structure = !content;
+  const relWiki = (p) => (content ? relative(wiki, p) : rel(p));
   const files = walkFiles(wiki);
   const pages = files.filter((f) => f.endsWith(".md"));
   const pageSet = new Set(pages);
@@ -226,7 +242,7 @@ function lintWiki(pluginDir) {
 
   // -- images are never wiki content
   for (const f of files) {
-    if (IMAGE_RE.test(f)) {
+    if (content && IMAGE_RE.test(f)) {
       report("identifiable", relWiki(f), 0, "image file — screenshots of customer sites do not belong in the wiki; describe instead");
     }
   }
@@ -235,7 +251,7 @@ function lintWiki(pluginDir) {
   const skillFiles = new Set();
   const skillDirs = new Set();
   const REF_RE = /docs\/wiki\/[A-Za-z0-9_./\-{}<>*…|]*/g;
-  for (const dir of ["skills", "hooks"]) {
+  for (const dir of structure ? ["skills", "hooks"] : []) {
     const base = join(pluginDir, dir);
     if (!existsSync(base)) continue;
     for (const f of walkFiles(base)) {
@@ -264,7 +280,9 @@ function lintWiki(pluginDir) {
     let isIndex = false;
 
     // frontmatter
-    if (!fm) {
+    if (structure) {
+      // read only: the source run reports on it
+    } else if (!fm) {
       report("frontmatter", where, 1, "missing frontmatter — open the page with `---` / `source: public-docs|field|index` / `verified: YYYY-MM-DD|never` / `---`");
     } else {
       if (!SOURCES.includes(fm.source)) {
@@ -288,12 +306,12 @@ function lintWiki(pluginDir) {
 
     // h1
     const firstBody = lines.slice(bodyStart).findIndex((l) => l.trim() !== "");
-    if (firstBody === -1 || !/^# \S/.test(lines[bodyStart + firstBody])) {
+    if (content && (firstBody === -1 || !/^# \S/.test(lines[bodyStart + firstBody]))) {
       report("h1", where, bodyStart + firstBody + 1, "first line after the frontmatter must be a single `# ` heading");
     }
 
     // links (prose only — a link inside a code sample is an example)
-    eachMatch(prose, /\[[^\]]*\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g, (m, ln) => {
+    if (structure) eachMatch(prose, /\[[^\]]*\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g, (m, ln) => {
       let target = m[1];
       if (/^(?:https?:|mailto:|#|\$\{)/.test(target) || /[<{]/.test(target)) return;
       target = target.replace(/[#?].*$/, "");
@@ -306,6 +324,8 @@ function lintWiki(pluginDir) {
         inbound.get(abs).add(path);
       }
     });
+
+    if (structure) continue; // everything below is about what the page says
 
     // identifiable data — scan everything, code included
     eachMatch(lines, UUID_RE, (m, ln) => {
@@ -346,27 +366,28 @@ function lintWiki(pluginDir) {
   }
 
   // -- orphans (after every page's links are known)
-  for (const path of pages) {
-    if (relWiki(path) === "README.md") continue;
+  for (const path of structure ? pages : []) {
+    if (relative(wiki, path) === "README.md") continue;
     if (inbound.get(path).size > 0) continue;
     if (skillFiles.has(resolve(path)) || skillDirs.has(resolve(dirname(path)))) continue;
     report("orphan", relWiki(path), 1, "no page or skill links here — add it to its folder's index, or fold it into the page that should own it");
   }
 
-  return { wiki, pages: pages.length, nonIndex, neverVerified };
+  return { wiki, content, pages: pages.length, nonIndex, neverVerified };
 }
 
 // ---------------------------------------------------------------------------
 // run
 // ---------------------------------------------------------------------------
 const runs = [];
+if (existsSync(SOURCE_WIKI)) runs.push(lintWiki(SOURCE_WIKI, null));
 for (const name of listDirs(PLUGINS_DIR)) {
   const dir = join(PLUGINS_DIR, name);
-  if (existsSync(join(dir, "docs", "wiki"))) runs.push(lintWiki(dir));
+  if (existsSync(join(dir, "docs", "wiki"))) runs.push(lintWiki(join(dir, "docs", "wiki"), dir));
 }
 
 if (runs.length === 0) {
-  console.log("wiki-lint: no plugins/*/docs/wiki found — nothing to check.");
+  console.log("wiki-lint: no knowledge/wiki and no plugins/*/docs/wiki found — nothing to check.");
   process.exit(0);
 }
 
@@ -379,7 +400,9 @@ findings.sort(
     a.line - b.line,
 );
 
-for (const r of runs) console.log(`wiki-lint: ${rel(r.wiki)} — ${r.pages} pages`);
+for (const r of runs) {
+  console.log(`wiki-lint: ${rel(r.wiki)} — ${r.pages} pages (${r.content ? "content" : "links, orphans, skill paths"})`);
+}
 console.log();
 for (const f of findings) {
   const tag = f.level === "error" ? "ERROR" : "WARN ";
@@ -398,7 +421,7 @@ console.log();
 console.log(`Summary: ${errors.length} error(s), ${warns.length} warning(s)`);
 if (errors.length) console.log(`  errors:   ${byCheck(errors)}`);
 if (warns.length) console.log(`  warnings: ${byCheck(warns)}`);
-for (const r of runs) {
+for (const r of runs.filter((x) => x.content)) {
   console.log(`  verified: never — ${r.neverVerified} of ${r.nonIndex} non-index pages in ${rel(r.wiki)}`);
 }
 

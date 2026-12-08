@@ -7,7 +7,8 @@
  *   1. Repo-level checks Claude Code's validator does not cover: every plugin dir is
  *      listed in the marketplace, plugin name == directory, semver version, every skill
  *      has a SKILL.md whose frontmatter parses as YAML and whose name == directory and
- *      description is within the length the model matches on, all JSON parses, and no
+ *      description is within the length the model matches on, all JSON parses, every path a
+ *      skill writes to another skill or to docs/ resolves inside its own plugin, and no
  *      forbidden files (customer output, secrets, OS noise) are tracked by git.
  *   2. `claude plugin validate --strict` on the marketplace and on each plugin.
  *
@@ -15,7 +16,7 @@
  */
 import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
-import { join, relative, resolve } from "node:path";
+import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { load as parseYaml } from "js-yaml";
 
@@ -36,13 +37,20 @@ const DESCRIPTION_MAX = 1024;
 
 // Skills that must carry the shared gap-watch block (per plugin). The QA skills are left out
 // on purpose, and so are skills only ever called by others (qa-checklists, tile-extractor).
+// A skill a plugin does not carry (knowledge/plugins.json → excludeSkills) is skipped.
+const GAP_WATCH = [
+  "search-developer", "recom-developer", "pages-developer", "newsletter-developer",
+  "triggered-email-developer", "feed-setup", "feed-migration", "shopify-legacy-to-v2",
+  "customer-analytics-report", "customer-handoff", "support-debugging",
+];
 const GAP_WATCH_SKILLS = {
-  "hello-retail": [
-    "search-developer", "recom-developer", "pages-developer", "newsletter-developer",
-    "triggered-email-developer", "feed-setup", "feed-migration", "shopify-legacy-to-v2",
-    "customer-analytics-report", "customer-handoff", "support-debugging",
-  ],
+  "hello-retail": GAP_WATCH,
+  "hello-retail-staff": GAP_WATCH,
 };
+
+// The plugins built from knowledge/ and what each leaves out (scripts/sync-plugins.mjs).
+const SYNC_CONFIG = join(ROOT, "knowledge", "plugins.json");
+const synced = existsSync(SYNC_CONFIG) ? JSON.parse(readFileSync(SYNC_CONFIG, "utf8")).plugins ?? {} : {};
 
 // Paths that must never be tracked. Matched against `git ls-files` output.
 const FORBIDDEN_TRACKED = [
@@ -203,12 +211,51 @@ for (const name of pluginDirs) {
     const canonical = block(readFileSync(gapWatchSource, "utf8"));
     if (!canonical) fail(`${rel(gapWatchSource)}: missing the <!-- gap-watch:start --> … <!-- gap-watch:end --> block`);
     for (const skill of GAP_WATCH_SKILLS[name] ?? []) {
+      if (synced[name]?.excludeSkills?.includes(skill)) continue;
       const p = join(skillsDir, skill, "SKILL.md");
       if (!existsSync(p)) { fail(`${rel(p)}: listed in GAP_WATCH_SKILLS but does not exist`); continue; }
       const copy = block(readFileSync(p, "utf8"));
       if (!copy) fail(`${rel(p)}: missing the gap-watch block — copy it from ${rel(gapWatchSource)}`);
       else if (canonical && copy !== canonical) fail(`${rel(p)}: gap-watch block differs from ${rel(gapWatchSource)} — copy it again word for word`);
     }
+  }
+
+  // A plugin is installed as its own folder and nothing else, and the managed plugins do not
+  // all carry the same skills. So a path a skill writes to another skill, or to docs/, must
+  // resolve inside this plugin — otherwise the model is sent to a file that is not there, and
+  // nothing fails. Paths into docs/wiki/ are scripts/wiki-lint.mjs's `skill-path` check.
+  const TEXT_FILE = /\.(?:md|json|sh|txt|ya?ml|liquid|js|mjs|cjs|py|rb|ps1)$/;
+  const PLACEHOLDER = /^[<{*…]/; // "../<skill>/…", "docs/{name}.md": a pattern, not a path
+  const inPlugin = (p) => relative(dir, p).split(sep).join("/");
+  const pathSources = [
+    ...(existsSync(skillsDir) ? walkFiles(skillsDir) : []),
+    ...(existsSync(join(dir, "hooks")) ? walkFiles(join(dir, "hooks")) : []),
+    ...(existsSync(join(dir, "docs"))
+      ? readdirSync(join(dir, "docs")).map((n) => join(dir, "docs", n)).filter((p) => statSync(p).isFile())
+      : []),
+  ].filter((f) => TEXT_FILE.test(f));
+  for (const f of pathSources) {
+    const ownSkill = /^skills\/([^/]+)\//.exec(inPlugin(f))?.[1];
+    readFileSync(f, "utf8").split("\n").forEach((line, i) => {
+      const missing = (ref, target) =>
+        fail(`${rel(f)}:${i + 1}: ${ref} does not exist in ${where} (${target}) — the plugin does not carry that file`);
+      for (const m of line.matchAll(/\$\{CLAUDE_PLUGIN_ROOT\}\/((?:skills|docs|hooks)\/[A-Za-z0-9_./-]*)/g)) {
+        const ref = m[1].replace(/[.,;:]+$/, "");
+        if (ref.startsWith("docs/wiki/") || PLACEHOLDER.test(line.slice(m.index + m[0].length))) continue;
+        if (!existsSync(join(dir, ref))) missing("${CLAUDE_PLUGIN_ROOT}/" + ref, ref);
+      }
+      for (const m of line.matchAll(/(?<![A-Za-z0-9_./-])((?:\.\.\/)+[A-Za-z0-9_-][A-Za-z0-9_./-]*)/g)) {
+        const ref = m[1].replace(/[.,;:]+$/, "");
+        if (PLACEHOLDER.test(line.slice(m.index + m[0].length))) continue;
+        const target = inPlugin(resolve(dirname(f), ref));
+        // Only a path that crosses into another skill, or into docs/, is a claim about what the
+        // plugin carries. One that stays in its own skill is that skill's business (a link
+        // inside a document template, say); one that leaves the plugin is not a plugin path.
+        const skill = /^skills\/([^/]+)(?:\/|$)/.exec(target)?.[1];
+        const crosses = skill ? skill !== ownSkill : /^docs\/(?!wiki(?:\/|$))/.test(target);
+        if (crosses && !existsSync(join(dir, target))) missing(ref, target);
+      }
+    });
   }
 
   // any JSON the plugin carries must parse (hooks, .mcp.json, agents, …)

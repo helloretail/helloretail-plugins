@@ -96,9 +96,8 @@ navigate to
 to log in themselves** in that browser window (never enter credentials yourself; the *HR
 login* picker of `../qa-checklists/SKILL.md` Step 3 takes their answer), then re-check
 and continue. On Claude in Chrome the login is the operator's own Chrome profile (usually
-already there); on the Playwright backend each isolated session loads the saved login from
-`~/.hr-auth.json` (the `browser-login` skill produces or refreshes it; see
-`${CLAUDE_PLUGIN_ROOT}/docs/browser-login.md`). If the
+already there); on the Playwright backend each isolated session loads the saved login
+(`${CLAUDE_PLUGIN_ROOT}/docs/browser-login.md` → *Login check* when it is missing or expired). If the
 operator can't log in, run the pass anyway but record every widget-gated check as
 **SKIPPED — not logged in to Hello Retail** (details in `../qa-checklists/SKILL.md` Step 3).
 
@@ -344,11 +343,13 @@ report and apply the Handoff fix plan." After the fix plan come an **Appendix �
 (candidate findings investigated and dismissed, one line each with the evidence — never in the
 findings list) and, last, **Session notes** (the run's own tooling / setup problems — never
 findings, never counted); the shared section rules are in `../qa-checklists/SKILL.md` Step 4.
-Then run `customer-handoff` (`../customer-handoff/SKILL.md`; record mode, stage `pages`; mandatory — do not ask whether to, do not skip)
-so the verdicts and the fix plan land in the customer's living hand-off document under `output/handoffs/` (local for now).
+Then write the hand-off record (`${CLAUDE_PLUGIN_ROOT}/docs/hand-off.md` → *The record*: `customer-handoff` in record mode where the plugin has it; stage `pages`; mandatory — do not ask whether to, do not skip)
+so the verdicts and the fix plan are on record.
 
 **Then close the browser.** After the last report is saved — and when the run stops midway —
-call `browser_close` on every `playwright*` server the run used, subagent workers included:
+on Playwright call `browser_close` on every `playwright*` server the run used, subagent workers
+included; on Claude in Chrome close only the tabs the run opened and put the widget's Show
+toggles back as you found them:
 `${CLAUDE_PLUGIN_ROOT}/docs/browser-login.md` → *Close the browser when the work is done*.
 
 ## Boundaries

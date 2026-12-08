@@ -24,8 +24,13 @@
     "output/**",
     "internal/**",
     ".claude/**",
-    "plugins/*/docs/wiki/**",
-    "plugins/*/skills/*/references/wiki/**",
+    // The wiki has its own gate, scripts/wiki-lint.mjs.
+    "knowledge/wiki/**",
+    // Generated from knowledge/ by scripts/sync-plugins.mjs — linted once, at the source.
+    "plugins/hello-retail/skills/**",
+    "plugins/hello-retail/docs/**",
+    "plugins/hello-retail-staff/skills/**",
+    "plugins/hello-retail-staff/docs/**",
     "**/CHANGELOG.md"
   ]
 }

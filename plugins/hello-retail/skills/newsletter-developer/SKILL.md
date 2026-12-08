@@ -196,6 +196,9 @@ In the same breath, pull the website's ground truth via the MCP:
 
 ### 3. Inspect the live tile (don't guess)
 
+No Hello Retail login is needed for this skill's browser steps — the category page is public
+and the render check is a local page — so do not run the login check or wait for one.
+
 Open the category page in a real browser and read the **real** tile rather than
 assuming a layout. **Follow `${CLAUDE_PLUGIN_ROOT}/docs/email-tile-inspection.md` → *1. Read the
 live tile*** — the popup sweep, the computed-style dump with
@@ -310,12 +313,13 @@ the dashboard is only the fallback when the MCP tools are unavailable. **Do not
 write into the wiki unless the operator explicitly asks** — the wiki holds the
 shared default, not per-customer outputs.
 
-Then run `customer-handoff` in record mode, stage `newsletter` — mandatory, as
-`${CLAUDE_PLUGIN_ROOT}/docs/hand-off.md` → *The record — `customer-handoff`* says — so the design key, the feed fields used and any
-customer-specific decision are in the customer's hand-off document.
+Then write the hand-off record, stage `newsletter` — mandatory, as
+`${CLAUDE_PLUGIN_ROOT}/docs/hand-off.md` → *The record* says (`customer-handoff` in record mode where the plugin has it) — so the design key, the feed fields used and any
+customer-specific decision are on record.
 
-Last, close the browser: call `browser_close` on every `playwright*` server the
-inspection used — also when the build stopped midway
+Last, close the browser: on Playwright call `browser_close` on every `playwright*` server the
+inspection used; on Claude in Chrome close only the tabs the build opened — also when the build
+stopped midway
 (`${CLAUDE_PLUGIN_ROOT}/docs/browser-login.md` → *Close the browser when the work is done*).
 
 ## Quick reference: the rules that bite

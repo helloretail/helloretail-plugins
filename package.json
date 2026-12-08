@@ -13,6 +13,8 @@
   },
   "type": "module",
   "scripts": {
+    "sync": "node scripts/sync-plugins.mjs",
+    "sync:check": "node scripts/sync-plugins.mjs --check",
     "validate": "node scripts/validate.mjs",
     "lint:md": "markdownlint-cli2",
     "lint:md:fix": "markdownlint-cli2 --fix",
@@ -20,7 +22,8 @@
     "lint:changelog": "node scripts/changelog-lint.mjs",
     "lint": "npm run lint:md && npm run lint:wiki && npm run lint:changelog",
     "changelog": "node scripts/changelog.mjs preview hello-retail",
-    "check": "npm run validate && npm run lint",
+    "changelog:staff": "node scripts/changelog.mjs preview hello-retail-staff",
+    "check": "npm run sync:check && npm run validate && npm run lint",
     "version:preview": "node scripts/bump-version.mjs --dry-run",
     "version:bump": "node scripts/bump-version.mjs"
   },

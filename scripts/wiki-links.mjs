@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * External link report for plugins/<plugin>/docs/wiki/.
+ * External link report for knowledge/wiki/ — the source of every plugin's docs/wiki/ copy.
  *
  * Manual tool — deliberately not part of CI, because the web is flaky and a vendor's outage should
  * not block a merge. Run it before a verification round and again after fixing links:
@@ -26,7 +26,7 @@ import { join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = resolve(fileURLToPath(new URL("..", import.meta.url)));
-const PLUGINS_DIR = join(ROOT, "plugins");
+const WIKI = join(ROOT, "knowledge", "wiki");
 const ONLY_PROBLEMS = process.argv.includes("--only-problems");
 const CONCURRENCY = 4;
 const TIMEOUT_MS = 15_000;
@@ -48,8 +48,7 @@ function walk(dir, out = []) {
 
 // ---- collect
 const where = new Map(); // url -> [{file, line}]
-for (const plugin of readdirSync(PLUGINS_DIR)) {
-  const wiki = join(PLUGINS_DIR, plugin, "docs", "wiki");
+for (const wiki of [WIKI]) {
   try { statSync(wiki); } catch { continue; }
   for (const file of walk(wiki)) {
     readFileSync(file, "utf8").split("\n").forEach((line, i) => {

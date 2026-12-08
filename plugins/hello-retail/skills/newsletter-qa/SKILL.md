@@ -23,7 +23,7 @@ different pipelines and you must know which one you are in:
 | Lane | Feature | Pipeline | Code comes from | Render comes from |
 |---|---|---|---|---|
 | **N** | Newsletter Content tile | HR rasterises the Liquid **into a JPEG per product**; the ESP embeds the picture | `newsletterContent_getDesign` | `newsletterContent_renderDesign` — the production renderer, nothing persisted |
-| **T** | Triggered Email design | HR **sends the HTML**; Gmail/Outlook/Apple Mail lay it out | No MCP tooling — the operator's paste or the `output/<customer>/triggered-emails/` folder | `references/render_te.rb` (local Ruby Liquid) + a Playwright screenshot |
+| **T** | Triggered Email design | HR **sends the HTML**; Gmail/Outlook/Apple Mail lay it out | No MCP tooling — the operator's paste or the `output/<customer>/triggered-emails/` folder | `references/render_te.rb` (local Ruby Liquid) + a browser screenshot |
 
 This skill is a thin runner over the master catalogue: the item list lives in
 `../qa-checklists/references/newsletter.md` and is **not duplicated here**. That catalogue is
@@ -170,9 +170,9 @@ Cross-check every code finding against the shared default before grading (attrib
 
 ### Step 3 — Native survey and fixture harvest (the storefront)
 
-Open the category page — **Playwright first**, Claude in Chrome fallback, in-app Browser pane
-last (repo `CLAUDE.md` → Browser automation; no HR login is needed for this step, so the pane is
-acceptable here if the others are down). Run the first-load popup sweep (ACCEPT the consent
+Open the category page in the plugin's browser (`${CLAUDE_PLUGIN_ROOT}/docs/browser-login.md` →
+*Backends, in order of preference*; no HR login is needed for this step, so the in-app Browser
+pane is acceptable here if the others are down). Run the first-load popup sweep (ACCEPT the consent
 banner by its real button).
 
 1. **Tokens:** run the developer skills' inspect script (`${CLAUDE_PLUGIN_ROOT}/docs/email-tile-inspect.js`)
@@ -208,7 +208,7 @@ banner by its real button).
 4. If `liquidError` is non-null, quote line/char/message, grade FAIL (Blocker — nothing renders),
    and still finish the code pass.
 
-**Lane T — local harness + Playwright.**
+**Lane T — local harness + a browser screenshot.**
 
 1. Build `QA/[customer]/te-samples.json` from `references/samples.example.json`, replacing the
    sample values with the fixture products' real `productData_get` values (title, url, imgUrl,
@@ -226,6 +226,12 @@ banner by its real button).
    the condition in a scratch copy and rerun; do not grade it.
 3. Open the `file://` output in Playwright, `browser_resize` to **600** and **390** wide,
    `browser_take_screenshot` each to `QA/[customer]/screenshots/te-<trigger>-<width>.png`.
+   On Claude in Chrome a `file://` URL cannot be opened: serve the folder on localhost
+   (`python3 -m http.server 8765 --bind 127.0.0.1` from `QA/<customer>/`), open
+   `http://127.0.0.1:8765/te-<trigger>-voucher-on.html`, and stop the server afterwards.
+   `resize_window` reaches 600 wide (check `window.innerWidth`) but stops at about 500, so the
+   390 capture needs the operator's device Emulator. Capture as
+   `../qa-checklists/SKILL.md` → *Evidence screenshots* says.
 4. Walk Part C3 on the screenshots, one verdict per item, fixture named.
 
 ### Step 5 — Compare with the customer's tile (Part D)
@@ -249,7 +255,9 @@ writing the chat summary. Close in chat with one line per lane: verdict, Blocker
 report path.
 
 **Then close the browser.** After the last report is saved — and when the run stops midway —
-call `browser_close` on every `playwright*` server the run used, subagent workers included:
+on Playwright call `browser_close` on every `playwright*` server the run used, subagent workers
+included; on Claude in Chrome close only the tabs the run opened and put the widget's Show
+toggles back as you found them:
 `${CLAUDE_PLUGIN_ROOT}/docs/browser-login.md` → *Close the browser when the work is done*.
 
 ### Step 7 — Safe defaults
@@ -309,8 +317,7 @@ what to change, in which file/marker, routed to newsletter-developer or
 triggered-email-developer
 ```
 
-Then run `customer-handoff` (`../customer-handoff/SKILL.md`; record mode, stage `newsletter` (lane N) or `triggered-emails` (lane T); mandatory — do not ask whether to, do not skip) so the verdict and the fix plan land in
-the customer's living hand-off document under `output/handoffs/` (local for now).
+Then write the hand-off record (`${CLAUDE_PLUGIN_ROOT}/docs/hand-off.md` → *The record*: `customer-handoff` in record mode where the plugin has it; stage `newsletter` (lane N) or `triggered-emails` (lane T); mandatory — do not ask whether to, do not skip) so the verdict and the fix plan are on record.
 
 ## Tips from the first probe (2026-09-07)
 

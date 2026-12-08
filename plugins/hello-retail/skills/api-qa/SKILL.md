@@ -142,22 +142,34 @@ Put the classification table at the top of the report.
 
 ### 3. Set up the test browser
 
-Playwright, fresh logged-out context, consent handled per qa-checklists. Viewports **1440×900**
-and **375×667**; add 820×1180 when the customer's frontend has a distinct tablet layout. On an
-SPA follow qa-checklists Step 2.2.
+Use the browser this plugin has — `${CLAUDE_PLUGIN_ROOT}/docs/browser-login.md` → *Backends, in
+order of preference*: Playwright where the plugin ships it (a fresh context), otherwise Claude in
+Chrome (the operator's own Chrome). Consent handled per qa-checklists. Viewports **1440×900** and
+**375×667**; add 820×1180 when the customer's frontend has a distinct tablet layout (a phone
+width on Claude in Chrome needs the operator's device Emulator, same doc). On an SPA follow
+qa-checklists Step 2.2.
 
 - **Site won't load** in one `playwright*` server (timeout, `ERR_BLOCKED_BY_CLIENT`) while it
   answers outside the browser → try the next server before calling the site down.
-- **Logged in to Hello Retail.** The plugin's shared browser login makes the SDK answer clicks
-  with "Logged in. Click not tracked". The click request still proves the integration sends it
-  (A5, A6 are valid), but your clicks don't count in the customer's analytics — say so under side
-  effects, and never read "no clicks in analytics" from your own session.
+- **Logged in to Hello Retail.** A browser with a Hello Retail login — the Playwright workers'
+  shared login, or the operator's own Chrome — makes the SDK answer clicks with "Logged in.
+  Click not tracked". The click request still proves the integration sends it (A5, A6 are
+  valid), but your clicks don't count in the customer's analytics — say so under side effects,
+  and never read "no clicks in analytics" from your own session.
 - **Shop needs a customer login to buy** (B2B, wholesale: no price, no cart button logged out) →
   rows 8 and 10 come from real traffic (Step 5) unless the operator provides a test customer.
+- **Claude in Chrome** lists a request with its URL, method and status, not its payload — so
+  bodies come from the API log only — and its network tracking starts at the first
+  `read_network_requests` call: call it once before each action. It has no second clean
+  context: the cold-visitor checks (R12, the two-context part of A10) go on the operator's
+  manual list unless the operator opens a fresh profile.
 
 Before the first action, open the homepage once and **note your own `trackingUserId`** (the
-`hello_retail_id` cookie). It is how you find your requests in the log among real shoppers'.
-Also keep the browser's requests to `core.helloretail.com` for each step.
+`hello_retail_id` cookie). It is how you find your requests in the log among real shoppers'. If
+the browser won't show the cookie's value (Claude in Chrome can return it as `[BLOCKED: …]`),
+take it from your first request in the log instead — found by the time and the page or search
+term — and use it from then on. Also keep the browser's requests to `core.helloretail.com` for
+each step.
 
 **Server-side integrations show nothing in the browser.** Then the log is the only source: match
 entries to your actions by time (and by `trackingUserId` where the server forwards it), and say
@@ -199,7 +211,7 @@ request and response, and treat it as a platform question (Needs tech), not a pa
 | 2a | `serve/search` — instant / overlay | type a query slowly in the header field; don't press Enter — one request per few letters, not per keystroke | A1, A2, A11, A12, S8, S9 |
 | 2b | `serve/search` — results page | press Enter, then one filter, two values in one filter, a sort, page 2 / "load more" | A1, A2, A11, A12, S4, S5, S6, S8 |
 | 3 | `collect/click` (search) | click a product in the search results | A5, A6, S1 |
-| 4 | `serve/recoms` | PDP, homepage, category, cart, a made-up URL (404); a second fresh context for the cold-visitor check | A1, A2, A10, A11, A12, R1–R4, R8, R9, R12, R13 |
+| 4 | `serve/recoms` | PDP, homepage, category, cart, a made-up URL (404); a second fresh context for the cold-visitor check (Playwright; Claude in Chrome → Step 3) | A1, A2, A10, A11, A12, R1–R4, R8, R9, R12, R13 |
 | 5 | `collect/click` (recoms) | click a product in a recom box | A5, A6, R7 |
 | 6 | `serve/pages` | main category, sub-category, a filter, a sort, "load more" / page 2 | A1, A2, A11, A12, P3, P4, P5, P8, P9 |
 | 7 | `collect/click` (Pages) | click a product in a Pages listing | A5, A6, P1 |
@@ -307,8 +319,11 @@ Follow qa-checklists Step 4. Use `references/report-template.md`.
   your result, evidence. The operator ticks or unticks the card from this.
 - Not tested, and why. Operator manual list. Pending re-checks. Side effects (test cart emptied,
   API log state).
-- Re-check the audit log before saving. Then run `customer-handoff` in record mode and close the
-  browser on every `playwright*` server used.
+- Re-check the audit log before saving. Then write the hand-off record, as the other QA skills
+  do (`${CLAUDE_PLUGIN_ROOT}/docs/hand-off.md` → *The record*).
+- **Then close the browser**: on Playwright call `browser_close` on every `playwright*` server
+  the run used; on Claude in Chrome close only the tabs the run opened —
+  `${CLAUDE_PLUGIN_ROOT}/docs/browser-login.md` → *Close the browser when the work is done*.
 
 ## What this skill cannot check
 

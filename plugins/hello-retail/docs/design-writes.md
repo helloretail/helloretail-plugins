@@ -79,8 +79,9 @@ grep -n -i '<style' <markup file>     # must print nothing
 
 A hit is CSS in the wrong field: move the rules into the stylesheet file, then show the diff.
 If the `<style>` block was already in the design you read, tell the operator and move it as part
-of this change — the plugin's hook denies any `*_updateDesign` call whose markup field carries a
-`<style>` element, so it cannot be sent as it is.
+of this change — a markup field that carries a `<style>` element is never sent as it is. Where
+the plugin ships hooks (the staff plugin, in Claude Code) one denies such an `*_updateDesign`
+call; everywhere else nothing stops the write, so this check is the only guard.
 
 ## Check before you report
 
@@ -110,7 +111,7 @@ go-ahead, exactly as for a design.
 - **No write without the `Push` answer**, and no write "to save time" before the diff was shown.
 - **No customer output on disk** beyond the session's scratch files. Two exceptions, each with
   one destination: evidence screenshots in `QA/screenshots/` (gitignored, where the Playwright
-  servers already write — never the repo root, never committed), and the customer's hand-off document that `customer-handoff` writes under
-  `output/handoffs/`.
+  servers already write — never the repo root, never committed), and the customer's hand-off document that `customer-handoff`, where the plugin has it, writes
+  under `output/handoffs/`.
 - **Nothing is written into `${CLAUDE_PLUGIN_ROOT}/docs/wiki/base-templates/`.** Those files are
   the team's shared base.
