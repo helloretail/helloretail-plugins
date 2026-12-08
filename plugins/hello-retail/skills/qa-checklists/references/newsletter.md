@@ -244,12 +244,12 @@ newsletters). Name the fixture in every verdict.
 - [ ] `{% if include_voucher %}` and `{% if cart_url %}` logic untouched → FAIL
 - [ ] `{{ unsubscribe_url }}` link present in the shell → FAIL (compliance)
 
-### C3 · Rendered pass — local harness + Playwright
+### C3 · Rendered pass — local harness + browser
 
 No MCP render exists. Render with `../../newsletter-qa/references/render_te.rb` (base + trigger block +
 `samples.json` built from `productData_get` on the fixture URLs — **3 products** to force an odd
 trailing cell, one on sale, one long title; plus 2 related products) and screenshot the
-`file://` output in Playwright at **600 px and 390 px**. The harness is Ruby Liquid, not HR's
+`file://` output in the browser at **600 px and 390 px**. The harness is Ruby Liquid, not HR's
 engine: a parse error on **parentheses inside `{% if %}`** is a harness limitation, not a
 finding — rewrite the condition locally and continue.
 

@@ -104,8 +104,8 @@ report on this was already sent this session.
 
 **Never open my.helloretail.com in a browser** (Playwright, Claude in Chrome, any other) to
 paste or save a design, not even with the operator's say-so. Dashboard work is the operator's.
-In Claude Code a plugin hook blocks it; in Claude chat and Cowork nothing does, so this rule is
-the only guard.
+Where the plugin ships hooks (the staff plugin, in Claude Code) one blocks it; everywhere else
+nothing does, so this rule is the only guard.
 
 ## Resources
 
@@ -195,6 +195,9 @@ guessing. See `references/hr-feed-fields.md`.
 
 ### 4. Inspect the live storefront tile
 
+No Hello Retail login is needed for this skill's browser steps — the category page is public
+and the render check is a local page — so do not run the login check or wait for one.
+
 Open the category page in a real browser and read the **real** tile for brand tokens: font
 family + web-safe fallback, colours (hex), price format, title/vendor casing and
 letter-spacing, and what stacks vs shares a row. **Follow `${CLAUDE_PLUGIN_ROOT}/docs/email-tile-inspection.md` → *1. Read the live tile*** —
@@ -265,11 +268,12 @@ Show each template inline for review and save the `.liquid` to the output folder
 operator to paste each one into its design in the My Hello Retail dashboard and set up the
 triggers there — the MCP cannot do either (see *No MCP for Triggered Emails*).
 Per-customer outputs do **not** go into the wiki — the wiki holds the shared
-defaults, not individual customer builds. Then run `customer-handoff` in record mode, stage `triggered-emails` — mandatory, as `${CLAUDE_PLUGIN_ROOT}/docs/hand-off.md` → *The record — `customer-handoff`* says — so the flows delivered and any
-customer-specific decision are in the customer's hand-off document.
+defaults, not individual customer builds. Then write the hand-off record, stage `triggered-emails` — mandatory, as `${CLAUDE_PLUGIN_ROOT}/docs/hand-off.md` → *The record* says (`customer-handoff` in record mode where the plugin has it) — so the flows delivered and any
+customer-specific decision are on record.
 
-Last, close the browser: call `browser_close` on every `playwright*` server the inspection and
-the rendered check used — also when the build stopped midway
+Last, close the browser: on Playwright call `browser_close` on every `playwright*` server the
+inspection and the rendered check used; on Claude in Chrome close only the tabs the build
+opened — also when the build stopped midway
 (`${CLAUDE_PLUGIN_ROOT}/docs/browser-login.md` → *Close the browser when the work is done*).
 
 ## Quick reference: the rules that bite

@@ -1,7 +1,9 @@
 # hello-retail
 
 Hello Retail for AI agents. It is for Hello Retail customers — and the developers or agencies
-working on their shop — as well as Hello Retail's own team. One plugin with three things in it:
+working on their shop. Hello Retail's own team uses the
+[`hello-retail-staff`](../hello-retail-staff/) plugin, built from the same
+source with the staff-only skills added: install one of the two, never both. One plugin with three things in it:
 
 - **Skills** that build and QA Hello Retail Search, Recommendations, Pages, newsletter and
   triggered-email designs, and set up product feeds — all through the `hello-retail` MCP, all as
@@ -10,10 +12,9 @@ working on their shop — as well as Hello Retail's own team. One plugin with th
 - **The knowledge base** (`docs/wiki/`) — how the platform works, per-platform install nuance,
   base templates, code cheat-sheets, translations, glossary — and a knowledge skill that answers
   questions from it with citations.
-- **The configuration the skills need**: the `hello-retail` MCP server (OAuth on first use), a
-  fleet of Playwright browser servers for storefront checks — `playwright`, ten parallel
-  workers and the shared login profile, all sharing one saved Hello Retail login — and a hook
-  that blocks browser automation against the Hello Retail dashboard.
+- **The configuration the skills need**: the `hello-retail` MCP server (OAuth on first use).
+  The plugin starts no local server, runs no hooks and installs nothing; storefront checks run in
+  your own Chrome through the Claude in Chrome extension.
 
 ## Install
 
@@ -22,11 +23,10 @@ working on their shop — as well as Hello Retail's own team. One plugin with th
 /plugin install hello-retail@helloretail
 ```
 
-Then run `/mcp` once to authorize `hello-retail`. Storefront checks need a logged-in browser:
-say "set up the Playwright browsers" (the `browser-login` skill) once per machine — it installs
-Node.js and Playwright under `~/.hr-*` with no admin rights and saves your Hello Retail login
-for every session. Until then the `playwright*` servers show as failed in `/mcp`. Details in
-[`docs/browser-login.md`](docs/browser-login.md).
+Then run `/mcp` once to authorize `hello-retail`. Storefront checks need a browser: install the
+Claude in Chrome extension, connect it to Claude (`/chrome` in Claude Code), and be logged in to
+[my.helloretail.com](https://my.helloretail.com) in that Chrome — draft designs only render for
+a logged-in browser. Details in [`docs/browser-login.md`](docs/browser-login.md).
 
 ## Skills
 
@@ -44,16 +44,16 @@ if you want to be explicit.
 | `triggered-email-developer` | Builds Triggered Email designs (base shell, abandoned cart, price drop, back in stock, post conversion) as inbox-hardened HTML. |
 | `tile-extractor` | Surveys a live category page and converts the storefront product card into a Hello Retail Liquid tile. Invoked by the builders above. |
 | `feed-setup` | Creates a V2 product feed from a feed URL: schema inspection, field mapping, transformation code, created INACTIVE. |
-| `feed-migration` | Ports a legacy V1 crawler spec to a V2 feed, preserving the business logic. |
 | `search-qa` · `recom-qa` · `pages-qa` | Full pre-handoff QA of one feature: a rendered pass on the storefront plus a code pass on the design, walked against the master checklists, with screenshots for every FAIL. |
 | `retailmedia-qa` | Pre-handoff QA of Retail Media banners: a code pass on every banner-hosting Search / Recom / Pages design (isBanner branch, `hr-b-image`, banner size, placeholder) plus a rendered pass on desktop, tablet and mobile (placement incl. 404 and sidecart, one box per page by load order, image size, link, crop, tile fit), mapped to the card's banner checklists. Read-only. |
 | `newsletter-qa` | QA of a Newsletter Content tile (through the real renderer) and Triggered Email designs (local Liquid harness). Read-only. |
 | `qa-checklists` | The master QA catalogue by feature (Setup & Data, Product Tile, Recommendations, Search, Pages, Retail Media, Newsletter) and the shared QA procedure the per-feature skills run on. |
-| `customer-handoff` | Writes or updates the customer's living hand-off document under `output/handoffs/` (local for now; company → website, one file per website): platform and theme, the ClickUp card with project owner / developer / CSM and dates, the stage plan derived from the sold features, onboarding performance for management (per-stage ledger, running snapshot, closing figures), the configuration snapshot per feature, every unique case and its solution, decisions, open items, and anonymised learnings for the wiki. Runs automatically at the end of every developer, feed and QA skill; two modes: record a stage, close the onboarding. Read-only towards ClickUp and the dashboard. |
-| `support-debugging` | Triages a pasted support ticket before investigating it: confirms the website and the feature (both arrive unverified), checks the cause against the MCP capability matrix, rules out the known false positives (logged-in reporter, failing feed, content type not enabled), and widens the scope the mail understated. Ends in a hand-back, a request for what's missing, or a draft fix. |
 | `hello-retail-knowledge` | Answers any Hello Retail question from `docs/wiki/`, citing the page. |
-| `browser-login` | Gets the Playwright browsers logged in to Hello Retail: one saved login shared by every worker, so any number of sessions QA in parallel. Runs when a login check fails or on a new machine. |
 | `plugin-feedback` | Sends the plugin team a gap report (customer, goal, what failed, suggested MCP or skill fix) when a tool fails or a step has no tool or skill. Offered automatically at the end of such a task, once per session; asks one question, then sends it with the hello-retail MCP's `feedback_send` tool (no browser, no shell). |
+
+Migrating a legacy feed, the customer hand-off document, support-ticket debugging and the
+branded analytics report are Hello Retail staff work: those skills are in `hello-retail-staff`
+only, and so are the Playwright browser servers with their `browser-login` setup skill.
 
 Every skill states what it needs before it starts (usually a storefront URL and a `website-uuid`)
 and asks for anything missing rather than guessing.
@@ -63,8 +63,8 @@ and asks for anything missing rather than guessing.
 | | Required for |
 |---|---|
 | The `hello-retail` MCP, authorized via `/mcp` | Everything that reads or writes a design or feed |
-| A browser with a Hello Retail login | Storefront surveys, draft previews, the rendered QA passes — the `browser-login` skill sets it up in Claude Code on your own computer (in Claude chat and Cowork it cannot: browser steps use Claude in Chrome there); see [`docs/browser-login.md`](docs/browser-login.md) |
-| Google Chrome | The Playwright servers drive the installed Chrome (Node.js and Playwright are installed by `browser-login`) |
+| Google Chrome with the Claude in Chrome extension, logged in to Hello Retail | Storefront surveys, draft previews, the rendered QA passes; see [`docs/browser-login.md`](docs/browser-login.md) |
+| Node.js 18 or newer, already on the machine | `tile-extractor` and `search-developer` run small bundled scripts with it. The plugin never installs it |
 | Ruby | Only `newsletter-qa`'s Triggered Email render harness |
 
 ## Three rules the skills follow
@@ -76,20 +76,23 @@ and asks for anything missing rather than guessing.
    `QA/` and `output/` in your working directory; keep those folders out of version control.
 3. **The no-dashboard-automation rule** — no browser automation against my.helloretail.com, not
    the Supervisor UI and not the customer dashboard. Everything dashboard-side goes through the
-   `hello-retail` MCP; the bundled hook enforces it. The single exception is the read-only
-   login probe of the root URL.
+   `hello-retail` MCP. This plugin ships no hook, so the rule in the skills is the guard. The
+   single exception is the read-only login probe of the root URL.
 
 ## Layout
 
 ```
 .claude-plugin/plugin.json   name, semver version, description
-skills/<skill>/SKILL.md      + references/ scripts/ — paths into the wiki are ${CLAUDE_PLUGIN_ROOT}/docs/wiki/…
-docs/wiki/                   the knowledge base (source of truth — edit here)
-docs/browser-login.md        browser backends and the login check
-.mcp.json                    hello-retail (HTTP) + playwright, playwright-01…10 (isolated, shared login) + playwright-profile
-hooks/hooks.json             dashboard guard
-AUTHORING.md                 how to write a skill for this plugin
+.mcp.json                    hello-retail (HTTP) — the only server; the browser is Claude in Chrome
+README.md  CHANGELOG.md  changelog.d/
+skills/<skill>/SKILL.md      generated — + references/ scripts/; paths into the wiki are ${CLAUDE_PLUGIN_ROOT}/docs/wiki/…
+docs/wiki/                   generated — the knowledge base
+docs/browser-login.md        generated — browser backends and the login check
+GENERATED.txt                says the same, for anyone who opens the folder first
 ```
 
-Changing anything here means bumping `version` in `.claude-plugin/plugin.json` — see the repo
-[CONTRIBUTING.md](../../CONTRIBUTING.md).
+`skills/` and `docs/` are **generated**: their source is `knowledge/` at the root of
+the repository, shared with the `hello-retail-staff` plugin. Edit there, run `npm run sync`, commit both —
+CI fails when a generated folder differs from its source. The rest of this folder is edited in
+place. The skill playbook is [`knowledge/AUTHORING.md`](../../knowledge/AUTHORING.md); see the
+repo [CONTRIBUTING.md](../../CONTRIBUTING.md) for versioning and release notes.

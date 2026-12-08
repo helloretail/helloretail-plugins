@@ -168,7 +168,8 @@ Also record dead CSS/selectors and missing `alt` as INFO ("code-only, user-visib
 
 ### 3. Rendered pass
 
-**Setup.** Open Playwright (headed, so the operator can watch), run the HR login
+**Setup.** Open the browser (`${CLAUDE_PLUGIN_ROOT}/docs/browser-login.md` → *Backends, in order
+of preference*; Playwright runs headed, so the operator can watch), run the HR login
 preflight when Step 1 requires it, then handle the first-load popups:
 
 - **Consent banner — this skill's rule (overrides qa-checklists' "accept").** Click the
@@ -225,6 +226,16 @@ hit-test, **overlaps** (arrows/labels painted over the banner), `alt`, image KB 
 image CDN hides timing — then fetch each size once with `page.request.get(src)` for the real
 weight; the network log is too noisy). Keep logic in the script files and return values compact
 — run_code echoes the script into every result.
+
+**On Claude in Chrome** the three files do not run — they are Playwright code files
+(`${CLAUDE_PLUGIN_ROOT}/docs/browser-login.md` → *Code files*). Take the same per-banner
+measurements by hand on each page and viewport with `javascript_tool` (`getBoundingClientRect`,
+`naturalWidth` / `naturalHeight`, `getComputedStyle`; return objects, not long strings), capture
+every box that carries a banner (`../qa-checklists/SKILL.md` → *Evidence screenshots*), and walk
+the sidecart paths with real `computer` clicks, reading the cart requests with
+`read_network_requests` called once before the click. Record B10
+(the pre-init flash) as SKIPPED: it needs a script injected before the page loads. Say in the
+report that the measurements were taken by hand.
 
 **Walk the checklist** (`references/checklist.md` § Banner rendering) with those measurements:
 
@@ -334,12 +345,15 @@ Follow qa-checklists Step 4 with these specifics. Use `references/report-templat
   page where a targeted banner isn't relevant is `Placed: N/A — not relevant here`, not ❌. The operator
   ticks the card from this table.
 - **Handoff fix plan** per FAIL (design key, the exact rule/line, proposed fix marked hypothesis
-  until verified, which developer skill or customer action applies it, how to verify). Then run
-  `customer-handoff` in record mode, as the other QA skills do.
+  until verified, which developer skill or customer action applies it, how to verify). Then write
+  the hand-off record, as the other QA skills do (`${CLAUDE_PLUGIN_ROOT}/docs/hand-off.md` →
+  *The record*).
 - Close with a chat summary: verdict per domain, findings by severity, the campaign-gate caveat,
   report paths.
 - **Then close the browser.** After the last report is saved — and when the run stops midway —
-  call `browser_close` on every `playwright*` server the run used, subagent workers included:
+  on Playwright call `browser_close` on every `playwright*` server the run used, subagent
+  workers included; on Claude in Chrome close only the tabs the run opened and put the widget's
+  Show toggles back as you found them:
   `${CLAUDE_PLUGIN_ROOT}/docs/browser-login.md` → *Close the browser when the work is done*.
 
 ## Reference files

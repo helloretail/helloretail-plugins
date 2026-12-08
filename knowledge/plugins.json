@@ -1,0 +1,19 @@
+{
+  "canonical": "hello-retail",
+  "plugins": {
+    "hello-retail": {
+      "excludeSkills": [
+        "browser-login",
+        "customer-analytics-report",
+        "customer-handoff",
+        "feed-migration",
+        "shopify-legacy-to-v2",
+        "support-debugging"
+      ],
+      "hooks": false
+    },
+    "hello-retail-staff": {
+      "excludeSkills": []
+    }
+  }
+}

@@ -5,7 +5,7 @@ verified: 2026-09-24
 
 # Starweb — Feeds
 
-Feed notes for Starweb customers. Read alongside the `feed-setup` skill, which owns the general V2 feed-creation flow, and `feed-migration` when moving a V1 Starweb feed to V2.
+Feed notes for Starweb customers. Read alongside the `feed-setup` skill, which owns the general V2 feed-creation flow, and `feed-migration` (`hello-retail-staff` plugin) when moving a V1 Starweb feed to V2.
 
 ---
 

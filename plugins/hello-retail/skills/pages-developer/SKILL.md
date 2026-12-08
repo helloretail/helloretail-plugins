@@ -148,6 +148,15 @@ hierarchies use the `$`-separated encoding (`kids$shoes` = Kids > Shoes).
    inputs go in their own section below the last token, never between them:
    `${CLAUDE_PLUGIN_ROOT}/docs/wiki/base-templates/foundation-rules.md` → *Adding
    customer-specific inputs*.
+2b. **HR login check — before any browser work.** A Pages draft only renders on the
+   storefront in a browser logged in to my.helloretail.com, and steps 6b and 7 preview it. As
+   soon as the browser is open, before the first storefront page, run the probe in
+   `${CLAUDE_PLUGIN_ROOT}/docs/browser-login.md` → *Login check*. **Logged out → stop and wait** for the
+   operator to log in (same file → *Waiting for the login*: the *HR login* picker, no time
+   limit, never type credentials). Only *Can't log in now* lets the build go on, and then the
+   previews of steps 6b and 7 are reported as **NOT VERIFIED — not logged in to Hello Retail**
+   in the hand-off. A preview that shows nothing is a logged-out browser first: run the probe
+   again before debugging the design.
 3. **Tile body.** Comes from `tile-extractor`, started as a background subagent with
    `target surface = pages` — **read `${CLAUDE_PLUGIN_ROOT}/docs/tile-delegation.md` and follow it**: how to invoke the tile skill, the
    recom-tile reuse check and its `Tile source` question, what to do with each section it
@@ -397,7 +406,7 @@ hierarchies use the `$`-separated encoding (`kids$shoes` = Kids > Shoes).
    `templateJs`), against the last verified copy. First, `grep -n -i '<style' <templateHtml
    file>` must print nothing: new CSS lives in `templateCss` only, never in a `<style>` block
    in `templateHtml` (`${CLAUDE_PLUGIN_ROOT}/docs/design-writes.md` → *Each language in its
-   own field*; the plugin's hook denies the write otherwise). Then ask the `Push` gate: *Push as
+   own field*; nothing but this check stops the write unless the plugin ships hooks). Then ask the `Push` gate: *Push as
    draft* / *Don't push*, *Other* for changes, neither recommended
    (`${CLAUDE_PLUGIN_ROOT}/docs/design-writes.md` → *The sequence*, steps 4–5). *Don't push* ends
    without a write; *Other* carries a change — make it, show the new diff, ask again.
@@ -448,9 +457,8 @@ hierarchies use the `$`-separated encoding (`kids$shoes` = Kids > Shoes).
    (`../qa-checklists/references/pages.md`): native-reference survey first, the
    test-div browser probe from the pages cheat sheet, four widths (1440/1024/820/375),
    worst-case tiles, measured verdicts. A FAIL verdict is a successful QA run.
-8. **Hand-off record.** Run `customer-handoff` (`../customer-handoff/SKILL.md`; record mode, stage `pages`; mandatory — do not ask whether to, do not skip) so the design keys, filters/sorting decisions and any
-   workaround land in the customer's living hand-off document under `output/handoffs/` (local for now;
-   `${CLAUDE_PLUGIN_ROOT}/docs/hand-off.md` → *The record — `customer-handoff`*).
+8. **Hand-off record.** Write the hand-off record (`${CLAUDE_PLUGIN_ROOT}/docs/hand-off.md` → *The record*: `customer-handoff` in record mode where the plugin has it; stage `pages`; mandatory — do not ask whether to, do not skip) so the design keys, filters/sorting decisions and any
+   workaround are on record.
 
 ## API (JSON) workflow
 

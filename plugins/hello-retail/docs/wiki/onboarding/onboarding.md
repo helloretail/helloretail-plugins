@@ -30,7 +30,9 @@ The skills in this plugin are the onboarding runbooks. In lifecycle order:
 | Hand-off | `customer-handoff` (the living hand-off document) |
 | Success | `customer-analytics-report` (branded PDF from live data) |
 
-`browser-login` sets up the Playwright browsers the QA skills use; `hello-retail-knowledge` answers questions from this wiki.
+`feed-migration`, `customer-handoff`, `customer-analytics-report`, `shopify-legacy-to-v2`, `support-debugging` and `browser-login` ship in the `hello-retail-staff` plugin only.
+
+`browser-login` sets up the Playwright browsers staff run the QA skills on — in the `hello-retail` plugin the browser is Claude in Chrome; `hello-retail-knowledge` answers questions from this wiki.
 
 ## Anchor support article
 

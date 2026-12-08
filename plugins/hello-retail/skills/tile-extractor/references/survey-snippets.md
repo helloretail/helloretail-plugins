@@ -128,9 +128,13 @@ hand and list what you dropped.
 
 ### 3, fallback — Claude in Chrome: `collect()`
 
-Same tokens, same injected-attribute rule, but as a node list because that tool blocks URL output.
-Call it in slices (`results.slice(0, 50)`, then `results.slice(50)` …) to avoid truncation, and
-rebuild the markup from the list without reordering, dropping or renaming anything.
+Same tokens, same injected-attribute rule, but as a node list: `javascript_tool` cuts every string
+at 1,000 characters and blocks values that look like a query string, so the tile's `outerHTML`
+never comes back whole. **Return the array itself — never `JSON.stringify(...)`**, which is one
+string and is cut after about a dozen nodes. A tile of some 40 nodes comes back in one call; for a
+larger one take slices (`results.slice(0, 50)`, then `results.slice(50)` …). Rebuild the markup
+from the list without reordering, dropping or renaming anything. An attribute value that reads
+`[BLOCKED: …]` was withheld by the tool, not empty: treat it as a `[URL:<attribute>]` token.
 
 ```javascript
 const INJECTED = /^(bis_|__processed_|data-gramm|data-gr-|data-new-gr-|data-lastpass|data-1p-|data-dashlane|data-kwimpala|data-darkreader|data-ms-editor|cz-shortcut-listen)/i;
@@ -144,7 +148,8 @@ function collect(el, depth) {
     if (INJECTED.test(a.name)) return;
     if (a.name === "class" || a.name === "style") { attrs[a.name] = a.value; return; }
     const hasUrl =
-      a.value.includes("://") || (a.value.includes("/") && a.value.length > 15);
+      /^(src|href|srcset|data-src|data-srcset|data-image|data-href|poster|action)$/i.test(a.name) ||
+      a.value.includes("://") || /^\/[^\s/]|\?[^\s=]+=/.test(a.value);
     attrs[a.name] = hasUrl ? `[URL:${a.name}]` : a.value;
   });
   const txt =
@@ -153,7 +158,7 @@ function collect(el, depth) {
   Array.from(el.children).forEach((c) => collect(c, depth + 1));
 }
 collect(document.querySelector(".product-tile-selector"), 0);
-JSON.stringify(results.slice(0, 50));
+results.slice(0, 50);
 ```
 
 ### 4. Record the ancestor chain — for the root decision and PARENT HOOKS
