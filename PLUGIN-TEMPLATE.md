@@ -62,7 +62,7 @@ CLAUDE.md                         project instructions for Claude Code, incl. re
 CLAUDE.local.md                   personal, gitignored                                     (do not commit)
 CONTRIBUTING.md                   ground rules and PR flow                                 (adapt)
 README.md                         what the repo is, how to install, how to work on it      (adapt)
-LICENSE                           MIT                                                      (copy)
+LICENSE                           PolyForm Shield 1.0.0, also copied into each plugin      (copy)
 ```
 
 Two things are easy to miss when reusing the root:
@@ -230,7 +230,7 @@ points at. **CI**
   "author": { "name": "<Team>", "email": "<team@example.com>" },
   "homepage": "https://github.com/<org>/<repo>",
   "repository": "https://github.com/<org>/<repo>",
-  "license": "MIT",
+  "license": "PolyForm-Shield-1.0.0",
   "keywords": ["<keyword>", "<keyword>"]
 }
 ```

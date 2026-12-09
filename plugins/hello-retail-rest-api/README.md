@@ -13,7 +13,7 @@ from client-side symptoms.
 This marketplace carries two Hello Retail plugins, and they cover opposite
 integration models. Install whichever matches the work; they do not overlap.
 
-| | [`hello-retail`](../hello-retail/) — **managed** | `hello-retail-rest-api` — **unmanaged** |
+| | [`hello-retail`](https://github.com/helloretail/helloretail-plugins/tree/main/plugins/hello-retail) — **managed** | `hello-retail-rest-api` — **unmanaged** |
 |---|---|---|
 | What gets built | Liquid designs Hello Retail hosts and renders — the Search overlay, the Recommendations slider, Pages designs, newsletter and triggered-email templates | The customer's own frontend, in the customer's own codebase and tech stack |
 | Where the code runs | Hello Retail's servers and the managed widget on the storefront | The customer's application, calling `core.helloretail.com/serve/…` over HTTP |
@@ -79,6 +79,16 @@ MCP tools (API log, audit log) to check what actually happened server-side,
 rather than only re-reading its own request code. See
 [troubleshooting-with-hello-retail-mcp](skills/troubleshooting-with-hello-retail-mcp/SKILL.md)
 (see Requirements above - this needs Hello Retail's MCP server connected).
+
+## Example prompts
+
+Say what you want in your own words. Each of these starts the matching skill:
+
+- "Build a search box for my shop against the Hello Retail Search API. The website UUID is
+  `<website-uuid>` and the search key is `<search-key>`."
+- "Add a 'You may also like' row to my product page using the Hello Retail Recommendations API."
+- "How do I send click tracking to Hello Retail when a shopper clicks one of my own product tiles?"
+- "My recommendation box comes back empty. Check the Hello Retail API log and tell me why."
 
 ## Skills
 
@@ -166,6 +176,7 @@ skills/
       endpoints.md                         # full request/response field reference
   troubleshooting-with-hello-retail-mcp/
     SKILL.md                              # diagnosing issues via Hello Retail's API log / audit log MCP tools
+LICENSE                                  # PolyForm Shield 1.0.0 — the same file as at the repository root
 CHANGELOG.md                             # release notes — written by the Release workflow, never by hand
 changelog.d/                             # one release-note fragment per PR
 ```
@@ -191,9 +202,32 @@ plugin loader.
 Then connect Hello Retail's MCP server in the same client and run `/mcp` once to
 authorize it — see Requirements above for what stops working without it.
 
-The repository is private, so see the root [README](../../README.md) → Installing
-for the SSH marketplace source and the `autoUpdate` flag that background updates
-need.
+The root
+[README](https://github.com/helloretail/helloretail-plugins/blob/main/README.md) →
+Installing has the `settings.json` form of the same install, with the `autoUpdate`
+flag that background updates need.
+
+## What the plugin runs, sends and fetches
+
+The plugin is documentation only: Markdown skills and reference files. It has no
+MCP server configuration, no hooks and no scripts, installs nothing, and sends
+nothing by itself.
+
+- The code your AI client writes with these skills calls Hello Retail's public
+  REST endpoints (`https://core.helloretail.com/serve/…`) from your own
+  application, with your `websiteUuid` and solution `key`.
+- `troubleshooting-with-hello-retail-mcp` uses the `hello-retail` MCP server when
+  you have connected it yourself. It reads the website's API log and audit log,
+  and it can switch request and response recording on with `apiLog_setLogging`.
+  Recording runs for 3 days, entries are deleted 7 days after capture, and
+  recorded bodies can hold shopper data such as emails, cart contents and orders.
+
+## Privacy, terms and support
+
+- Privacy policy: <https://helloretail.com/en/privacy-policy/>
+- Terms and conditions: <https://helloretail.com/en/terms-conditions-20260930/>
+- Support: <support@helloretail.com> · help center at <https://support.helloretail.com>
+- API documentation: <https://developer.helloretail.com>
 
 ## A note on the examples
 
@@ -236,4 +270,13 @@ endpoint and its gotchas are documented.
 
 Every PR that changes anything here also adds a release-note fragment under
 [`changelog.d/`](changelog.d/) — see the README there, and the repo
-[CONTRIBUTING.md](../../CONTRIBUTING.md).
+[CONTRIBUTING.md](https://github.com/helloretail/helloretail-plugins/blob/main/CONTRIBUTING.md).
+
+## License
+
+[PolyForm Shield License 1.0.0](LICENSE). In short: any purpose is permitted except providing a
+product that competes with the plugin, or with a product Hello Retail provides using the plugin.
+The license text is what counts, not this summary.
+
+The Hello Retail name and logo are trademarks of Hello Retail ApS and are not covered by the
+license.

@@ -9,7 +9,9 @@
   },
   "homepage": "https://developer.helloretail.com",
   "repository": "https://github.com/helloretail/helloretail-plugins",
-  "license": "UNLICENSED",
+  "privacyPolicyUrl": "https://helloretail.com/en/privacy-policy/",
+  "termsOfServiceUrl": "https://helloretail.com/en/terms-conditions-20260930/",
+  "license": "PolyForm-Shield-1.0.0",
   "keywords": [
     "skills",
     "hello-retail",
