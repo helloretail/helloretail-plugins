@@ -8,6 +8,15 @@ makes the change, as a new file under `changelog.d/` — see the README there fo
 and `CLAUDE.md` → "Release notes" for the house style. On merge the workflow folds those
 fragments into the version it publishes.
 
+## 1.1.12 — 2026-12-09
+
+### Changed
+
+- The plugin is now licensed under the PolyForm Shield License 1.0.0 and carries the license
+  file in its own folder.
+- The README now lists example prompts, what the plugin sends and fetches, and the privacy
+  policy, terms and support links.
+
 ## 1.1.11 — 2026-12-03
 
 ### Changed
