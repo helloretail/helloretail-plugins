@@ -174,6 +174,16 @@ for (const name of pluginDirs) {
 
   if (!existsSync(join(dir, "README.md"))) warn(`${where}: no README.md — add one saying what the plugin is for`);
 
+  // An installed plugin, and the plugin directory's review, see only the plugin's own folder, so
+  // the license has to be inside it — and it is the repository's license, word for word.
+  const rootLicense = join(ROOT, "LICENSE");
+  const pluginLicense = join(dir, "LICENSE");
+  if (!existsSync(pluginLicense)) {
+    fail(`${where}: missing LICENSE — copy the repository's LICENSE into the plugin folder`);
+  } else if (existsSync(rootLicense) && readFileSync(pluginLicense, "utf8") !== readFileSync(rootLicense, "utf8")) {
+    fail(`${where}/LICENSE differs from the repository's LICENSE — copy it again`);
+  }
+
   // skills
   const skillsDir = join(dir, "skills");
   const skillNames = listDirs(skillsDir);

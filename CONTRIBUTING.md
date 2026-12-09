@@ -43,9 +43,9 @@ plugins/<plugin-name>/
   "name": "<plugin-name>",
   "version": "0.1.0",
   "description": "What it does and who it is for — at least one full sentence.",
-  "author": { "name": "Hello Retail D&TS", "email": "support@helloretail.com" },
+  "author": { "name": "Hello Retail", "email": "support@helloretail.com" },
   "repository": "https://github.com/helloretail/helloretail-plugins",
-  "license": "MIT"
+  "license": "PolyForm-Shield-1.0.0"
 }
 ```
 

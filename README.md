@@ -31,6 +31,7 @@ plugins/hello-retail/             # the managed plugin (see plugins/hello-retail
 plugins/hello-retail-staff/       # the managed plugin for Hello Retail staff — same source, plus Playwright
 plugins/hello-retail-rest-api/   # the REST API plugin (see plugins/hello-retail-rest-api/README.md)
 plugins/<plugin>/CHANGELOG.md     # released versions only; notes are written per PR under `changelog.d/`
+LICENSE                           # PolyForm Shield 1.0.0; every plugin folder carries an identical copy
 PLUGIN-TEMPLATE.md                # the plugin layout, file templates and conventions — start a new plugin from it
 scripts/sync-plugins.mjs          # copies knowledge/ into the managed plugins' skills/, docs/ and (staff only) hooks/
 scripts/validate.mjs              # structural checks + `claude plugin validate --strict`
@@ -58,9 +59,8 @@ the file, start it again, and you are done; no `/plugin` commands needed.
   },
   "extraKnownMarketplaces": {
     "helloretail": {
-      // SSH, not HTTPS: the background refresh runs its `git pull` with credential helpers
-      // disabled, so it cannot authenticate to a private repo over HTTPS.
-      "source": { "source": "git", "url": "git@github.com:helloretail/helloretail-plugins.git" },
+      // The repository is public, so plain HTTPS works and no SSH key is needed.
+      "source": { "source": "git", "url": "https://github.com/helloretail/helloretail-plugins.git" },
       // "Automatically update this marketplace and its installed plugins on startup."
       "autoUpdate": true
     }
@@ -76,9 +76,6 @@ Moving over from `hello-retail`: remove its line, add the staff one, and update 
 rule that names the old tools — skills become `/hello-retail-staff:<skill>` and the browser tools
 `mcp__plugin_hello-retail-staff_playwright…`. The saved login and the Playwright install are
 shared, so nothing has to be set up again.
-
-Check `ssh -T git@github.com` greets you by name before you rely on it — the background pull
-fails silently when the key is missing.
 
 **`autoUpdate` has to be written by hand.** `claude plugin marketplace add` does not set it,
 and only a few built-in marketplaces default to on. Without it the marketplace is registered
@@ -97,9 +94,11 @@ Claude Code, change the `url` in `settings.json` to the one above and start it a
 is needed because the new repository's history is unrelated to the old one, so the cached copy
 cannot pull from it.
 
-Once the repository is public, plain HTTPS works and the SSH requirement disappears. People
-without GitHub access use the claude.ai **organization plugin directory**, which an org admin
-points at this repository once through the Claude GitHub App.
+**Still on the SSH url from when the repository was private?** It keeps working as long as your
+key does. Switching the `url` to the HTTPS one above removes the dependency on the key.
+
+People without GitHub access use the claude.ai **organization plugin directory**, which an org
+admin points at this repository once through the Claude GitHub App.
 
 ### Updating by hand
 
@@ -179,6 +178,8 @@ plugin, and [knowledge/AUTHORING.md](knowledge/AUTHORING.md) for the skill playb
 
 - Every `plugins/*` directory is listed in the marketplace, has a `plugin.json` whose `name`
   equals the directory and whose `version` is semver, and passes `claude plugin validate --strict`.
+- Every `plugins/*` directory carries a `LICENSE` identical to the one at the repository root:
+  an installed plugin gets only its own folder.
 - Every skill directory has a `SKILL.md` with frontmatter `name` equal to the directory and a
   real `description`.
 - The generated folders of the managed plugins equal what `npm run sync` writes from
@@ -190,5 +191,9 @@ plugin, and [knowledge/AUTHORING.md](knowledge/AUTHORING.md) for the skill playb
 
 ## License
 
-[MIT](LICENSE). The Hello Retail name and logo are trademarks of Hello Retail and are not
-covered by the license.
+[PolyForm Shield License 1.0.0](LICENSE). In short: any purpose is permitted except providing a
+product that competes with the plugins, or with a product Hello Retail provides using the plugins.
+The license text is what counts, not this summary.
+
+The Hello Retail name and logo are trademarks of Hello Retail ApS and are not covered by the
+license.

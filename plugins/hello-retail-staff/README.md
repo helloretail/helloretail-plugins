@@ -104,6 +104,7 @@ and asks for anything missing rather than guessing.
 .claude-plugin/plugin.json   name, semver version, description
 .mcp.json                    hello-retail (HTTP) + playwright, playwright-01…10 (isolated, shared login) + playwright-profile
 README.md  CHANGELOG.md  changelog.d/
+LICENSE                      PolyForm Shield 1.0.0 — the same file as at the repository root
 skills/<skill>/SKILL.md      generated — + references/ scripts/; paths into the wiki are ${CLAUDE_PLUGIN_ROOT}/docs/wiki/…
 docs/wiki/                   generated — the knowledge base
 docs/browser-login.md        generated — browser backends and the login check
@@ -116,3 +117,12 @@ the repository, shared with the `hello-retail` plugin. Edit there, run `npm run 
 CI fails when a generated folder differs from its source. The rest of this folder is edited in
 place. The skill playbook is [`knowledge/AUTHORING.md`](../../knowledge/AUTHORING.md); see the
 repo [CONTRIBUTING.md](../../CONTRIBUTING.md) for versioning and release notes.
+
+## License
+
+[PolyForm Shield License 1.0.0](LICENSE). In short: any purpose is permitted except providing a
+product that competes with the plugin, or with a product Hello Retail provides using the plugin.
+The license text is what counts, not this summary.
+
+The Hello Retail name and logo are trademarks of Hello Retail ApS and are not covered by the
+license.
