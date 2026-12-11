@@ -1,6 +1,6 @@
 ---
 source: field
-verified: 2026-12-11
+verified: 2026-10-02
 ---
 
 # Liquid — General (all template types)
