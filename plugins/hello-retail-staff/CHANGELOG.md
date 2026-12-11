@@ -11,6 +11,16 @@ makes the change, as a new file under `changelog.d/` — see the README there fo
 and `CLAUDE.md` → "Release notes" for the house style. On merge the workflow folds those
 fragments into the version it publishes.
 
+## 2.1.7 — 2026-12-11
+
+### Changed
+
+- `support-debugging` now checks the company's site list against the domain or brand in the
+  ticket before picking a site, and asks on a mismatch, because a wrong or disabled company id
+  still returns sites marked `PRODUCTION`.
+- `support-debugging` explains how to map the numeric search config id in a dashboard URL to the
+  config key the MCP uses, through the on-site Hello Retail widget's Search tab.
+
 ## 2.1.6 — 2026-12-11
 
 ### Added
