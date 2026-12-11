@@ -57,7 +57,7 @@ Keep the `_.util.swiper_slider(...)` call. You may adjust:
   ```
 
 - **scoped nav selectors** — point `nextEl` / `prevEl` at `#hello-retail-{{ key }} .swiper-button-next` / `.swiper-button-prev`. The arrow `<div>`s keep the plain `swiper-button-next` / `swiper-button-prev` classes; scoping happens through the unique per-box wrapper id `#hello-retail-{{ key }}`. **Never point `navigation` at bare/unscoped `.swiper-button-next/prev`** — that collides with other Swiper instances on the page (a reviews carousel, another recom box) and the arrows end up driving the wrong slider. Always keep the `#hello-retail-{{ key }}` parent scope;
-- **hidden-container placements (tabs / accordions)** — if the box's placement selector can sit inside a tab panel, accordion, or any container that is `display: none` at init time (theme tab components — e.g. Bricks tabs — collapsible sections), Swiper measures a zero-width container and the slider renders broken (slides stacked or stuck at slide 1) when the tab is later opened. Add `observer: true, observeParents: true` to the options — Swiper then re-measures itself when the container becomes visible. If the theme's tab switcher only toggles classes without DOM mutations and `observer` doesn't fire, fall back to calling `swiper.update()` from a delegated click handler on the tab control. Omit both on placements that are always visible; the observers cost a little and cover nothing there;
+- **hidden-container placements (tabs / accordions / drawers)** — if the box's placement selector can sit inside a tab panel, accordion, an Alpine `x-show` panel, a closed drawer, or any container that is `display: none` at init time (theme tab components — e.g. Bricks tabs — collapsible sections), Swiper initialises at width 0 and the slider renders broken when the container is later opened: slides full width until the window resizes, or stacked / stuck at slide 1. Add `resizeObserver: true` to the options — HR's Swiper build includes the Resize and Observer modules. `observer: true, observeParents: true` also make Swiper re-measure itself when the container becomes visible. If the theme's tab switcher only toggles classes without DOM mutations and `observer` doesn't fire, fall back to calling `swiper.update()` from a delegated click handler on the tab control. Omit these options on placements that are always visible; the observers cost a little and cover nothing there;
 - **`mousewheel: true`** — only when the customer's own slider scrolls with the mouse wheel **and the operator said yes** to mirroring it (see *Mouse-wheel scroll* below);
 - add the **`on: { afterInit }` hook** to trigger add-to-cart init (the one permitted addition).
 
@@ -185,6 +185,27 @@ To match the glyph exactly, override Swiper's icon font with the native characte
 ```
 
 Touch drag keeps working — Swiper handles swipe regardless of the arrows.
+
+## Minimum product count — a guard in the design
+
+Recommendation algorithms have **no "minimum number of products" setting**. Steps only fill up to the box's product count, a box with fewer products simply renders fewer, and an empty step list reads back as a default Top products box — so neither the algorithm nor the general settings can hide a box that came back short.
+
+The standard fix is in the design: wrap the design's markup **and** its `<script>` in a size check, on the shared design, placed after the `{% input %}` captures:
+
+```liquid
+{% if products.size >= 4 %}
+<div id="hello-retail-{{ key }}">
+	…
+</div>
+<script>…</script>
+{% endif %}
+```
+
+- **The threshold is the operator's call** — ask for it; `4` is only the example.
+- **Saving the design drafts every box that uses it** (Step 7) — name them in the hand-off.
+- **The empty placement div keeps the theme's own padding** when the box is hidden.
+- This counts the **recommended** products. Hiding a category box on categories with few products of their own is a different condition, built into the placement selector (`mcp-flow.md` → *Hiding a category recom*).
+- Call the wrap out in the diff — it adds a block around the scaffold.
 
 ## Box-shell parity — width and headline
 
