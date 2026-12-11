@@ -158,6 +158,37 @@ filled it.
 
 (`priceExVat` / `oldPriceExVat` keep their names in both generations.)
 
+### `description` is plain text — strip HTML, entities and BBCode
+
+Always strip BBCode from `description`, together with HTML, entities and whitespace. This
+is a team rule: it holds even when a V1 feed left the BBCode in.
+
+1. Survey which tags occur first: run `/\[[^\[\]\n]{0,80}\]/g` over the raw descriptions.
+2. Match known tag names only, so real bracketed text survives:
+   - closing inline tags — `[/b]` `[/i]` `[/u]` `[/s]` `[/url]` — are removed with no space,
+     because bold often ends mid-word;
+   - opening inline tags — `[b]` `[i]` `[u]` `[s]` `[url=…]` — become a space, because an
+     opening tag is never mid-word and often sits between sentences (`vatten[i]Detta`);
+   - block tags — `[h1]`–`[h6]`, `[list]`, `[*]`, `[quote]`, `[img=…]`, `[br]`, `[center]` —
+     become a space;
+   - unknown bracketed text is left alone.
+
+```js
+function plainText(value) {
+  return new DOMParser()
+    .parseFromString(String(value ?? ''), 'text/html')
+    .body.textContent
+    .replace(/\[\/(?:b|i|u|s|url)\]/gi, '')
+    .replace(/\[(?:b|i|u|s|url)(?:=[^\]]*)?\]/gi, ' ')
+    .replace(/\[\/?(?:h[1-6]|list|\*|quote|img|br|center)(?:=[^\]]*)?\]/gi, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+```
+
+Add a tag name to the matching list when the survey finds it; do not widen the pattern
+to every bracket.
+
 ---
 
 ## Hierarchies
@@ -274,6 +305,18 @@ a manual full run. Use `feeds_listRuns` and look for `runType: "FULL"` to find t
 one that actually backfilled. A full run is also visible by scale — hundreds or thousands
 of `itemsUpdated` versus a handful.
 
+### Re-read before every write
+
+`feeds_update` replaces `transformationCode` whole, with no conflict warning. Pushing from
+an earlier copy overwrites any edit someone made in the dashboard meanwhile.
+
+- Call `feeds_get` immediately before every `feeds_update`, and build the edit on that
+  fresh code. Or check `auditLog_getEntries` for `PRODUCT_FEED_CONFIG` entries since your
+  last write.
+- If someone else edited the transform, merge their edit into yours and say so.
+- A lost edit can be restored from `internal_auditLog_getEntrySnapshots` (staff only, where
+  the MCP has it).
+
 ### Order of operations for a mapping fix
 
 1. Read the current transform with `feeds_get` — do not assume feeds of the same
@@ -314,6 +357,10 @@ and edit it without breaking anything.
 - **Inline comments** only on fields that aren't self-explanatory: one short line, "doing X because Y". No comments restating what a field plainly does
 - **`extraDataList` attributes section** includes a commented example so the next person
   knows how to add more
+- **No loose `!= 0` tests** — `x != 0` is true when `x` is `null` or `undefined`. So
+  `inStock: item.instock || item.can_be_ordered != 0` pins `inStock` true for every product
+  where the field is missing, for instance on variant rows that do not carry it. Write a
+  strict, explicit test: `Number(item.can_be_ordered) > 0`, or `!== undefined && …`
 - **No spread operators**, no automapping, no dynamic key construction — *except* where a
   platform reference file ships a maintained default transform that uses them. Shopify's
   does, deliberately (see `references/shopify.md`). Hand-written mappings stay explicit.
