@@ -8,6 +8,12 @@ makes the change, as a new file under `changelog.d/` — see the README there fo
 and `CLAUDE.md` → "Release notes" for the house style. On merge the workflow folds those
 fragments into the version it publishes.
 
+## 2.1.3 — 2026-12-11
+
+### Added
+
+- `search-developer` and the wiki now explain that `searcher.return_filters` always reads back as undefined, so a guard on it never changes, and that every imported module in the init code downloads before the code runs, so an early `return` saves no downloads.
+
 ## 2.1.2 — 2026-12-11
 
 ### Changed
