@@ -188,8 +188,9 @@ function transform(product) {
     return new DOMParser()
       .parseFromString(String(value ?? ''), 'text/html')
       .body.textContent
-      .replace(/\[\/?(?:b|i|u|s|url)(?:=[^\]]*)?\]/gi, '')
-      .replace(/\[\/?(?:h[1-6]|list|\*|quote|img|br)(?:=[^\]]*)?\]/gi, ' ')
+      .replace(/\[\/(?:b|i|u|s|url)\]/gi, '')
+      .replace(/\[(?:b|i|u|s|url)(?:=[^\]]*)?\]/gi, ' ')
+      .replace(/\[\/?(?:h[1-6]|list|\*|quote|img|br|center)(?:=[^\]]*)?\]/gi, ' ')
       .replace(/\s+/g, ' ')
       .trim();
   }

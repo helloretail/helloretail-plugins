@@ -165,10 +165,12 @@ is a team rule: it holds even when a V1 feed left the BBCode in.
 
 1. Survey which tags occur first: run `/\[[^\[\]\n]{0,80}\]/g` over the raw descriptions.
 2. Match known tag names only, so real bracketed text survives:
-   - inline tags — `[b]` `[i]` `[u]` `[s]` `[url=…]` and their closing tags — are removed
-     with no space, because bold often ends mid-word;
-   - block tags — `[h1]`–`[h6]`, `[list]`, `[*]`, `[quote]`, `[img=…]`, `[br]` — become a
-     space;
+   - closing inline tags — `[/b]` `[/i]` `[/u]` `[/s]` `[/url]` — are removed with no space,
+     because bold often ends mid-word;
+   - opening inline tags — `[b]` `[i]` `[u]` `[s]` `[url=…]` — become a space, because an
+     opening tag is never mid-word and often sits between sentences (`vatten[i]Detta`);
+   - block tags — `[h1]`–`[h6]`, `[list]`, `[*]`, `[quote]`, `[img=…]`, `[br]`, `[center]` —
+     become a space;
    - unknown bracketed text is left alone.
 
 ```js
@@ -176,14 +178,15 @@ function plainText(value) {
   return new DOMParser()
     .parseFromString(String(value ?? ''), 'text/html')
     .body.textContent
-    .replace(/\[\/?(?:b|i|u|s|url)(?:=[^\]]*)?\]/gi, '')
-    .replace(/\[\/?(?:h[1-6]|list|\*|quote|img|br)(?:=[^\]]*)?\]/gi, ' ')
+    .replace(/\[\/(?:b|i|u|s|url)\]/gi, '')
+    .replace(/\[(?:b|i|u|s|url)(?:=[^\]]*)?\]/gi, ' ')
+    .replace(/\[\/?(?:h[1-6]|list|\*|quote|img|br|center)(?:=[^\]]*)?\]/gi, ' ')
     .replace(/\s+/g, ' ')
     .trim();
 }
 ```
 
-Add a tag name to one of the two lists when the survey finds it; do not widen the pattern
+Add a tag name to the matching list when the survey finds it; do not widen the pattern
 to every bracket.
 
 ---
