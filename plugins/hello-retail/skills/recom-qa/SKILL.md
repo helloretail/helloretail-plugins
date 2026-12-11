@@ -1186,10 +1186,12 @@ Checks against `templateCode` / `templateStyles` that the rendered pass can't se
       upsell configurations.
 - [ ] **Swiper config sane** — version pinned, breakpoints match the native grid, `loop` matches
       observed behaviour, default `slidesPerView` sensible below the smallest breakpoint.
-- [ ] **Hidden-container placements have `observer: true`** — if any box's placement selector
-      targets a container inside a tab panel / accordion / collapsed section, the swiper init
-      must carry `observer: true, observeParents: true` (or a `swiper.update()` call wired to
-      the tab control) so the slider re-measures when it becomes visible
+- [ ] **Hidden-container placements re-measure on open** — if any box's placement selector
+      targets a container inside a tab panel / accordion / collapsed section, the slider must
+      re-measure when it becomes visible: on a `"11.2.8"` pin `resizeObserver` is on by default
+      (FAIL only if the init sets `resizeObserver: false`); on a `"6.5.6"` pin the init must carry
+      `resizeObserver: true` (or, as a fallback, `observer: true, observeParents: true` or a
+      `swiper.update()` call wired to the tab control). Open the tab and check the slides
       (ref: `../recom-developer/references/slider-structure.md` → hidden-container placements).
 - [ ] **`.hr-product` wrapper state consistent** — one of two valid states
       (ref: `../recom-developer/references/slider-structure.md`, native-card exception):
