@@ -108,7 +108,9 @@ section is genuinely needed.
 
 The base's own comments stay as they are.
 
-**Design fields — Liquid, CSS and JS in a design: no explanatory comments.** This is the team rule. There is no build step, so what is stored ships on every page view (`${CLAUDE_PLUGIN_ROOT}/docs/design-writes.md` → *No explanatory comments*). Explain the change to the operator in the diff or the PR summary instead.
+**Design fields — Liquid, CSS and JS in a design: no explanatory comments.** This is the team rule. There is no build step, so what is stored ships on every page view (`${CLAUDE_PLUGIN_ROOT}/docs/design-writes.md` → *No explanatory comments*). Explain the change to the operator in the diff or the PR summary instead. The same holds for Triggered Email designs, whose HTML lands in the recipient's inbox.
+
+**Newsletter Content designs** are the exception: they only feed the image renderer, and their code is never seen outside Hello Retail. They follow the feed-transform rules below.
 
 **Feed transforms** follow these rules:
 
@@ -145,7 +147,7 @@ Edits already sanctioned by a skill (documented in its `references/`) don't need
 
 - [ ] **Diff against the base, not just against your intent.** Every base selector/rule/function present before your edit is still present, byte-identical unless it's on the sanctioned list.
 - [ ] Your changes read as **additions plus token-value changes** — not as a rewritten file. Each addition sits in the section that owns those elements, and no base rule moved to make room for it.
-- [ ] Every comment you added is one short line explaining something non-obvious ("Doing X because Y"); no narration, no restating the code.
+- [ ] No explanatory comments added to a design field. (Feed transforms and Newsletter Content designs: at most one short line explaining something non-obvious, "Doing X because Y".)
 - [ ] Any customer-specific inputs sit in their own English-named `{# section … #}`, one empty line below the last base declaration, with English role-based names.
 - [ ] **No chrome CSS deleted:** filters, filter dropdowns, selected-filter counts, range slider, sorting, results header/subtitle, content column, close button, animations, mobile tabs, breakpoints.
 - [ ] **Rendered chrome QA** with filters and sorting actually configured: open a filter dropdown, select a value, check the count badge and clear-filters button, drag the price slider, switch sorting. Filter markup renders from `captured_filters` + JS, so an unconfigured design never shows it — configure first, then look.

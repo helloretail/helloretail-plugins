@@ -517,7 +517,8 @@ newsletter tile has no banner slot.)
 
 ## Keep comments minimal
 
-Add comments only where they genuinely help (a short header, a non-obvious branch),
+The no-comments rule for Search, Recommendations and Pages designs does not apply here: a newsletter
+design only feeds the image renderer, and its code is never seen outside Hello Retail. Add comments only where they genuinely help (a short header, a non-obvious branch),
 each one short line ("doing X because Y"), never an explanation of what the markup
 plainly does: `${CLAUDE_PLUGIN_ROOT}/docs/wiki/base-templates/foundation-rules.md` → *Comments in the code you add*.
 

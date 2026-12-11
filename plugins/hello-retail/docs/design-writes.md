@@ -92,7 +92,8 @@ call; everywhere else nothing stops the write, so this check is the only guard.
 Do not add explanatory comments to a design field — template, stylesheet or initialization code.
 This is a team rule. There is no build step: what is stored is what ships on every page view. The
 search stylesheet is injected into a `<style>` element verbatim, so CSS comments are not stripped
-either.
+either. Newsletter Content designs are the exception: they only feed the image renderer and are never
+seen outside Hello Retail.
 
 ### Carriage returns do not survive a write
 

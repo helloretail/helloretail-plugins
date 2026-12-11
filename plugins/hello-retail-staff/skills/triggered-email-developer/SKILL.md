@@ -242,7 +242,7 @@ Adapt the default into the customer's look, applying every rule in
 - **Preserve per-trigger structure** (the table above): related products only where
   the base has them, `{% break %}` only where the base has it, keep the `cart_url`
   and `include_voucher` blocks' logic as-is, restyling only their appearance.
-- **Keep comments out** unless one is genuinely necessary; this engine's comment
+- **Keep comments out**: the HTML lands in the recipient's inbox; this engine's comment
   syntax is `{# comment #}…{# endcomment #}` (the `{# … #}` parameter headers are
   declarations, not comments — keep those).
 
@@ -287,8 +287,8 @@ opened — also when the build stopped midway
   design. If the request can't be met without altering that foundation, **ask the operator
   for approval first** (name what has to change and why). →
   `${CLAUDE_PLUGIN_ROOT}/docs/wiki/base-templates/foundation-rules.md`
-- **Comments you add are one short line**, only where the code isn't obvious ("doing X
-  because Y"); never explain what the markup plainly does.
+- **No explanatory comments** — the HTML ships to every recipient. Explain the change to
+  the operator in the diff or the summary instead.
 - It's a **live HTML email**, not an image → tables, `role="presentation"`, MSO
   ghost tables, `bgcolor`, and **fully inline styles**. Never depend on a `<style>`
   block or the shell's helper classes.
