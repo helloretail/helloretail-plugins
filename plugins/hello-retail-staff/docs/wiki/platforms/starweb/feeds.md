@@ -1,6 +1,6 @@
 ---
 source: field
-verified: 2026-09-24
+verified: 2026-12-11
 ---
 
 # Starweb — Feeds
@@ -62,6 +62,18 @@ It does the same as the V2 helper:
 
 When migrating a V1 Starweb feed whose price line reads only `specialPriceIncVat`, move it to the V2 helper above rather than translating it one to one.
 
+### Bundles with a manual price have no price list entry
+
+Products with `type: "bundle"` and `priceMode: "manual"` have an empty price list: `mainVariant.data[0].prices.data` is `[]`. Their price is only in `priceIncVat` / `specialPriceIncVat`.
+
+So don't read the price list entry without a guard. A lookup like this throws on those bundles:
+
+```js
+product.mainVariant.data[0].prices.data.find((p) => p.pricelistId === 1).activePriceExVat
+```
+
+The error aborts the whole feed run, not just that product. Guard the lookup with optional chaining (`?.`) and fall back to the bundle's own price fields. The V2 helper above does both: `priceObj` is `undefined` for these bundles, so it returns `specialPriceIncVat`.
+
 ## Product ID: `extraData.id`
 
 Index Starweb's `productId` as `extraData.id`. The [storefront-data script](./storefront-data.md) reads it from the tile's `data-id` to fetch labels and boost variants.
@@ -71,6 +83,12 @@ extraData: {
     id: product.productId,
 },
 ```
+
+## Debugging a failed run
+
+Starweb feeds are fetched through Hello Retail's internal feed-helper, which can't be called from outside, so you can't inspect the raw feed directly. To find the product that breaks a run, ask the customer for a local copy of the raw feed and scan it with a script, for example for bundles with an empty `prices.data`.
+
+An overnight run with 0 items and `hasErrors: false` is not always a success: it can be a "Feed is unchanged since last run" skip. Read the run's messages before you treat it as one.
 
 ---
 
@@ -87,3 +105,4 @@ extraData: {
 
 - 2026-09-24: Page created from the team's Starweb notes. The V2 helper returns a number instead of a string, and falls back to `specialPriceIncVat` when `usedVatRate` is missing as well as when the price list entry is.
 - 2026-09-25: Added the `extraData.id` mapping the labels script needs.
+- 2026-12-11: Added the manual-price bundle guard (empty price list aborts the run) and how to debug a failed run.
