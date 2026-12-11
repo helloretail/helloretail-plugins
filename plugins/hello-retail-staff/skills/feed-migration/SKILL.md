@@ -319,6 +319,12 @@ source, say. One field, one inline expression.
 `&eacute;` mappings is always incomplete; `DOMParser` knows every entity. The Shopify
 template (Step 7b) parses its own description; leave it as it is.
 
+**Strip BBCode too**, even when the V1 feed left it in. Survey the tags first, then match
+known tag names only — the method and the `plainText()` helper are in
+`../feed-setup/SKILL.md` → *`description` is plain text*. The survey needs the raw
+descriptions: run it in the feed editor, or leave it to the operator and say so in the
+summary.
+
 ---
 
 ## Step 6 — Prices are the thing a human must check
@@ -525,6 +531,10 @@ comparison and no skip. They are not logic to preserve:
 
 The source element and the meaning stay identical in every row; only the mechanism moves.
 
+**No loose `!= 0`.** It is true for a missing field, so it pins a flag such as `inStock` true
+on every row that lacks the field. Write a strict test such as `Number(item.x) > 0` —
+`../feed-setup/SKILL.md` → *Transform code style guide*.
+
 ### Comments describe the feed, never the old setup
 
 The person reading this transform is maintaining a V2 feed. They do not have the V1 config,
@@ -729,6 +739,9 @@ the operator's.
 
 - **In place**: `feeds_update` with the new `transformationCode`, plus `url`, `format` and
   `itemsPath` if the source changed. Never set `state: ACTIVE` unless asked — leave it.
+  `feeds_update` replaces the transform whole, with no conflict warning: call `feeds_get`
+  immediately before every `feeds_update` and merge any edit made in the dashboard
+  meanwhile (`../feed-setup/SKILL.md` → *Re-read before every write*).
 - **Alongside**: `feeds_create` with `state: INACTIVE` and the Step 4 settings:
 
   ```json

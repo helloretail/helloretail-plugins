@@ -20,13 +20,30 @@ Feed plugin: Hello Retail WooCommerce plugin
 | `instock` | `inStock` | String "true"/"false" — HR handles the conversion |
 | `hierarchies` | `hierarchies` | Use `getHierarchies()` — see SKILL.md |
 | `variantProductnumbers.productnumber` | `variantProductNumbers` | Array of child elements |
-| `description` | `description` | May contain HTML |
+| `description` | `description` | Long text from the main editor; may contain HTML. Fall back to `shortDescription` — see Descriptions below |
+| `shortDescription` | `description` (fallback) | The excerpt |
 | `keywords` | `keywords` | Often empty; combine with `sku` for better coverage |
 | `created` | `created` | `new Date(product.created)` |
 | `sku` | — | Put in `keywords` and/or `extraData.sku` |
 | `imgurl` | `imgUrl` | |
 | `catalog` | `extraData.catalogImgUrl` | Medium-size image |
 | `thumbnail` | `extraData.thumbnailImgUrl` | Small thumbnail |
+
+## Descriptions — fall back to `shortDescription`
+
+The plugin feed always emits both `<description>` (the long text from the main editor) and
+`<shortDescription>` (the excerpt). A mapping that reads only `description` writes `""` when
+it is empty, so a shop that only maintains the excerpt ends up with no description. Map it
+with a fallback, through the `plainText()` helper from SKILL.md:
+
+```js
+description: plainText(product.description) || plainText(product.shortDescription),
+```
+
+On a "descriptions missing" ticket, count how many products carry each of the two fields on
+a raw feed page before you diagnose anything.
+
+---
 
 ## Attributes
 
@@ -166,6 +183,17 @@ function transform(product) {
     return paths.length ? paths : undefined;
   }
 
+  // Plain text: no HTML, entities or BBCode (see SKILL.md → description)
+  function plainText(value) {
+    return new DOMParser()
+      .parseFromString(String(value ?? ''), 'text/html')
+      .body.textContent
+      .replace(/\[\/?(?:b|i|u|s|url)(?:=[^\]]*)?\]/gi, '')
+      .replace(/\[\/?(?:h[1-6]|list|\*|quote|img|br)(?:=[^\]]*)?\]/gi, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
 
   // ─── Field mapping ────────────────────────────────────────────────────────────
   // Edit the values on the right-hand side to match your feed.
@@ -186,7 +214,7 @@ function transform(product) {
     inStock:               product.instock,
     hierarchies:           getHierarchies(),
     variantProductNumbers: ensureArray(product.variantProductnumbers?.productnumber),
-    description:           product.description,
+    description:           plainText(product.description) || plainText(product.shortDescription),
     created:               new Date(product.created),
 
     // Combines multiple fields into one searchable string
