@@ -8,6 +8,12 @@ makes the change, as a new file under `changelog.d/` — see the README there fo
 and `CLAUDE.md` → "Release notes" for the house style. On merge the workflow folds those
 fragments into the version it publishes.
 
+## 2.1.6 — 2026-12-11
+
+### Added
+
+- The wiki's Magento 2 page explains when to switch `includeOrphans` on and skip orphans in the transform, and how products from another store view leak into the feed on installs with several root categories. It also covers feed payload shapes that break common transform tests: number-keyed objects, localised yes/no labels and the unmapped `product.type`.
+
 ## 2.1.5 — 2026-12-11
 
 ### Changed
