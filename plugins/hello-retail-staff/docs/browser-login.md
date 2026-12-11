@@ -102,6 +102,29 @@ for the operator.
 login can expire during a long task. Run the probe again before reading it as "nothing to
 enable", "the script is not installed" or "the draft does not exist".
 
+## Draft previews in a fresh browser context
+
+The widget's **Show** toggle for a pending recom draft is kept in **sessionStorage**, not in a
+cookie or localStorage: key `hr_recom-<websiteUuid>_show_box_<boxKey>`, value `draft_on`. A
+Pages draft uses `ppBusiness_run_page_<configKey>`, value `draft`. Playwright's
+`storageState()` does not carry sessionStorage, so a new context opened from it (another
+viewport, device emulation) has the login but shows the published version. To see the draft
+there, copy the storage state from the logged-in page and seed the keys with `addInitScript`:
+
+```js
+const ctx = await page.context().browser().newContext({
+  storageState: await page.context().storageState(),
+  viewport: { width: 375, height: 667 },
+});
+await ctx.addInitScript(keys => {
+  for (const [k, v] of Object.entries(keys)) sessionStorage.setItem(k, v);
+}, { 'hr_recom-<websiteUuid>_show_box_<boxKey>': 'draft_on' });
+```
+
+WebKit did not show the draft even with the keys seeded, likely because tracking prevention
+blocks the Hello Retail session cookie. An operator checking in Safari can often fix it by
+opening `https://<shop>/?hello_retail_login` first.
+
 ## First page on each storefront domain
 
 Run the **first-load popup sweep** from `../skills/qa-checklists/SKILL.md`: accept the
