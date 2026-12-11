@@ -906,6 +906,34 @@ For each line it prints, find the rule that sets the native value (DevTools → 
 
 ---
 
+### _Init code: imports load before the body, and `searcher.return_filters` reads back undefined_
+
+Two platform behaviours of `initializationCode`, the same on every site.
+
+**The code is not run as written.** The server removes every `import "x";` line and serves the rest wrapped in the runtime module loader:
+
+```javascript
+runtime.modules(['a', 'b' /* … every imported module */], function (a, b /* … */) {
+    /* the body of initializationCode */
+});
+```
+
+`helloretail.js` turns that into a function and caches it in localStorage. So:
+
+- Every imported module downloads **before the first line of the body runs**. An early `return` (a mobile width check, a missing trigger element) does not save those downloads, and moving the check above the `import` lines changes nothing.
+- The loader fetches each module once per page. A desktop and a mobile config that import the same modules share them.
+
+**`searcher.return_filters` is write-only.** On the `searcher` object (the one with `initial_render`, `yield_template`, `set_offsets`), `return_filters` has a setter and no getter; `filters`, `id`, `offsets`, `search_key`, `search_term` and `sorting` have both. Reading `searcher.return_filters` always gives `undefined`, whatever was assigned, so any guard on it is constant:
+
+```javascript
+if (searcher.return_filters !== true) return;   // always returns
+if (!searcher.return_filters !== true) return;  // never returns
+```
+
+Treat a read of it as dead code or a bug. Deleting a guard that never fires changes nothing. If the code needs the flag, keep it in a local variable where it is set.
+
+---
+
 ## Timeline
 - 2026-05-19: Initial import from the team's Search cheat sheet (Notion export).
 - 2026-05-21: Added Offset Top and Highlight-search-term-in-categories from separate snippets.
@@ -914,3 +942,4 @@ For each line it prints, find the rule that sets the native value (DevTools → 
 - 2026-08-20: Added _Mobile Grid Search_ Variant B — strict 2-column CSS grid on the product tab with the tab header lifted out of grid flow; legacy templates only, use the native grid option where the design offers one (field-proven list→grid conversion of a live mobile overlay search).
 - 2026-08-25: Added _`show_vertical_link_content` — required for a content-feed tab to actually behave as a separate tab_ (source: an EAA accessibility onboarding).
 - 2026-09-23: "Tile CSS parity" rewritten as "Tile fidelity": the computed-style diff is a diagnostic, never a source of CSS; differences are a tile fix, a parent hook or a sanctioned shell edit.
+- 2026-12-11: Added _Init code: imports load before the body, and `searcher.return_filters` reads back undefined_ — the server wraps the body in the module loader after stripping the `import` lines, and `return_filters` has no getter.
