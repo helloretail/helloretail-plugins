@@ -531,7 +531,7 @@ bootstrap) are in `${CLAUDE_PLUGIN_ROOT}/docs/wiki/cheat-sheets/pages/general.md
 
 - Draft-only; publishing is a human dashboard step. Never publish/archive/delete.
 - Extend, never rewrite: foundation survives byte-identical outside sanctioned edits.
-- Comments you add: one short line, only where the code isn't obvious ("doing X because Y").
+- No explanatory comments in design fields; explain the change to the operator in the diff or PR summary instead.
   `${CLAUDE_PLUGIN_ROOT}/docs/wiki/base-templates/foundation-rules.md` → *Comments in the code you add*.
 - No write without the operator's go-ahead: a diff of the changed regions before every
   `pages_updateDesign`, current → new before every facet, config or indexing write, then the

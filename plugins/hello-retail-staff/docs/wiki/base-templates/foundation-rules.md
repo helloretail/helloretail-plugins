@@ -34,6 +34,7 @@ A customer design sometimes needs inputs the base doesn't have. For example, whe
 1. **Put them in a new section** directly below the **last** base declaration, in the field that uses them (`resultTemplate` for markup, `resultStyles` for CSS). Leave **one empty line** between the last base declaration and the new `{# section … #}` line, so anyone can see where the base ends and the customer additions begin.
 2. **Name the section after its context**, in English, written like the base's own sections (`General`, `Colors`, `Texts`): `{# section Product tile #}`, `{# section Campaign banner #}`. One section per context; add to it rather than opening a second one for the same thing.
 3. **Name each input after its role, in English and snake_case**: what the element is, not what it currently says, e.g. `tile_badge_new_text`, `tile_usp_text`, `tile_sold_out_label`. The **value** is the customer's own text in the shop's language; only the name is English. Check the name isn't already declared anywhere in the design.
+   No digits in the name: a digit broke the template (`${CLAUDE_PLUGIN_ROOT}/docs/design-writes.md` → *Input variable names: no digits*).
 4. **Never mix them into the base block.** Don't insert customer inputs between base declarations, and don't move base declarations into your section.
 
 ```liquid
@@ -95,9 +96,9 @@ it at the end and say so in the diff, rather than inventing a section.
 Moving an existing rule to make room is not grouping — it is a reorder, which the rules above
 forbid. Insert; never rearrange.
 
-### 3. Comment only what the CSS does not already say
+### 3. No explanatory comments in the CSS
 
-CSS is close to self-explanatory: `color: #1a1a1a` needs no comment saying it sets a colour, or that the value came from the customer's site. [Comments in the code you add](#comments-in-the-code-you-add) applies: one short line, only where a reader would otherwise be confused. In CSS that is typically a value that looks wrong but is deliberate, a workaround for a theme or browser bug, a magic number nobody can re-derive, or a rule that exists to defeat a specific `!important`.
+[Comments in the code you add](#comments-in-the-code-you-add) applies: no explanatory comments in a design field. A value that looks wrong but is deliberate, a workaround for a theme or browser bug, a magic number nobody can re-derive, or a rule that exists to defeat a specific `!important` is explained to the operator in the diff or the PR summary, not in the stylesheet.
 
 Section banners are a different thing and stay — the base files use them as structure, and rule 2
 depends on them. Keep every comment the base already has, and match the existing style when a new
@@ -105,7 +106,11 @@ section is genuinely needed.
 
 ## Comments in the code you add
 
-This applies to everything a skill writes: Liquid, CSS and JS in a design, and feed transforms. The base's own comments stay as they are.
+The base's own comments stay as they are.
+
+**Design fields — Liquid, CSS and JS in a design: no explanatory comments.** This is the team rule. There is no build step, so what is stored ships on every page view (`${CLAUDE_PLUGIN_ROOT}/docs/design-writes.md` → *No explanatory comments*). Explain the change to the operator in the diff or the PR summary instead.
+
+**Feed transforms** follow these rules:
 
 - **No comment by default.** If the code is basically obvious, write none. Don't restate what a line does, narrate the steps, or say where a value came from.
 - **Comment only what a reader would otherwise get wrong**: a value that looks like a bug but is deliberate, a workaround for a theme or browser quirk, a dependency the code doesn't show.

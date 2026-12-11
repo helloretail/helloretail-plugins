@@ -107,11 +107,11 @@ Before a design write, count the carriage returns in each field file you will se
 tr -cd '\r' < <field file> | wc -c
 ```
 
-If the count is not zero, send the field LF-only, and in step 7 compare with the carriage returns
-stripped:
+If the count is not zero, send the field LF-only, and in step 7 run the usual comparison on the text
+with the carriage returns stripped:
 
 ```bash
-tr -d '\r' < <expected file> | cmp - <readback file>
+tr -d '\r' < <expected file> | diff -wB - <readback file>
 ```
 
 Warn the operator, with the diff, that the dashboard diff against LIVE will show every line of
