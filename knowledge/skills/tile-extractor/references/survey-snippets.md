@@ -519,7 +519,7 @@ Save the whole result as `diff.json` in the scratch folder (the fidelity check r
   `skeleton.html` in the session scratch folder. **Never edit it by hand.**
 - **`spots`** and **`branches`** — the rows of the BINDINGS table. For each spot decide the feed
   expression (`{{ product.title }}`, `{{ product.price | price }} {{ product.currency | currencySymbol }}`,
-  `{{ product.extraData.itemNumber }}`; `| escape` inside attributes); for each branch the Liquid
+  `{{ product.extraData.itemNumber }}`; `| escape` inside attributes for Search / Pages, none for recom); for each branch the Liquid
   condition (`product.isOnSale`, `product.inStock == false`, `product.inStock`), or `always` when the
   difference was noise (a "new" badge that happened to sit on the normal specimen, a class the theme
   toggles at random). Texts inside an inserted branch (a badge's "-20 %", a "Sold out" label) come

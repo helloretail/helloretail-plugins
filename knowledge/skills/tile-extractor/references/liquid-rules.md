@@ -61,7 +61,14 @@ OPEN QUESTIONS):
 
 - **Strip the HTML** (operator wants plain text): `{{ product.extraData.shortDescription | strip_html | truncate: 80 | escape }}` — order matters: `strip_html` (remove tags) → `truncate` (limit length) → `escape` (neutralize any residual `< > &`). In a recommendations design `strip_html` has been seen to leave the tags in place, so the trailing `| escape` is what keeps the box intact — never drop it, and never rely on `strip_html` alone. When a field carries HTML on many products, the lasting fix is stripping the tags in the feed transform.
 
-- **Attribute text** (`alt`, `aria-label`, `title` attributes): always `{{ product.title | escape }}` — never raw in an attribute (quotes/`&` break the attribute).
+- **Attribute text** (`alt`, `aria-label`, `title` attributes) depends on the target surface
+  (`${CLAUDE_PLUGIN_ROOT}/docs/wiki/cheat-sheets/liquid/general.md` → *Product data inside an HTML attribute*):
+  - `target = search` or `pages`: `{{ product.title | escape }}`, with `| escape` as the last filter.
+    Search and Pages share one foundation that outputs product data as-is, so a straight `"` in the
+    data breaks out of `alt="{{ product.title }}"`.
+  - `target = recom`: `{{ product.title }}` — never `| escape` in a recom template, in attributes or
+    in text. Recommendations output Liquid values as safe strings, already escaped, so `| escape`
+    escapes them twice: tested 2026-12-11, a title containing `14"` rendered as `14&quot;` on screen.
 
 - **Element text content** (`<h3>`, `<p>`, `<a>` text): `product.title` stays **unfiltered** — `{{ product.title }}`, no `| escape` — so special characters render as-is. This is a deliberate team convention (2026-07-21): titles are controlled feed data, and escaping them in text positions renders entities literally.
 

@@ -1,6 +1,6 @@
 ---
 source: field
-verified: 2026-10-02
+verified: 2026-12-11
 ---
 
 # Liquid — General (all template types)
@@ -71,8 +71,40 @@ Inside a double-quoted attribute, **string arguments to a filter take single quo
 
 This holds for every filter argument written inside an attribute — `remove_first: '…'`, `replace: '…', '…'`, `default: '…'` and so on — not just `setUrlParam`.
 
+### _Product data inside an HTML attribute — `| escape` on Search and Pages, never on Recommendations_
+The surfaces do not output product data the same way.
+
+| Surface | A Liquid value outputs as | Attribute text |
+| --- | --- | --- |
+| Search, Pages (one shared foundation) | The value as-is | `alt="{{ product.title \| escape }}"` — `\| escape` as the last filter |
+| Recommendations | A safe string, already escaped | `alt="{{ product.title }}"` — no `\| escape`, in attributes or in text |
+
+- On Search and Pages a straight `"` in product data (a title such as `Monitor 14"`) breaks out of `attr="{{ product.title }}"`.
+- On Recommendations `| escape` escapes the value a second time. Tested 2026-12-11: `{{ product.title | escape }}` in a recommendation design rendered a title containing `14"` as `14&quot;` on screen.
+
+### _extraData values are strings — compare with `== 'true'`_
+`product.extraData.<key>` values are always strings: V2 feed transforms wrap flags in `String()`.
+
+```liquid
+{% if product.extraData.hasVariants == 'true' %}
+```
+
+- `== true` never matches.
+- A bare truthiness test, `{% if product.extraData.hasVariants %}`, also passes when the value is `"false"`.
+
+### _`contains` on a list field — re-list it first_
+`contains` on an `extraDataList` field works only in search results. Elsewhere — initial content, Recommendations, Newsletter Content — list fields come through as safe strings, and `contains` fails. Turn the field back into a list first, then test that:
+
+```liquid
+{% assign badges = product.extraDataList.badges | join: ',' | split: ',' %}
+{% if badges contains 'new' %}
+```
+
+This is a known product bug.
+
 ---
 
 ## Timeline
 - 2026-10-02: Created — HR custom-filter overview, `setUrlParam` on product links, attribute quote rule (source: support ticket + developer docs).
 - 2026-11-12: Linked the new price page, [Liquid — Prices](price-formatting.md). Added *The standard fields on `product`*, gathered from the search templates page and the two email skills.
+- 2026-12-11: Added *Product data inside an HTML attribute* (`| escape` on Search and Pages, never on Recommendations), *extraData values are strings* and *`contains` on a list field* (source: field test + support work).

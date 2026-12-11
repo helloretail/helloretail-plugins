@@ -38,6 +38,9 @@ the swiper slide) and change only what the target surface requires:
   `{% input %}` (Output Rule 16); Search and Pages keep the words. Replace each block with the text the
   live box renders for it (read it from the rendered recom DOM, never guess), and list them under
   TEXT INPUTS as `none — texts copied verbatim (from recom inputs: <name> = "…")`.
+- **`| escape` on attribute text.** A recom tile has none (recom output is already escaped); Search and
+  Pages need it. Add `| escape` as the last filter on product data inside attributes (`alt`,
+  `aria-label`, `title`) — `liquid-rules.md` → *Attribute text*.
 - **Loop variable.** The body must read `product.*`. A recom loop with another variable name is
   renamed in the body, nothing else.
 - **Nothing recom-only stays.** No swiper classes, no `aw-`/`hr-` wrapper, no recom heading or
