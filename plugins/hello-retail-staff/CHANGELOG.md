@@ -11,6 +11,12 @@ makes the change, as a new file under `changelog.d/` — see the README there fo
 and `CLAUDE.md` → "Release notes" for the house style. On merge the workflow folds those
 fragments into the version it publishes.
 
+## 2.1.2 — 2026-12-11
+
+### Changed
+
+- The wiki's Starweb feed page now warns that manual-price bundles have an empty price list, so an unguarded price lookup aborts the whole feed run. It also covers finding the product that breaks a run, and why a 0-item run without errors can be an "unchanged" skip.
+
 ## 2.1.1 — 2026-12-09
 
 ### Changed
