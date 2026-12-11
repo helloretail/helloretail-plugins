@@ -133,7 +133,84 @@ quick way to confirm a token before blaming the feed.
 
 ---
 
+## Categories, orphans and paging
+
+### Keep `includeOrphans=false` by default
+
+An orphan is a product without a category. Products without a category are not shown on the
+site, so customers normally don't expect them in Hello Retail either. Keep
+`includeOrphans=false` on the feed URL unless the shop has the paging problem below.
+
+### Many orphans break V2 paging
+
+The extension drops orphans **after** it has queried each page. A shop with hundreds of orphans
+therefore gets empty or one-item pages in the middle of the catalogue.
+
+The V2 feed guide says `PAGE_BASED` paging ends on an empty or one-item page, even with
+`stopIfFewerThanExpected` off, so the products after that page would not be read. (This is from
+the docs; it has not yet been seen on a real run.)
+
+**Check a shop:** download every page at `pageSize=200` and count the pages with 1 item or fewer.
+
+**For such a shop:** set `includeOrphans=true`, so no page comes back short, and skip the orphans
+in the transform instead:
+
+```js
+if (Object.keys(product.categoryids ?? {}).length === 0) return null;
+```
+
+To include orphans for a customer who wants them, remove that line.
+
+### Several root categories: other store views' products get in
+
+Extension 1.1.83 (`ProductProvider` → `getProductCategoryHierarchy`) checks that a product is in
+the store's root category with a substring match:
+
+```php
+strpos($categoryPath, "1/".$this->rootCategoryId) !== FALSE
+```
+
+On an install with several root categories, a path in another store view's root can pass. Example:
+the store's root is `2`, and a product's category path `1/4/1831/2537` is in root `4` — but the
+path contains `1/2`, so the check passes. Products that belong only to another store view are then
+exported, with empty `hierarchies`, `categoryids` and `categoryidswithoutparents`.
+
+The same transform line as above removes them, even with `includeOrphans=false`. The bug is
+reported to product.
+
+**Check which store view's tree a product is in:** query the storefront GraphQL with the store
+view's code in a `Store: <store_code>` header:
+
+```graphql
+{
+  products(filter: { sku: { in: ["SKU-1", "SKU-2"] } }) {
+    items { sku categories { id path } }
+  }
+}
+```
+
+### The three category fields are empty together
+
+`hierarchies`, `categoryids` and `categoryidswithoutparents` are built from the same category
+tree, so they are always empty together. Testing any one of them in a transform gives the same
+result.
+
+## Feed payload shapes
+
+- **Number-keyed objects instead of arrays.** `categoryids` and some variant attribute lists can
+  arrive as objects with number keys (`{"0": "A", "2": "B"}`), because PHP `array_unique` leaves
+  gaps in the keys. An `Array.isArray` test drops them. Normalise with the keys sorted
+  numerically: `Object.keys(value).sort((a, b) => a - b).map((key) => value[key])`.
+- **Store scope changes the values.** `/rest/all/V1/…` returns attribute codes; `/rest/V1/…` and
+  `/rest/<store>/V1/…` return store-view labels. Yes/no attributes therefore come back as
+  localised labels (e.g. `Ja`), and a `/yes/i` test fails.
+- **`product.type`** (`simple` / `configurable`) is on every item, but the default transform does
+  not map it.
+
+---
+
 ## Timeline
 - 2026-05-19: Page seeded.
 - 2026-08-13: Added the endpoint table and "Finding the available product attributes" — `/rest/V1/awext/info`, response shape, array wrapping, always-200 auth semantics, silent-drop of unknown attribute codes and the diff recipe, unauthenticated version probe.
 - 2026-10-02: Linked the cross-platform plugin info endpoints page; version check on feed and data tickets.
+- 2026-12-11: Added "Categories, orphans and paging" (`includeOrphans` default, orphans and V2 paging, the 1.1.83 root-category check on multi-root installs) and "Feed payload shapes" (number-keyed objects, store-scope labels, `product.type`).
