@@ -27,7 +27,8 @@ write rules.
    stylesheet field, never into the markup — *Each language in its own field* below.
 4. **Show the diff.** Only the changed regions, labelled by field, against the untouched copy.
    Offer the full files on request; never paste a whole field unasked. Before you show it, run the
-   field check in *Each language in its own field* on the markup file you are about to send.
+   field check in *Each language in its own field* on the markup file you are about to send, and
+   the checks in *Comments, carriage returns and input names* on every field you will send.
 5. **Ask — the `Push` gate.** `AskUserQuestion`, header `Push`, exactly two options: *Push as
    draft* / *Don't push*, plus the automatic *Other* for changes. Nothing else: no third option,
    no tool names or steps in the option descriptions, and neither option recommended — the
@@ -40,8 +41,9 @@ write rules.
 7. **Read back.** A successful call proves nothing about what was stored. Re-fetch with the
    `get*` tool, extract the written fields (step 2 applies) and `diff` each against the local
    copy you sent. Whitespace the platform changes on save (a trailing newline, dropped blank
-   lines — `diff -wB` ignores them) is not a difference; anything else is. Spot-check that one
-   field you did not write is unchanged. This step is `recom-developer`'s and
+   lines — `diff -wB` ignores them) is not a difference; anything else is. A field that had
+   carriage returns is compared with them stripped (*Carriage returns do not survive a write*
+   below). Spot-check that one field you did not write is unchanged. This step is `recom-developer`'s and
    `pages-developer`'s (Pages: not verified after three attempts → report the write as **not
    applied**); `search-developer` checks its push in the rendered overlay instead, in its own
    verification step.
@@ -83,12 +85,60 @@ of this change — a markup field that carries a `<style>` element is never sent
 the plugin ships hooks (the staff plugin, in Claude Code) one denies such an `*_updateDesign`
 call; everywhere else nothing stops the write, so this check is the only guard.
 
+## Comments, carriage returns and input names
+
+### No explanatory comments
+
+Do not add explanatory comments to a design field — template, stylesheet or initialization code.
+This is a team rule. There is no build step: what is stored is what ships on every page view. The
+search stylesheet is injected into a `<style>` element verbatim, so CSS comments are not stripped
+either.
+
+### Carriage returns do not survive a write
+
+MCP design writes strip raw carriage-return characters from the parameter text. A CRLF field —
+many older search initialization codes are CRLF — comes back LF-only, so it cannot round-trip
+byte-exact. Writing `\u000d`-style escapes does not work either: never use escape sequences to
+"fix" it.
+
+Before a design write, count the carriage returns in each field file you will send:
+
+```bash
+tr -cd '\r' < <field file> | wc -c
+```
+
+If the count is not zero, send the field LF-only, and in step 7 compare with the carriage returns
+stripped:
+
+```bash
+tr -d '\r' < <expected file> | cmp - <readback file>
+```
+
+Warn the operator, with the diff, that the dashboard diff against LIVE will show every line of
+that field as changed.
+
+### Input variable names: no digits
+
+Design input variables — `{# text name = "…" #}`, `{# color … #}`, `{# boolean … #}`,
+`{# choice … #}` — must have names without digits: a declaration like
+`{# text text_stock_1 = "…" #}` broke the template. A plain `{% assign text_stock_1 = "…" %}` is
+not affected. Name by meaning (`text_stock_sold_out`), and check the `{# … #}` names you added for
+digits before a write:
+
+```bash
+grep -nE '\{# \w+ \w*[0-9]' <field file>     # no hit may be a name you added
+```
+
 ## Check before you report
 
 - [ ] The diff of the changed regions was shown, labelled by field, with the full fields offered.
 - [ ] The `Push` answer came before the write.
 - [ ] Only the changed fields were written, raw, as a draft; nothing was published.
 - [ ] Every CSS change is in the stylesheet field; the markup field has no `<style>` element.
+- [ ] No explanatory comments were added to any field.
+- [ ] A field with carriage returns was sent LF-only, read back with them stripped, and the
+      operator was warned that the dashboard diff against LIVE shows every line changed.
+- [ ] No new `{# … #}` input variable name contains a digit.
 - [ ] The operator was told what is a draft and that they publish it in the dashboard.
 - [ ] Nothing was written to disk beyond what *What never happens* allows.
 

@@ -147,7 +147,8 @@ hierarchies use the `$`-separated encoding (`kids$shoes` = Kids > Shoes).
    `filter_position` — value-swaps only, never rename or delete. New customer-specific
    inputs go in their own section below the last token, never between them:
    `${CLAUDE_PLUGIN_ROOT}/docs/wiki/base-templates/foundation-rules.md` → *Adding
-   customer-specific inputs*.
+   customer-specific inputs*. Their names carry no digits (`text_stock_sold_out`, never
+   `text_stock_1`): `${CLAUDE_PLUGIN_ROOT}/docs/design-writes.md` → *Input variable names: no digits*.
 2b. **HR login check — before any browser work.** A Pages draft only renders on the
    storefront in a browser logged in to my.helloretail.com, and steps 6b and 7 preview it. As
    soon as the browser is open, before the first storefront page, run the probe in
