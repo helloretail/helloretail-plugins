@@ -1835,6 +1835,13 @@ defect; capture that knowledge while you have it:
     two, never a code dump) so the fixer can find it instantly.
   - **Proposed fix** — the concrete change: a corrected snippet or a precise instruction.
     Say whether the cause was **verified in the code pass** or is a **hypothesis**.
+    To try a CSS fix live before it goes in the plan, append the `<style>` to the **end of
+    `document.body`**:
+    `page.evaluate(() => { const s = document.createElement('style'); s.textContent = '…'; document.body.appendChild(s); })`.
+    Playwright's `page.addStyleTag` puts it in `<head>`, before the stylesheet Hello Retail
+    injects later, so a rule of equal specificity loses there although it would win in the
+    design. Check the base CSS for `!important` rules too (search 1.x has
+    `.aw-filter-list li { display: list-item !important }`).
   - **Apply via** — the write path: `search-developer` / `recom-developer` (REVIEW
     draft + diff approval — the only allowed write path; **never publish**), a customer
     action (e.g. insert placement divs), or the operator/dashboard (those stay on the manual
