@@ -1,7 +1,7 @@
 {
   "name": "hello-retail-staff",
   "displayName": "Hello Retail (staff)",
-  "version": "2.1.8",
+  "version": "2.1.9",
   "description": "For Hello Retail staff: everything in the hello-retail plugin, built from the same source, plus the staff-only skills (customer hand-off document, support-ticket debugging, feed migration, analytics report) and the Playwright browser servers for parallel and mobile storefront checks. Skills build and QA Search, Recommendations, Pages, newsletter and triggered-email designs as REVIEW drafts and set up product feeds via the hello-retail MCP.",
   "author": {
     "name": "Hello Retail",
