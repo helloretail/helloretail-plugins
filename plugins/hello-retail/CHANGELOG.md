@@ -8,6 +8,14 @@ makes the change, as a new file under `changelog.d/` — see the README there fo
 and `CLAUDE.md` → "Release notes" for the house style. On merge the workflow folds those
 fragments into the version it publishes.
 
+## 2.1.4 — 2026-12-11
+
+### Added
+
+- `recom-developer` adds `resizeObserver: true` to sliders pinned to Swiper 6.5.6 when the box sits in a tab, accordion, `x-show` panel or closed drawer, so the slides no longer render full width until the window resizes; Swiper 11 already has it on.
+- `recom-qa` accepts `resizeObserver` as the hidden-container fix and no longer fails a Swiper 11 box for missing `observer: true`.
+- `recom-developer` can hide a box that returns too few products, with a `products.size` check around the design's markup and script; algorithms have no minimum-product setting, and you choose the threshold.
+
 ## 2.1.3 — 2026-12-11
 
 ### Added
