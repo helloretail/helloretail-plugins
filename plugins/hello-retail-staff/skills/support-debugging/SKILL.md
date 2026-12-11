@@ -159,6 +159,12 @@ turns "which domain?" into a shortlist to pick from, and usually into a single p
 the operator choose. State what you have, ask for a one-line confirmation, and **wait** — then ask
 for everything else marked `UNRESOLVED` in the same breath, so the operator answers once.
 
+**A wrong company id still returns a plausible site list.** `website_listForCompany` returns the
+websites of a disabled company too, each with `mode: PRODUCTION` — `mode` is only `PRODUCTION` /
+`TEST`, not enabled / disabled. The tell-tale is `language: NONE` on every site. Before proposing
+a site, compare the list with the domain or brand the customer actually writes about; on a
+mismatch, ask for the right id instead of going on.
+
 ### 2 · Is the root cause outside what the MCP can reach?
 
 Check `references/mcp-capability-matrix.md` → **§4 Not possible**. If it is, say so immediately
@@ -201,7 +207,9 @@ Two traps worth naming, because they invalidate everything downstream:
 
 - **Read `search_listConfigs` / `pages_listConfigs` first and establish which config is actually
   LIVE.** Diagnosing a draft config, or the second of three, is the most common way to produce a
-  confident wrong answer. State the config key you are working from.
+  confident wrong answer. State the config key you are working from. A dashboard URL on the
+  ticket (`…/search/config/<id>`) names the config by its numeric id, which `search_listConfigs`
+  does not return — `references/mcp-capability-matrix.md` §5 has the way to map one to the other.
 - **Check `auditLog_getEntries` early on any regression.** "It worked last week" usually has an
   entry naming the change and who made it. That is a root cause in one call.
 - **On a feed or product-data ticket for Magento 2, WooCommerce or PrestaShop, fetch the

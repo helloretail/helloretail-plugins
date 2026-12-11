@@ -23,14 +23,14 @@ What the MCP can and cannot reach, for the triage gate's check 2.
 
 | Area | Tools | Notes |
 |---|---|---|
-| **Identity** | `website_getInfo` (by `website-uuid`), `website_listForCompany` (by numeric `company-id`) | companyId → websites → uuid, language, currency. The entry point for everything else |
+| **Identity** | `website_getInfo` (by `website-uuid`), `website_listForCompany` (by numeric `company-id`) | companyId → websites → uuid, language, currency. The entry point for everything else. A disabled company's sites still list as `mode: PRODUCTION`, so a wrong company id looks plausible — `../SKILL.md` gate check 1 |
 | **Change history** | `auditLog_getEntries` | What changed, who changed it, when, which fields, and whether it was set live. Filter by `sourceId` for one resource's whole history, or `sequenceKey` to read one action that touched several objects as a single event. Names the **changed fields, not the old values** — recovering those is a supervisor-level lookup (`internal_auditLog_getEntrySnapshots`). Billing entries are company-scoped and absent from a website's log |
 | **Product feeds** (**V2 only**) | `feeds_list`, `feeds_get`, `feeds_getLatestRun`, `feeds_listRuns`, `feeds_getRun` | `feeds_getLatestRun` gives timing, **per-field quality diagnostics, log messages and errors** in one call — the "check the plumbing" tool. An empty `feeds_list` does **not** mean no feed: see §5 |
 | **Product data** | `productData_get`, `productData_search`, `productData_getChanges`, `productData_getFieldValues`, `productData_getReindexStatus` | Lookup by URL **or** product number. `productData_search` is the dashboard's Product Finder — free text over titles, product numbers, categories, descriptions and brands, and **the way to turn a product the customer named into the id other tools want**. It reads the search index, so a product saved but not yet re-indexed will not appear. `productData_getChanges` returns prior values **with date and source** — the fastest answer to "why did this product stop updating" |
 | **Product fields** | `dataFields_getProductFields` | Indexed state, grouping usage, `ALWAYS`/`ALLOWED`/`NEVER` change mode, and which configs and page designs use each field |
 | **Content fields** | `dataFields_getContentFields` | Content types: `CATEGORY`, `SITE_PAGE`, `BLOG_POST`, `BRAND`. Fields, indexed state, change mode |
 | **Content index** | `contentData_getReindexStatus` | Products and content are **separate catalogs** with separate status calls |
-| **Search config** | `search_listConfigs`, `search_getDesign`, `search_getFilters`, `search_getSorting`, `search_getInitialContent`, `search_getLinkContent`, `search_getPersonalization` | `search_listConfigs` returns one entry per key, editable version first; `state` + `draft` tell you **what is actually serving**. Establish this before diagnosing anything |
+| **Search config** | `search_listConfigs`, `search_getDesign`, `search_getFilters`, `search_getSorting`, `search_getInitialContent`, `search_getLinkContent`, `search_getPersonalization` | `search_listConfigs` returns one entry per key, editable version first; `state` + `draft` tell you **what is actually serving**. Establish this before diagnosing anything. Returns config keys but **no numeric config ids** — mapping a dashboard URL's id to a key: §5 |
 | **Search engines** | `search_listProductEngines`, `search_getProductEngine`, `search_getProductEngineBoosts` / `Elevates` / `Excludes`, `search_listContentEngines`, `search_getContentEngine`, `internal_search_listEngines` | Read `usedByConfigKeys` first — one engine normally serves **every** search surface on the website |
 | **Search vocabulary** | `search_listSynonyms`, `search_listStopWords`, `search_listQueryRules`, `search_getQueryRule` | Writable too — see §2 |
 | **Search analytics** | `search_getAnalyticsOverview`, `search_getTopSearches`, `search_getTopSearchesWithoutResults`, `search_getFilterUsage`, `search_getSortingUsage` | The overview breaks down by feature — product, **category, brand**, suggested products, zero-result content. Zero-result lookback is capped at 92 days |
@@ -163,6 +163,14 @@ The counter-intuitive ones. Each has cost a real support cycle.
 working V1 feed the MCP cannot see. Do not conclude the data must arrive by crawling. Say: "No V2
 feed is visible; if this website is on a V1 feed I cannot inspect it — operator, please check the
 feed's run history."
+
+**A search config id is not a config key, and the MCP only gives you keys.** `search_listConfigs`
+returns config keys but no numeric config ids, while a dashboard URL (`…/search/config/<id>`)
+carries only the numeric id. To map one to the other: open the storefront in a browser logged in
+to Hello Retail, open the on-site HR widget (`#addwishPageAdd`), go to its Search tab and read the
+hrefs of the "Show on My Hello Retail" links next to each config — they carry the config id. Read
+the href; do not follow it into the dashboard. The Search tab element (`span.addwish-tabs-tooltip`)
+has its click intercepted by the panel, so click its parent (Playwright: `force: true`).
 
 **"Content isn't showing in search" is three problems, not one.** Only the third is a hand-back —
 see §3, first row.
