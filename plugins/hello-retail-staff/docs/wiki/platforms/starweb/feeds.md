@@ -86,7 +86,7 @@ extraData: {
 
 ## Debugging a failed run
 
-Starweb feeds are fetched through Hello Retail's internal feed-helper, which can't be called from outside, so you can't inspect the raw feed directly. To find the product that breaks a run, ask the customer for a local copy of the raw feed and scan it with a script, for example for bundles with an empty `prices.data`.
+Starweb feeds are fetched through Hello Retail's internal feed-helper, which only Hello Retail's own systems can reach, so you can't fetch the raw feed directly. To find the product that breaks a run, download a copy of the raw feed from the feed in the My Hello Retail dashboard (a V1 and a V2 feed read the same raw source, so either download works) and scan it with a script, for example for bundles with an empty `prices.data`.
 
 An overnight run with 0 items and `hasErrors: false` is not always a success: it can be a "Feed is unchanged since last run" skip. Read the run's messages before you treat it as one.
 
