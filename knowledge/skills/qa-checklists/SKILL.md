@@ -1352,6 +1352,59 @@ what the customer's own platform already does — a feed transformation rewritin
 sized/CDN-transformed URL, or the sizing parameter the theme already uses — and route it as a
 handoff item; never invent a resizing service the shop doesn't have.
 
+**Filter-count bubble probe — measure the number's centring, don't eyeball it.** This is the
+canonical procedure behind the filter-count items in the Search and Pages catalogues; `search-qa`
+and `pages-qa` reference it. The bubble is the small round counter on a filter (and on the mobile
+filters button) that shows how many options are selected. It does not exist until an option is
+ticked, and a number sitting 2–3px off inside a ~20px circle reads as "fine" in a screenshot — so
+a check done by eye, or before any filter is applied, passes a defect the customer does see.
+
+**Mandatory, never skipped.** Run it at every viewport (1440, 1024, 820, 375) and on each design
+the shop has (desktop and mobile are separate designs): first **tick one filter option** so the
+bubble is on screen, then run this in the page (`browser_evaluate` where the plugin ships
+Playwright, `javascript_tool` on Claude in Chrome):
+
+```js
+(sel => [...document.querySelectorAll(sel)]
+  .filter(el => el.getClientRects().length && el.textContent.trim()).map(el => {
+    const b = el.getBoundingClientRect(), cs = getComputedStyle(el);
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    let node; while ((node = walker.nextNode()) && !node.data.trim());
+    const range = document.createRange(); range.selectNodeContents(node);
+    const t = range.getBoundingClientRect();
+    const ctx = document.createElement('canvas').getContext('2d');
+    ctx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    const m = ctx.measureText(node.data.trim());
+    const base = t.top + (t.height - m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2
+      + m.fontBoundingBoxAscent;
+    const inkY = base + (m.actualBoundingBoxDescent - m.actualBoundingBoxAscent) / 2;
+    return {
+      text: node.data.trim(),
+      bubble: Math.round(b.width) + '×' + Math.round(b.height),
+      dx: +((t.left + t.right) / 2 - (b.left + b.right) / 2).toFixed(1),
+      dy: +(inkY - (b.top + b.bottom) / 2).toFixed(1),
+    };
+  }))('.hr-selected-filter-count')   // another class on this design: swap in the bubble's own selector
+```
+
+`dx` is how far the number's centre sits from the bubble's centre horizontally (negative = left),
+`dy` vertically (negative = high; it is measured on the digit's visible ink, not its line box).
+Grade the larger of the two, sign ignored, on every bubble the probe returns:
+
+| Offset | Grade |
+|---|---|
+| ≤ 1px | PASS |
+| > 1px and < 2px | the zoomed screenshot decides — visibly off → FAIL, otherwise PASS; the number goes in the report either way |
+| ≥ 2px | FAIL |
+
+- **An empty result measured nothing and is never a PASS.** No filter option was ticked, or the
+  design uses another class: inspect the bubble, take its own selector, and run it again.
+- **Evidence:** one zoomed/element screenshot of a bubble per viewport, next to the measured
+  offsets (`375 FAIL — dx 0 / dy −3.5`). A full-viewport screenshot is not evidence for this item.
+- **What it grades:** the number inside the bubble, nothing else. Where the bubble sits on its
+  filter row or button is the base design's placement and is not graded here; a bubble that is
+  cut off, stretched or not a circle belongs to the catalogue's other notification items.
+
 **Evidence screenshots — every FAIL (and visually demonstrable WARN) gets one.** Capture the
 failing state in the browser: scroll the failing element into view first, and shoot at the
 breakpoint where it fails (a mobile failure gets a mobile-width screenshot). **Findings that a

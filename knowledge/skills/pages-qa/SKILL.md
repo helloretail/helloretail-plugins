@@ -215,7 +215,13 @@ say which ones you exercised. On every fixture page, run and record the same set
   apply the price filter plus two other filters and remove each one at a time: only that
   filter goes and the price filter must not stay behind while another is removed; then remove
   the chips in a different order and flag any chip that needs two clicks, on desktop and
-  tablet/mobile ("clear all" working is not a PASS, T9) · **apply one custom/extraData facet**
+  tablet/mobile ("clear all" working is not a PASS, T9) · **filter-count bubble centring —
+  mandatory, never skipped** — the bubble only exists once a filter is applied, so with a filter
+  option ticked run the filter-count bubble probe (`../qa-checklists/SKILL.md` Step 3) at all
+  four viewports: the number sits within 1px of the bubble's centre (≥ 2px FAIL, in between the
+  zoomed screenshot decides); record the measured offsets and keep one zoomed bubble screenshot
+  per viewport — looking at a screenshot is not a PASS, and neither is a probe that found no
+  bubble · **apply one custom/extraData facet**
   (length/width-style) and verify its applied chip renders and clears (T2) · **facet option
   order** per facet against the agreed order — card comments first for a protected custom
   order, else the operator's answer; filter-group order is never graded (T3) · with a filter

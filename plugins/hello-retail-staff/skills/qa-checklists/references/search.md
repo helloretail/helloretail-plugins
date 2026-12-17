@@ -195,9 +195,10 @@ for the accessibility-template generation.
       `#hr-search-input` with HR-default styling, it does not inherit the site's)
 - [ ] Mobile: filter panel affordances differ from the desktop config (e.g. desktop shows +/−
       expanders, mobile shows none — separate designs drift apart silently)
-- [ ] Filter-count bubble / small atoms: number not centered in the bubble — verify with a
-      zoomed/element screenshot, not a full-viewport one (2–3px offsets are invisible at 375px
-      full-page)
+- [ ] Filter-count bubble: number not centered in the bubble — **mandatory, measured**: tick a
+      filter option first (the bubble does not exist before), then run the filter-count bubble
+      probe (`../SKILL.md` Step 3) at every viewport; never judged from a screenshot alone
+      (2–3px offsets are invisible at 375px full-page)
 - [ ] Mobile: alignment
 - [ ] Tablet: not responsive
 - [ ] Styling is off (add/remove white space, adds a blue frame)
@@ -380,7 +381,8 @@ for the accessibility-template generation.
 ### Notifications (filter counters)
 
 - [ ] Styling is off (e.g. add color contrast / amount-of-options slightly misplaced)
-- [ ] Make sure the number is centred within the notification
+- [ ] Make sure the number is centred within the notification — **mandatory, measured** with a
+      filter option ticked: filter-count bubble probe (`../SKILL.md` Step 3), every viewport
 - [ ] Notification is dragged out and looks very strange
 - [ ] Add some space between notifications and the filter
 
