@@ -11,6 +11,21 @@ makes the change, as a new file under `changelog.d/` — see the README there fo
 and `CLAUDE.md` → "Release notes" for the house style. On merge the workflow folds those
 fragments into the version it publishes.
 
+## 2.2.0 — 2026-12-17
+
+### Added
+
+- `qa-checklists` has a filter-count bubble probe: with a filter option ticked, it measures how
+  far the number sits from the centre of the bubble, in pixels.
+
+### Changed
+
+- `search-qa` now measures whether the number in the filter-count bubble is centred, after
+  ticking a filter option, at every viewport — it used to judge this from a screenshot, before
+  any filter was applied. The check is mandatory, and an offset of 2px or more is a FAIL.
+- `pages-qa` now runs the same measured, mandatory filter-count bubble check; it had no
+  centring check before.
+
 ## 2.1.10 — 2026-12-11
 
 ### Added
