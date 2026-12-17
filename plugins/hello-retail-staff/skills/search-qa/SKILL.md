@@ -581,10 +581,10 @@ These are the most important checks — get these right.
 - [ ] **Badges** — same visual style as native (sale, new-arrival, etc.) — DOM-element badges
       only: image-baked artwork is N/A (see the badge survey's layer rule)
 - [ ] **Small-atom zoom check** — take a **zoomed/element screenshot** (not just full-viewport)
-      of the small UI atoms and inspect alignment: filter-count bubble (number vertically AND
-      horizontally centered), badge chips, icon buttons. Misalignments of 2–3px are invisible in
-      a full-page screenshot and real customers do notice them (missed in a real QA: the filter
-      count sat off-center in its bubble).
+      of the small UI atoms and inspect alignment: badge chips, icon buttons. Misalignments of
+      2–3px are invisible in a full-page screenshot and real customers do notice them. The
+      filter-count bubble is not on screen yet at this point — it has its own measured item,
+      **Filter-count bubble centring**, in the filter section below.
 - [ ] **Side-by-side element parity sweep — one HR tile next to one native tile, per
       breakpoint (1440 / 820 / 375).** Capture the pair in a single screenshot (or two
       same-zoom crops) and walk the elements one by one: label presence (Best Seller /
@@ -733,6 +733,14 @@ These are the most important checks — get these right.
       different filter is removed. Remove the chips in a different order too and flag any chip
       that needs two clicks. Desktop AND tablet/mobile. "Clear all" working is NOT a PASS for
       this item. The mobile panel has no chips (D4): un-tick the applied options one at a time.
+- [ ] **Filter-count bubble centring** — **mandatory, never skipped**: the bubble only exists
+      once a filter is applied, so tick a filter option first (the filters applied for T9 will
+      do, before they are removed), then run the filter-count bubble probe
+      (`../qa-checklists/SKILL.md` Step 3) at all four viewports, on the desktop and on the
+      mobile design. It measures how far the number sits from the bubble's centre: ≤ 1px PASS,
+      ≥ 2px FAIL, in between the zoomed screenshot decides. Record the measured offsets per
+      viewport and keep one zoomed bubble screenshot per viewport. Looking at a screenshot is
+      NOT a PASS for this item, and neither is a probe that found no bubble.
 - [ ] **Open-state icon** — each filter dropdown's arrow flips or rotates while the dropdown is
       open (check every filter dropdown at desktop and tablet)
 - [ ] **Filter-panel visual pass** — screenshots at all four viewports: options aren't cramped,
@@ -1105,7 +1113,9 @@ Decisions / Declined / Known-open are on record.
   because it was only ever seen in a full-viewport screenshot. The pattern behind all three:
   verifying presence/function and stopping before state styling, badge-vocabulary coverage, and
   zoomed small-atom inspection. Those steps are now explicit checklist items — don't skip them
-  because the control "obviously works".
+  because the control "obviously works". The off-center filter count was still missed after
+  that, as a by-eye zoom check that ran before any filter was applied; it is now a measured,
+  mandatory item in the filter section.
 
 - **A checklist item being written down does not mean it gets run — that's what the coverage
   manifest is for.** On a 2026-07-31 run, the image-weight probe (an explicit item in this

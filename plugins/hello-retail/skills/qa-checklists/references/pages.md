@@ -79,6 +79,9 @@ HR-rendered category pages. For tile-level items use `product-tile.md`.
   A panel that closes only via its arrow is not reported unless the shop's own category-page filters close on an outside click.
 - [ ] Notification (color contrast, or not a circle)
 - [ ] Notification: not shown properly (gets cut off)
+- [ ] Notification: number not centred within it — **mandatory, measured**: tick a filter option
+  first (the notification does not exist before), then run the filter-count bubble probe
+  (`../SKILL.md` Step 3) at every viewport; never judged from a screenshot alone
 - [ ] Labels pop up in filter dropdowns
 - [ ] Tile is overwriting filter dropdowns
 - [ ] Filter section takes up a lot of space (when placed on the left side of the window)
