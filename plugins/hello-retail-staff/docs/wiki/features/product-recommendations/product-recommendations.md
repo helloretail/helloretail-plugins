@@ -119,6 +119,14 @@ says popular *must* mean the items they sell most of is describing **Most bought
 disappoints them is often on Top products or Most viewed. Read "Recommendation Strategies" for what
 each step actually selects rather than inferring it from the box name.
 
+**An empty Top products step is not a sales problem.** Top products ranks by Hello Retail's internal
+popularity score, which combines purchases, clicks and views. The ranking is relative: a product
+that has never been bought or clicked is still a valid candidate, and on a catalogue where every
+product is new and scores 0, all products are equally valid. So Top products fills a box on a new
+site or for a new product. When a step that has products to draw from comes back empty, its own
+filters plus the box's global filters matched nothing. Read them, and check that the product in
+context has a value for every `$field` expression they use.
+
 Work it in this order:
 
 1. **Strategy steps** — which steps, in what order, with what caps. This is the answer most of the time.

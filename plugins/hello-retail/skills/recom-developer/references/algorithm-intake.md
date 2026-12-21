@@ -46,7 +46,7 @@ left, and a step that finds nothing just passes to the next. So the operator's f
 | "recently viewed", "pick up where they left off" | `RETARGETED` | "not what they just saw" → `skipDaysAgo: 1`; a window → `numberDaysAgo` |
 | "based on what they looked at" | `VIEWED_WITH`, `relatedTo: RETARGETED` | |
 | "based on what they bought" | `BOUGHT_WITH`, `relatedTo: RECENTLY_BOUGHT` | |
-| "bestsellers", "popular", "top products" | `TOP` | "most bought" → `MOST_BOUGHT`; "most viewed" → `MOST_VIEWED` |
+| "bestsellers", "popular", "top products" | `TOP` | "most bought" → `MOST_BOUGHT`; "most viewed" → `MOST_VIEWED`. Ranks by relative popularity (purchases, clicks, views), so it fills on a new site too |
 | "popular in this category" | `TOP` + step filter `hierarchies IN $hierarchies` | category / PDP; needs page context (below) |
 | "new arrivals", "newest" | `RECENTLY_CREATED` | "last 30 days" → `numberDaysAgo: 30` |
 | "these products" (named items) | `MANUAL`, `productIds` | ignores filters and limits |
