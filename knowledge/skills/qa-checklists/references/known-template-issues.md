@@ -137,6 +137,22 @@ domains yet missed on two others in the same period.
 - **Origin:** found manually, never by a skill run — runs only exercised "clear all" and the
   filter counts.
 
+### T10 · A Retail Media banner in Search hides one product
+
+- **Features:** Search, only while a Retail Media banner shows in the results.
+- **What happens:** the banner takes one place in the first batch of results, but the next batch
+  still starts after the full batch size. The last product of the first batch is never shown.
+- **Verify:** read the product batch size in the design's `initializationCode`
+  (`set_engine_count(…, "product", N)`; seen as 10 on mobile and 42 on desktop). Run a query with
+  more than N results that shows a banner, load the second batch, and compare the product list
+  with the same query without the banner: the product at position N is missing. No way to see
+  the results without the banner → compare desktop with mobile. Their batch sizes differ, so a
+  different product is missing in each, or the counts differ by one when only one shows a banner.
+- **Not this item:** more than one missing product, or a gap away from the batch boundary.
+  Investigate those as normal findings.
+- **Origin:** found in a search QA and reported to Hello Retail development (2026-10-22). It is
+  a platform issue: do not change the batch size in the customer's design to work around it.
+
 ---
 
 ## Accepted template defaults — record as ACCEPTED, never report
