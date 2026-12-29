@@ -145,7 +145,7 @@ modules the names are mixed-case as the selectors spell them (`coverImg`, `oldPr
 
 - **Types.** Element text is typed on the way in — `<price>249</price>` becomes the number
   `249`, `<instock>true</instock>` the boolean `true`, `<sku>00123</sku>` a string. Use the
-  value as it is: `inStock: item.instock`, `price: Math.round(item.price)`. The one place a
+  value as it is: `inStock: item.instock`, `price: item.price`. The one place a
   type matters is a string method on a value that *can* arrive numeric — a SKU, a
   comma-separated id list — and there `String(item.x ?? '')` goes in front of the `.split`.
   Typing is lossy for identifiers: `<sku>12.50</sku>` arrives as `12.5`, and `String()` does
@@ -332,7 +332,14 @@ summary.
 A wrong price is the most expensive thing this migration can produce and the easiest to get
 wrong quietly: a plausible reading yields a plausible number and nothing flags it.
 
-You cannot verify it yourself — that needs the feed body. So make the check someone else
+**Never add rounding.** `price: item.price` — `99.95` stays `99.95`. Round only where the V1
+chain of that same property has `.round()`, and with the same precision: `.round()` is
+`Math.round(n)`, `.round(2)` keeps two decimals (Appendix A). `Math.round(undefined)` is `NaN`,
+so guard a price that can be missing:
+`oldPrice: item.oldPrice == null ? undefined : Math.round(item.oldPrice)`. Name every price you
+round in the summary.
+
+You cannot verify a price yourself — that needs the feed body. So make the check someone else
 can run, and say so in the summary:
 
 > Before activating, open the feed editor, take three products — one plainly discounted,
@@ -499,7 +506,7 @@ config needed those because V1 saw only text; the V2 item does not.
 ```js
 // Don't:                                         // Do:
 inStock:  /true/.test(text(item.instock)),        inStock:  item.instock,
-price:    toNumber(item.price),                   price:    Math.round(item.price),
+price:    toNumber(item.price),                   price:    item.price,
 brand:    text(item.brand),                       brand:    item.brand,
 rating:   text(item.reviews && item.reviews.rating),   rating:   item.reviews?.rating,
 ```
@@ -737,8 +744,11 @@ the operator's.
 
 ## Step 9 — Create or update
 
-- **In place**: `feeds_update` with the new `transformationCode`, plus `url`, `format` and
-  `itemsPath` if the source changed. Never set `state: ACTIVE` unless asked — leave it.
+- **In place**: the feed has no draft, and an ACTIVE one uses the new transform at its next run.
+  Show the diff and get a yes before the call — `../feed-setup/SKILL.md` → *Ask before every
+  update of an existing feed*. The Step 8 report is not that yes. Then `feeds_update` with the
+  new `transformationCode`, plus `url` and `itemsPath` if the source changed. `feeds_update`
+  cannot change `format`: a source in another format needs a new feed (*Alongside*). Never set `state: ACTIVE` unless asked — leave it.
   `feeds_update` replaces the transform whole, with no conflict warning: call `feeds_get`
   immediately before every `feeds_update` and merge any edit made in the dashboard
   meanwhile (`../feed-setup/SKILL.md` → *Re-read before every write*).
@@ -767,6 +777,12 @@ A feed created ACTIVE starts running within a minute, and a full run **deletes e
 product missing from its output** — which, with a transform still being verified, can mean
 most of the catalogue. Create INACTIVE and let a human activate it.
 
+**INACTIVE does not make a run safe.** A manual run of an INACTIVE feed is a real full run: it
+overwrites live product data and deletes what it did not return, while the old feed is still
+active. Do not run the new feed to test it, and tell the person not to. The rule and what to do
+after a run by mistake: `../feed-setup/SKILL.md` → *Running an INACTIVE feed writes to the live
+catalogue*.
+
 Then report the feed id and state, repeat the three-bucket summary, and point at the
 dashboard's feed editor, which runs the transform against the live feed without saving:
 
@@ -776,7 +792,8 @@ https://my.helloretail.com/company/app/{companyId}/websites/{websiteUuid}/feed/p
 
 `website_getInfo` returns `companyId`.
 
-After a run, `feeds_getLatestRun` is the check that matters: `problems` empty,
+Once a person has activated the feed and it has run, `feeds_getLatestRun` is the check that
+matters: `problems` empty,
 `autoCorrectedFields` empty (anything listed there is a field name you got wrong and the
 system silently renamed), `ignoredFields` empty (a nested object you returned and it
 dropped), and `total` close to what you predicted.
@@ -993,10 +1010,10 @@ function transform(item) {
     keywords:       [item.keywords, ...list(item.reference), ...list(item.variantAttributes?.attribute).map((attribute) => attribute.name)]
                       .filter(Boolean)
                       .join(' '),
-    price:          Math.round(item.price),
-    oldPrice:       Math.round(item.oldPrice),
-    priceExVat:     Math.round(item.price_no_tax),
-    oldPriceExVat:  Math.round(item.oldPrice_no_tax),
+    price:          item.price,
+    oldPrice:       item.oldPrice,
+    priceExVat:     item.price_no_tax,
+    oldPriceExVat:  item.oldPrice_no_tax,
 
     extraData: {
       stockMessage:       item.stock_message,

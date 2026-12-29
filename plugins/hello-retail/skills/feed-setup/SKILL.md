@@ -101,6 +101,8 @@ Call `feeds_create` with:
 - `itemsPath` — path to the repeating product element (e.g. `products>product`)
 - `requestType: PAGE_BASED`
 - `pageBasedConfig` — see pagination defaults below
+- `stopIfFewerThanExpected: false` and `stopIfMoreThanExpected: false` — always, and always
+  sent: both default to `true`. Why is in *Both safety stops are always off* below
 - `transformationCode` — the transform you wrote
 - `deleteProductsMissingFromFeed` — `true` (the default) for a feed carrying the whole catalogue;
   `false` for one that carries a subset or only enriches existing products, since `true` deletes
@@ -109,7 +111,9 @@ Call `feeds_create` with:
 ### Step 5 — Confirm
 
 Report the feed ID and state. Feeds are always left `INACTIVE` — never activate a feed
-unless the user explicitly asks. Then write the hand-off record (`${CLAUDE_PLUGIN_ROOT}/docs/hand-off.md` → *The record*: `customer-handoff` in record mode where the plugin has it; stage `setup-data`; mandatory — do not ask whether to, do not skip): the feed ID, the source type and every
+unless the user explicitly asks. Tell the user to check the transform with the feed editor's
+test in the dashboard, which saves nothing, and **not to run the feed to test it**: see
+*Running an INACTIVE feed writes to the live catalogue* below. Then write the hand-off record (`${CLAUDE_PLUGIN_ROOT}/docs/hand-off.md` → *The record*: `customer-handoff` in record mode where the plugin has it; stage `setup-data`; mandatory — do not ask whether to, do not skip): the feed ID, the source type and every
 non-obvious transform (why it exists, when it can go) belong in it.
 
 ---
@@ -276,7 +280,40 @@ pageBasedConfig: {
   "sizeVariable": "pageSize",
   "sizeValue": 200
 }
+stopIfFewerThanExpected: false
+stopIfMoreThanExpected: false
 ```
+
+### Both safety stops are always off
+
+`feeds_create` turns both on when they are left out, so send both as `false`. Real sources do
+not return exact page sizes:
+
+- **`stopIfFewerThanExpected: true`** ends the run at the first page that is shorter than
+  `sizeValue` and keeps what it has. One feed asked for 200 products a page got 197 on the
+  first, so 197 of 10194 products became the whole catalogue. With
+  `deleteProductsMissingFromFeed: true` the run then deletes the rest.
+- **`stopIfMoreThanExpected: true`** aborts the run when a page is longer than `sizeValue`,
+  which happens when a source counts master products but returns one item per variant.
+
+---
+
+## Running an INACTIVE feed writes to the live catalogue
+
+`INACTIVE` only stops the schedule. A manual run — `feeds_run`, or the dashboard — is a real
+full run whatever the state: it overwrites live product data, and with
+`deleteProductsMissingFromFeed: true` it deletes every product the feed did not return, also
+those from another feed that is still active.
+
+- **To check a transform**, use the feed editor's test in the dashboard. It runs against the
+  live feed and saves nothing.
+- **Never call `feeds_run` on your own initiative.** Run a feed only when the user asks for that
+  run or says yes to it. Before you ask, read the feed with `feeds_get` and say what the run
+  will do: which website, that it writes to the live catalogue, and whether it deletes
+  missing products.
+- **If a feed was run by mistake**, `productData_getChanges` at the run's timestamp shows what
+  changed. Another feed does not always put the data back by itself: when its download is
+  unchanged, its next run writes nothing.
 
 ---
 
@@ -317,13 +354,27 @@ an earlier copy overwrites any edit someone made in the dashboard meanwhile.
 - A lost edit can be restored from `internal_auditLog_getEntrySnapshots` (staff only, where
   the MCP has it).
 
+### Ask before every update of an existing feed
+
+A feed has no draft. `feeds_update` saves at once, and the next run of an ACTIVE feed uses the
+new transform and settings on the live catalogue. So for every `feeds_update`:
+
+1. Show the diff against the code and settings you just read with `feeds_get`: changed lines
+   only, plus old → new for each changed setting.
+2. Say whether the feed is ACTIVE, and so whether the change goes live at the next run.
+3. Ask with `AskUserQuestion`, header `Push`, options *Update the feed* / *Don't update*,
+   neither one recommended. No picker in the session → ask in prose. No answer → no update.
+4. Write only after a yes to that diff. A changed diff is a new question.
+
 ### Order of operations for a mapping fix
 
 1. Read the current transform with `feeds_get` — do not assume feeds of the same
    customer are identical. Shared helpers drift; diff them.
 2. Fix the extraction **and** add/keep `|| ""` in the same edit. Adding `|| ""` on its own
-   turns a silent miss into an active wipe of good data.
-3. Trigger a full run.
+   turns a silent miss into an active wipe of good data. Then get a yes for the diff
+   (*Ask before every update of an existing feed*).
+3. Get a full run done — on the user's yes, see *Running an INACTIVE feed writes to the live
+   catalogue*, which applies to an ACTIVE feed's manual run too.
 4. Confirm with `feeds_listRuns` that a `FULL` run completed after your edit.
 5. Verify with `productData_get` — a product that was previously wrong, and a product that
    was previously right (to catch regressions).
