@@ -8,7 +8,7 @@ Every value below is one of three things: a **design token** (`{{ … }}`), a **
 
 **Verification status** per recipe: **verified live** = measured on store-SE-1 (desktop-embedded, LIVE, 1440×900, 2026-09-04 and 2026-09-07) — store-SE-1's own rule, or a rule/function injected on that page and exercised with real clicks; **derived** = read from the base templates, not rendered yet.
 
-**Capture-back convention.** Anything in this file that is not fully certain carries a `<!-- capture-back: … -->` comment plus a 🧪 callout saying what to record. `grep -n "capture-back" references/layout-options.md` lists them. When a build applies a marked recipe and its Step 17b check passes, **you must propose the capture in the hand-off** (SKILL.md Step 18): the flag flip, the measured values, the site and date — as an edit to this file, made on the operator's approval (the `Capture` gate, SKILL.md Step 18) and committed by them. Never leave the learning in private memory only (SKILL.md rule 11; `${CLAUDE_PLUGIN_ROOT}/docs/wiki/cheat-sheets/` gets the platform-generic patterns, this file gets the recipe status and the field log).
+**Capture-back convention.** Anything in this file that is not fully certain carries a `<!-- capture-back: … -->` comment plus a 🧪 callout saying what to record. `grep -n "capture-back" references/layout-options.md` lists them. When a build applies a marked recipe and its Step 17b check passes, **you must propose the capture in the hand-off** (SKILL.md Step 18): the flag flip, the measured values, the site and date — as an exact edit to this file, passed on after the operator's approval (the `Capture` gate, SKILL.md Step 18). Never edit the installed copy, the next update overwrites it: `${CLAUDE_PLUGIN_ROOT}/docs/hand-off.md` → *Learnings for the plugin*. Never leave the learning in private memory only (SKILL.md rule 11; `${CLAUDE_PLUGIN_ROOT}/docs/wiki/cheat-sheets/` gets the platform-generic patterns, this file gets the recipe status and the field log).
 
 ## How a request reaches this file
 
@@ -568,7 +568,7 @@ One row per build that applied a recipe. Site names and layout numbers only — 
 
 ## Self-check
 
-- [ ] Capture-back: every `capture-back` marker whose recipe this build applied → flag flip / field-log row / deviation proposed to the operator in the hand-off (Step 18); this file edited on approval, nothing kept only in memory.
+- [ ] Capture-back: every `capture-back` marker whose recipe this build applied → flag flip / field-log row / deviation proposed to the operator in the hand-off (Step 18) and passed on after approval; the installed copy not edited, nothing kept only in memory.
 - [ ] Recipe applied verbatim as the first attempt; on a failed rendered check the fallback loop ran in order (evidence → base templates → rest of the KB → shipped implementation via `search_getDesign` → web), at most two alternatives, same QA gate re-run, operator's intent unchanged, failed attempt removed from the draft; the outcome (fix or no fix) logged for capture-back.
 - [ ] Recipe applied only because the operator named it (card `Layout:` line, round-2 reply, or feedback) — never proposed, never inferred from the site; the *team-recommended answers* quoted only when asked for a recommendation.
 - [ ] Every `<…>` placeholder filled with a token, a fixed default, or a number measured with the command given; the measured numbers appear in the report.

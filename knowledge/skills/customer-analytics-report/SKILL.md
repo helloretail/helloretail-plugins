@@ -301,7 +301,8 @@ English needs nothing: `LANG = "en"`, `LANG_STRINGS = {}`, `LANG_LOCALE = {}`. F
 
 Wording is generated per report, so it can differ slightly from one month to the next. When a customer
 gets the same language repeatedly, copy `LANG_STRINGS` and `LANG_LOCALE` from their previous report
-script in `output/<domain>/` instead of translating again — identical wording, zero drift.
+script in `output/<domain>/` instead of translating again — identical wording, zero drift. Compare the keys with the current
+`STRINGS` first: a text that has changed there has to be translated again.
 
 ---
 

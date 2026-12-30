@@ -18,7 +18,8 @@ domains yet missed on two others in the same period.
    when one reproduces, tag it `template-level — inherited from the default template` (Step 3
    attribution rule), route it to the base-template owners' sub-block, and keep it out of the
    onboarding's defect counts — the onboarding didn't introduce it.
-3. **POST-QA — log new template-level finds back here.** When a run's attribution check traces
+3. **POST-QA — pass new template-level finds on for this file** (`${CLAUDE_PLUGIN_ROOT}/docs/hand-off.md` → *Learnings for the plugin*; never edit the installed
+   copy). When a run's attribution check traces
    a defect to the shared base (identical code in the design a fresh `search_createConfig` attaches, in
    `${CLAUDE_PLUGIN_ROOT}/docs/wiki/base-templates/`, or in an untouched `standard: true` design), add an entry: defect, feature(s), how to verify, date + first
    domain class observed. Generic content only — **no customer SKUs, prices, or per-customer

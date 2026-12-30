@@ -312,12 +312,12 @@ STRINGS = {
     # ── executive summary ──
     "sec_summary":        "Executive Summary",                                 # section label, upper-cased
     "h1_summary":         "Search is your\nhighest-intent channel",            # 2 lines, 28 pt
-    "lead_summary":       "Search on {site} drove <b>{rev}</b> in attributed revenue over the last 30 days.{recoms} "
+    "lead_summary":       "Search on {site} drove <b>{rev}</b> in attributed revenue in the period {p}.{recoms} "
                           "This review shows what shoppers searched for, what's working, and where dead-end "
                           "searches point to quick wins.",
     "lead_summary_recoms": " Recommendations added a further <b>{rev}</b> across {n} live boxes.",
-    "kpi_search_rev":     "Search-Assisted Revenue (30D)",                     # KPI label
-    "kpi_recoms_rev":     "Recommendations Revenue (30D)",                     # KPI label
+    "kpi_search_rev":     "Search-Assisted Revenue",                           # KPI label
+    "kpi_recoms_rev":     "Recommendations Revenue",                           # KPI label
     "kpi_searches":       "Total Searches",                                    # KPI label
     "kpi_clicks":         "Result Clicks",                                     # KPI label
     "kpi_top_query":      'Top Query · "{q}"',                                 # KPI label
@@ -327,8 +327,8 @@ STRINGS = {
     # ── top searches ──
     "sec_top":        "Top Searches",
     "h1_top":         "What converts",
-    "lead_top":       "Highest-volume genuine queries in the last 30 days and how well they engage. "
-                      "These are your shoppers' clearest intent signals — and search is converting them efficiently.",
+    "lead_top":       "Highest-volume genuine queries in the period {p} and how well they engage. "
+                      "They show most directly what your shoppers are looking for.",
     "th_query":       "Query",                                                 # table header
     "th_searches":    "Searches",                                              # table header
     "th_ctr":         "Click-through Rate",                                    # table header (wide column)
@@ -412,7 +412,7 @@ STRINGS = {
     "lead_pages":       "Hello Retail Pages replaces the shop's static category and brand listings with "
                         "personalised, merchandised pages. Over the period they drew <b>{views} views</b> "
                         "and drove <b>{rev}</b> in attributed revenue.",
-    "kpi_pages_rev":    "Pages Revenue (30D)",                                 # KPI label
+    "kpi_pages_rev":    "Pages Revenue",                                       # KPI label
     "kpi_page_views":   "Page Views",                                          # KPI label
     "pages_note":       "Click-through rate {ctr}  ·  {conv} conversions  ·  revenue <b>{word} {pct}</b> "
                         "vs the prior period. Only LIVE pages report analytics.",
@@ -741,7 +741,7 @@ def build_report(output_path):
     recoms_lead = (T["lead_summary_recoms"].format(rev=fmt_rev(RECOMS["revenue"]), n=len(RECOM_BOXES))
                    if show_recoms else "")
     story += section_block(next_sec(), T["sec_summary"], T["h1_summary"], styles,
-        lead_text=T["lead_summary"].format(site=WEBSITE, rev=fmt_rev(total_rev), recoms=recoms_lead))
+        lead_text=T["lead_summary"].format(site=WEBSITE, p=PERIOD, rev=fmt_rev(total_rev), recoms=recoms_lead))
     story.append(Spacer(1, 4*mm))
     summary_kpis = [
         (fmt_rev(total_rev),          "", T["kpi_search_rev"]),
@@ -777,7 +777,7 @@ def build_report(output_path):
     story.append(PageBreak())
 
     # PAGE 3 — TOP SEARCHES
-    story += section_block(next_sec(), T["sec_top"], T["h1_top"], styles, lead_text=T["lead_top"])
+    story += section_block(next_sec(), T["sec_top"], T["h1_top"], styles, lead_text=T["lead_top"].format(p=PERIOD))
     story.append(Spacer(1, 4*mm))
     ts_rows = [[q, fmt_num(s), fmt_pct(c), fmt_rev(r)] for q, s, c, r in TOP_SEARCHES]
     story.append(data_table(
