@@ -10,8 +10,12 @@
  *                   MULTI-TILE DIFF snippet in references/survey-snippets.md:
  *                     [TEXT:3]              a text node that differs between two normal tiles
  *                     [ATTR:data-id:4]      an attribute value that differs between two normal tiles
- *                     [URL:src]             a URL-bearing attribute value
+ *                     [URL:src:2]           an address (image, link); every different one has its own
  *                     [CLASS:sale:8]        a class token present only in one state
+ *                     [STATE:9]             a text, attribute value or class that is there in both
+ *                                           tiles but changes in a state
+ *                     hr-state-9=""         a whole attribute that comes or goes in a state; same id,
+ *                                           STATE:9, bound to the attribute text (disabled, href="…")
  *                     [TRACKING]            the trackClick argument on the add-to-cart control
  *                                           (auto-bound to {{ product.trackingCode }})
  *                     [INPUT:add_to_cart_label]  a fixed text turned into a recom dashboard input
@@ -20,7 +24,8 @@
  *                                           an element present only in one state (or missing in one)
  *   bindings.json   the BINDINGS table the model filled:
  *                     {
- *                       "spots":    { "TEXT:3": "{{ product.title }}", "URL:src": "{{ product.imgUrl }}", … },
+ *                       "spots":    { "TEXT:3": "{{ product.title }}", "URL:src:2": "{{ product.imgUrl }}",
+ *                                     "STATE:9": "{% if product.inStock == false %}Sold out{% else %}Add to cart{% endif %}", … },
  *                       "branches": { "BRANCH:sale:7": "product.isOnSale",
  *                                     "BRANCH:not-soldout:9": "product.inStock",
  *                                     "CLASS:sale:8": "{% if product.isOnSale %}is-sale{% endif %}",
@@ -43,11 +48,11 @@
  *
  *   node bind-tile.mjs --preview --diff diff.json --state sale [--bindings bindings.json] --out preview-sale.html
  *
- *   diff.json       the whole MULTI-TILE DIFF result saved as-is (spots, branches, skeleton,
- *                   urlValues). --state names the specimen to render: normal, sale, soldout,
- *                   badge, … Branch markers keep or drop their element for that state, class tokens
- *                   resolve to the state's classes, [TEXT]/[ATTR] tokens take the normal specimen's
- *                   values, [URL] tokens the recorded native URLs, [INPUT] the native text,
+ *   diff.json       the whole MULTI-TILE DIFF result saved as-is (spots, branches, skeleton).
+ *                   --state names the specimen to render: normal, sale, soldout, badge, …
+ *                   Branch markers keep or drop their element for that state, class tokens resolve
+ *                   to the state's classes, [STATE] tokens to that state's own value, [TEXT], [ATTR]
+ *                   and [URL] tokens take the normal specimen's values, [INPUT] the native text,
  *                   [TRACKING] a placeholder. --bindings, when given, applies the same root edits
  *                   as BIND so the preview shows the tile exactly as the template will emit it.
  */
@@ -113,7 +118,7 @@ const applyRootEdits = (html, root) => {
   };
 };
 
-const TOKEN = /\[(TEXT|ATTR|URL|CLASS|BRANCH|INPUT):[^\]]*\]|\[TRACKING\]/g;
+const TOKEN = /\[(TEXT|ATTR|URL|CLASS|BRANCH|INPUT|STATE):[^\]]*\]|\[TRACKING\]|\shr-state-\d+=""/g;
 const MARKER = /<!--HR-(IF|ENDIF):[^>]*-->/g;
 
 /** Start-tag sequence with Liquid and markers removed — substitution must never change it. */
@@ -143,6 +148,19 @@ if (args.preview) {
   const branchById = Object.fromEntries((diff.branches || []).map((b) => [b.id, b]));
   const missingValues = new Set();
 
+  // State changes first: the state's own value, or the normal tile's.
+  const escapeHtml = (v) => v.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  const stateValue = (id, m) => {
+    const s = spotById[id];
+    if (!s) { missingValues.add(m.trim()); return ""; }
+    return s.states[state] ?? s.normalNative;
+  };
+  html = html.replace(/\[(STATE:\d+)\]/g, (m, id) => escapeHtml(stateValue(id, m)));
+  html = html.replace(/\shr-state-(\d+)=""/g, (m, num) => {
+    const v = stateValue(`STATE:${num}`, m);
+    return v ? ` ${v}` : "";
+  });
+
   html = html.replace(/\[(TEXT|ATTR):[^\]]*\]/g, (m) => {
     const s = spotById[m.slice(1, -1)];
     if (!s || s.normal === undefined) { missingValues.add(m); return ""; }
@@ -150,12 +168,10 @@ if (args.preview) {
   });
   html = html.replace(/\[INPUT:([^\]]+)\]/g, (m, name) => spotById[`INPUT:${name}`]?.text ?? name);
   html = html.split("[TRACKING]").join("preview");
-  let k = 0;
-  const urls = diff.urlValues || [];
-  html = html.replace(/\[URL:[^\]]+\]/g, () => {
-    const v = urls[k++];
-    if (v === undefined) missingValues.add(`[URL] #${k}`);
-    return v ?? "";
+  html = html.replace(/\[(URL:[^\]]+)\]/g, (m, id) => {
+    const v = spotById[id]?.normal;
+    if (v === undefined) missingValues.add(m);
+    return escapeHtml(v ?? "");
   });
   html = html.replace(/\[CLASS:([^:\]]+):[^\]]*\]/g, (m, st) => (st === state ? branchById[m.slice(1, -1)]?.adds || "" : ""));
 
@@ -195,12 +211,23 @@ const branches = bindings.branches || {};
 const rootResult = applyRootEdits(skeleton, bindings.root || {});
 let out = rootResult.html;
 
+const used = new Set();
+
+//    State changes before every other token: their expression may carry the normal value's token.
+for (const [id, expr] of Object.entries(spots)) {
+  if (!id.startsWith("STATE:")) continue;
+  if (expr === "always") fail(`${id} is bound to "always" — bind a state change that is noise to its "normal" value`);
+  const token = `[${id}]`;
+  const attribute = ` hr-state-${id.slice("STATE:".length)}=""`;
+  if (out.includes(token) || out.includes(attribute)) used.add(id);
+  out = out.split(token).join(expr).split(attribute).join(expr ? ` ${expr}` : "");
+}
+
 // 2. Auto-bound tokens: the tracking call and recom text inputs need no table line unless overridden.
 out = out.replace(/\[INPUT:([^\]]+)\]/g, (m, name) => (spots[`INPUT:${name}`] !== undefined ? m : `{% input ${name} %}`));
 if (spots.TRACKING === undefined) out = out.split("[TRACKING]").join("{{ product.trackingCode }}");
 
 //    Spots and class tokens: plain token replacement, every occurrence.
-const used = new Set();
 for (const [id, expr] of Object.entries(spots)) {
   const token = `[${id}]`;
   if (out.includes(token)) used.add(id);
