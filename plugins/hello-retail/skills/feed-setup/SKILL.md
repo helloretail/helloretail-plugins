@@ -112,8 +112,9 @@ Call `feeds_create` with:
 
 - All five input fields from the user
 - `itemsPath` — path to the repeating product element (e.g. `products>product`)
-- `requestType: PAGE_BASED`
-- `pageBasedConfig` — see pagination defaults below
+- `requestType` — `SINGLE_REQUEST` or `PAGE_BASED`, depending on the platform: see *One request or
+  page by page?* below
+- `pageBasedConfig` — only with `PAGE_BASED`; see the same section
 - `stopIfFewerThanExpected` and `stopIfMoreThanExpected` — leave both `true` (the default), except
   on the platforms listed in *Keep both page-size checks on, except where they are known to fail*
 - `transformationCode` — the transform you wrote
@@ -281,9 +282,23 @@ changed.
 
 ---
 
-## Pagination defaults
+## One request or page by page?
 
-Unless the user specifies otherwise, always use:
+Unless the user specifies otherwise, the platform decides:
+
+| Platform | `requestType` | Settings |
+|---|---|---|
+| Shopify | `SINGLE_REQUEST` | No `pageBasedConfig`. `cacheBusting: true`, `allowDeltaRuns: true` |
+| Wikinggruppen | `SINGLE_REQUEST` | No `pageBasedConfig`. `cacheBusting: true`, `allowDeltaRuns: false` |
+| Magento 2, WooCommerce, PrestaShop | `PAGE_BASED` | The defaults below |
+| SmartWeb | `PAGE_BASED` | `start` from `0`, `length` `100` instead of `page` and `pageSize` |
+| Viskan | `PAGE_BASED` | First page and size parameter differ per version: `${CLAUDE_PLUGIN_ROOT}/docs/wiki/platforms/viskan/feeds.md` |
+
+**Any other platform:** fetch the feed with and without the page parameters. If they change which
+products come back, use `PAGE_BASED`. If the whole catalogue comes back either way, use
+`SINGLE_REQUEST`.
+
+The defaults for `PAGE_BASED`:
 
 ```json
 requestType: "PAGE_BASED"
