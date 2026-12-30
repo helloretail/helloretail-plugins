@@ -663,11 +663,20 @@ first check:
    items that quietly disappear are how a "manual check" page sits unvisited for a whole QA
    cycle while real bugs wait on it.
 3. **Mark each item off in the manifest as you verify it**, recording the verdict inline
-   (`- [x] <item> — PASS`). An item you decide not to run is still marked — as `SKIPPED —
+   and **ending every line with one overall result in a fixed form**:
+   `- [x] <item> — <evidence> — VERDICT: PASS`. An item you decide not to run is still marked — as `SKIPPED —
    <reason>`, `NOT TESTED — <reason>` or `OPERATOR` — never left unchecked without a word.
    Rendered items carry **one verdict per viewport** (`1440 PASS · 1024 PASS · 820 FAIL ·
    375 NOT TESTED — <reason>`), and sampled items name how many products were checked —
    sample many products, never one.
+
+   `VERDICT:` is the last thing on the line, once, followed by exactly one of `PASS`, `FAIL`,
+   `WARN`, `NOTE`, `KNOWN`, `N/A`, `SKIPPED`, `NOT TESTED`, `OPERATOR` (Retail Media also has
+   `INFO`). Reasons, dates and citations go before it; `PASS (by spec)` ends in `VERDICT: PASS`.
+   When a line holds several results, **the worst one is the overall result**, in this order:
+   FAIL, WARN, KNOWN, NOT TESTED, SKIPPED, OPERATOR, NOTE, INFO, PASS. `N/A` counts only when
+   every result on the line is N/A. Example: `1440 FAIL · 1024 NOT TESTED — <reason> · 375 PASS
+   — VERDICT: FAIL`.
 4. **No report until the manifest is exhausted — carried-forward items included.** Step 4's
    completeness gate diffs the report against this manifest; any item missing from both is a
    blocking gap, not a rounding error.
@@ -1612,9 +1621,16 @@ Before writing the file, diff the Step 3 coverage manifest against the draft rep
    has already been violated twice:
 
    ```bash
-   grep -c '^- \[' QA/[customer]/coverage-[feature]-[date].md   # manifest total
-   grep -c 'PASS'  QA/[customer]/coverage-[feature]-[date].md   # repeat per verdict
+   items() { tr -d '\r' < "QA/[customer]/coverage-[feature]-[date].md" | grep '^- \['; }
+   V='VERDICT: (PASS|FAIL|WARN|NOTE|KNOWN|N/A|SKIPPED|NOT TESTED|OPERATOR|INFO)$'
+   items | wc -l                                  # manifest total
+   items | grep -oE "$V" | sort | uniq -c         # one count per result
+   items | grep -vE "$V"                          # must print nothing
    ```
+
+   Count only the `VERDICT:` at the end of the line, never the bare word: "PASS" also appears in
+   descriptions and in lines that failed on another viewport. The counts must add up to the
+   manifest total; a line the last command prints has no overall result yet, so fix it first.
 
    Two runs of one skill on one domain that report manifest totals differing by more than a few
    items were not walking the same checklist — say so in the Summary rather than letting the

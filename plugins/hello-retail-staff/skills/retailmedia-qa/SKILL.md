@@ -327,10 +327,9 @@ Follow qa-checklists Step 4 with these specifics. Use `references/report-templat
   covering all four viewports, with the per-viewport results inside the line); each card checklist
   line; each card NOTE/BUG; each prior-report finding; each applicable known-template-issue entry.
   Extra checks you add go under a separate `## Added this run` heading.
-- **Counting**: end every manifest line with `— VERDICT: <PASS|FAIL|WARN|KNOWN|N/A|SKIPPED|OPERATOR|INFO>`
-  and count those suffixes, never the bare word (it also appears in descriptions):
-  bash `grep -c 'VERDICT: PASS$' file`; PowerShell
-  `(Select-String -Path $f -Pattern 'VERDICT: PASS$').Count`.
+- **Counting**: end every manifest line with `— VERDICT: <result>` and count those endings, never
+  the bare word. The results, the worst-result rule for a line with several viewports and the
+  count commands are in `../qa-checklists/SKILL.md` (Step 3 and Step 4).
 - Re-check the audit log and every design's `lastModified` just before saving; if anything moved,
   apply the mid-run rule in Step 4 first.
 - Open the Summary with the ticket-context line, the QA-surface line, the campaign-gate result,

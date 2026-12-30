@@ -82,8 +82,8 @@ tablet tiles per row.
 
 **Coverage manifest is mandatory** (`../qa-checklists/SKILL.md` Step 3): as soon as the
 checklists are loaded, extract every item into
-`QA/[customer]/coverage-pages-[YYYY-MM-DD].md`, tick each item off with its verdict as you
-walk, and don't write the report until every line carries one (Step 4's completeness gate).
+`QA/[customer]/coverage-pages-[YYYY-MM-DD].md`, tick each item off as you walk, ending
+the line in `— VERDICT: <result>`, and don't write the report until every line carries one (Step 4's completeness gate).
 Full coverage beats speed — a slower run with every item verified is always preferred over a
 fast one with silent gaps.
 

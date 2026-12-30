@@ -126,7 +126,8 @@ Load `../qa-checklists/references/newsletter.md`. Extract every item for the lan
 Part A always, B for lane N, C for lane T, D always — into
 `QA/[customer]/coverage-newsletter-[YYYY-MM-DD].md` (lane T: `coverage-triggered-email-…`), one
 line per item, plus the ticket brief's extra checks. Seed carried-forward items from any prior
-report. No report until every line carries a verdict.
+report. No report until every line ends in `— VERDICT: <result>` (`../qa-checklists/SKILL.md`
+Step 3).
 
 ### Step 2 — Code pass
 

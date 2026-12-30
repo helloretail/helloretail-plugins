@@ -341,8 +341,8 @@ check of the run — in practice alongside step 0 — extract every item from th
 checklists below (Product Tile Comparison, Search Trigger & Behaviour, Initial State, Results
 Quality, Filters & Sorting, Translations, Branding, Mobile, Tablet, Content Feed, Dashboard,
 Supervisor, Code QA) **and** the catalogue files into
-`QA/[customer]/coverage-search-[YYYY-MM-DD].md`, tick each item off with its verdict as you
-go, and don't write the report until every line is accounted for. Full coverage beats speed —
+`QA/[customer]/coverage-search-[YYYY-MM-DD].md`, tick each item off as you go, ending
+the line in `— VERDICT: <result>`, and don't write the report until every line is accounted for. Full coverage beats speed —
 a slower run with every item verified is always preferred over a fast one with silent gaps
 (see Tips: the 2026-07-31 image-weight miss).
 
