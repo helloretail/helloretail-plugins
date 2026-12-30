@@ -36,7 +36,8 @@ This is the **only** flow this skill uses. It needs a `website-uuid` — given b
 3. Survey the `category-url`, get the tile body from `tile-extractor`, and generate the shell edits to `resultTemplate` / `resultStyles` / `initializationCode`.
 4. **Show the changes for approval** — a clear diff of what changed in each field (html / css / js) vs. the design read in step 2; full modified files available on request. **Wait for the operator's explicit approval** — the `Push` gate (`${CLAUDE_PLUGIN_ROOT}/docs/design-writes.md` → *The sequence*, step 5).
 5. On approval, `search_updateDesign(website-uuid, search-key, …)` with only the changed fields, creating a REVIEW draft.
-6. Tell the operator the draft is in **REVIEW** and they must publish it in the dashboard — the MCP can't, and neither can you.
+6. Read the design back with `search_getDesign` and compare every field you wrote with the file you sent (`${CLAUDE_PLUGIN_ROOT}/docs/design-writes.md` → *The sequence*, step 7).
+7. Tell the operator the draft is in **REVIEW** and they must publish it in the dashboard — the MCP can't, and neither can you.
 
 ## Create path — when no `search-key` exists
 
