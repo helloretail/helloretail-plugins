@@ -8,7 +8,8 @@
  *      listed in the marketplace, plugin name == directory, semver version, every skill
  *      has a SKILL.md whose frontmatter parses as YAML and whose name == directory and
  *      description is within the length the model matches on, all JSON parses, every path a
- *      skill writes to another skill or to docs/ resolves inside its own plugin, and no
+ *      skill writes to another skill or to docs/ resolves inside its own plugin, every
+ *      PowerShell script is plain ASCII, and no
  *      forbidden files (customer output, secrets, OS noise) are tracked by git.
  *   2. `claude plugin validate --strict` on the marketplace and on each plugin.
  *
@@ -270,6 +271,15 @@ for (const name of pluginDirs) {
 
   // any JSON the plugin carries must parse (hooks, .mcp.json, agents, …)
   for (const f of walkFiles(dir).filter((p) => p.endsWith(".json"))) readJson(f);
+
+  // Windows PowerShell 5.1 reads a .ps1 without a BOM as ANSI: a long dash inside a string then
+  // ends that string and the script does not run
+  for (const f of walkFiles(dir).filter((p) => p.endsWith(".ps1"))) {
+    readFileSync(f, "utf8").split("\n").forEach((line, i) => {
+      const odd = /[^\x00-\x7F]/.exec(line);
+      if (odd) fail(`${rel(f)}:${i + 1}: "${odd[0]}" is not plain ASCII — Windows PowerShell 5.1 misreads it; use - or ... instead`);
+    });
+  }
 
   // nested copies of skills (a skill dir containing another skills/ tree) broke org sync once
   for (const f of walkFiles(skillsDir.replace(/$/, "")).filter((p) => /\/skills\/[^/]+\/.*\/SKILL\.md$/.test(p))) {

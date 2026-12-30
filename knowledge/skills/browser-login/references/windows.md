@@ -17,15 +17,17 @@
   ```
 
 - The plugin's `.mcp.json` launches `${USERPROFILE}/.hr-node/bin/node` with forward slashes.
-  Windows resolves that to `node.exe`, which the script copies into place. If the twelve
+  Windows resolves that to `node.exe`, which the script copies into place when it is missing or
+  older than Node 18. If the twelve
   `playwright*` servers still show as failed after a restart, re-run with `-RegisterServers`:
   it registers user-scope copies with absolute Windows paths (via the `claude` CLI when on
   PATH, otherwise by editing `~\.claude.json` directly with a backup at
   `.claude.json.hr-backup`). Never use `cmd /c npx` — it is unreliable for MCP stdio.
 - Headed browsers are forced through `--config %USERPROFILE%\.hr-pw\hr-mcp-config.json`;
   Windows was observed launching headless without it.
-- There is no Claude in Chrome on Windows, so fixing the Playwright setup is the effective
-  only route to a logged-in QA browser.
+- Claude in Chrome works on Windows too. It drives the operator's own Chrome and needs none of
+  this setup; this script is only for the `playwright*` servers. Which of the two to use is in
+  `${CLAUDE_PLUGIN_ROOT}/docs/browser-login.md`.
 
 ## Prerequisites the script cannot handle
 
@@ -39,9 +41,11 @@ No admin rights are needed for any of the `%USERPROFILE%\.hr-*` installs.
 
 ## Refreshing the login without a terminal
 
-The script drops `HR Browser Login.cmd` on the Desktop. Double-clicking it re-runs the setup:
-the window opens, the operator logs in, the session is saved. Plugin updates can move the
-script's cache path; the launcher is regenerated on the next successful run.
+Normally Claude re-runs the script when the login has expired. An operator who wants to do it
+without Claude or a terminal can ask for a desktop shortcut: run the script once with
+`-DesktopShortcut`. Do not create it unasked. Double-clicking `HR Browser Login.cmd` then opens the
+login window and saves the session. A plugin update can move the script and break the shortcut;
+running with `-DesktopShortcut` again repairs it.
 
 ## Acceptance checks
 
