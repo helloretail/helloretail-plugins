@@ -101,8 +101,8 @@ Call `feeds_create` with:
 - `itemsPath` — path to the repeating product element (e.g. `products>product`)
 - `requestType: PAGE_BASED`
 - `pageBasedConfig` — see pagination defaults below
-- `stopIfFewerThanExpected: false` and `stopIfMoreThanExpected: false` — always, and always
-  sent: both default to `true`. Why is in *Both safety stops are always off* below
+- `stopIfFewerThanExpected` and `stopIfMoreThanExpected` — leave both `true` (the default), except
+  on the platforms listed in *Keep both page-size checks on, except where they are known to fail*
 - `transformationCode` — the transform you wrote
 - `deleteProductsMissingFromFeed` — `true` (the default) for a feed carrying the whole catalogue;
   `false` for one that carries a subset or only enriches existing products, since `true` deletes
@@ -280,21 +280,33 @@ pageBasedConfig: {
   "sizeVariable": "pageSize",
   "sizeValue": 200
 }
-stopIfFewerThanExpected: false
-stopIfMoreThanExpected: false
+stopIfFewerThanExpected: true
+stopIfMoreThanExpected: true
 ```
 
-### Both safety stops are always off
+### Keep both page-size checks on, except where they are known to fail
 
-`feeds_create` turns both on when they are left out, so send both as `false`. Real sources do
-not return exact page sizes:
+`feeds_create` turns both on by default. Leave them on:
 
-- **`stopIfFewerThanExpected: true`** ends the run at the first page that is shorter than
-  `sizeValue` and keeps what it has. One feed asked for 200 products a page got 197 on the
-  first, so 197 of 10194 products became the whole catalogue. With
-  `deleteProductsMissingFromFeed: true` the run then deletes the rest.
-- **`stopIfMoreThanExpected: true`** aborts the run when a page is longer than `sizeValue`,
-  which happens when a source counts master products but returns one item per variant.
+- **`stopIfMoreThanExpected`**: a page with more items than `sizeValue` aborts the run, and
+  nothing is written.
+- **`stopIfFewerThanExpected`**: a page with fewer items than `sizeValue` is treated as the last
+  page. The run ends there and keeps what it has.
+
+Turn one off only for a known problem:
+
+| Platform | Turn off | Why |
+|---|---|---|
+| Viskan | both | Pages sometimes hold too few or too many items. |
+| Magento 2 | `stopIfFewerThanExpected` | Pages come back short in the middle of the catalogue: 197, 196, 200, 199. With the check on, one feed would stop after 197 of 10194 products. |
+| SmartWeb | `stopIfMoreThanExpected` | `length=100` counts master products, but the feed returns one item per variant, so a page can hold 354 items. |
+
+**On any other platform**, compare the item count of the first few pages with `sizeValue` before
+the feed is activated, if you can fetch them. If a page that is not the last one is short, turn
+`stopIfFewerThanExpected` off: otherwise the run ends early, and with
+`deleteProductsMissingFromFeed: true` it deletes every product after that page. If a page is too
+long, first check that the page-size parameter has the right name, and turn
+`stopIfMoreThanExpected` off only if it does. Tell the user which check you turned off and why.
 
 ---
 
