@@ -75,6 +75,30 @@ _.util.swiper_slider("11.2.8", "#slider-{{ key }}", { /* options */ });
 
 The first argument pins the Swiper version (the base ships `"11.2.8"`). Only the first version a page requests is loaded, so every box that can share a page must pin the same one. The root class goes with the version: `swiper` for Swiper 11, `swiper-container` for `"6.5.6"`. The third argument is a standard Swiper config (`loop`, `slidesPerView`, `slidesPerGroup`, `navigation`, `breakpoints`). See [../../cheat-sheets/recoms/general.md](../../cheat-sheets/recoms/general.md#_swiper-version--how-to-upgrade_).
 
+### Fallback: Swiper 6 for older customers
+
+Older customers may still have recommendation boxes on Swiper `"6.5.6"`. Hello Retail loads only the
+first version a page asks for, so a new Swiper 11 box on the same page can end up running on
+Swiper 6, and its products spill out of the slider.
+
+**Before you add a box for an existing customer**, look at the first argument of `swiper_slider` in
+the designs of the boxes that can show on the same pages, cart drawer and upsell boxes included:
+
+- **All on `"11.2.8"`, or no other boxes:** use the template as it is.
+- **Some on `"6.5.6"`:** either move those designs to Swiper 11 too, or use the fallback for the new
+  box. Ask the operator which one.
+
+The fallback is the same template with two changes in `recom.liquid`. Always make both:
+
+| | Default (Swiper 11) | Fallback (Swiper 6) |
+|---|---|---|
+| Root element `#slider-{{ key }}` | `class="swiper"` | `class="swiper-container"` |
+| First argument of `swiper_slider` | `"11.2.8"` | `"6.5.6"` |
+
+On the fallback, add `resizeObserver: true` when the box starts hidden, for example in a cart
+drawer. Mouse-wheel scroll is not available: Hello Retail's Swiper 6 file does not include it.
+Do not use the fallback for a new customer.
+
 ## Editing rules
 
 1. **Keep the slots.** `{{ TILE_BODY }}` and `{{ CUSTOM_STYLING_BLOCK }}` must remain — they're the per-customer anchor points.
@@ -104,6 +128,6 @@ The `recom-developer` skill (`${CLAUDE_PLUGIN_ROOT}/skills/recom-developer/`) au
 ---
 
 ## Timeline
-- 2026-12-30: The slider root class is `swiper`, the class Swiper 11 styles. The old `swiper-container` got no `overflow: hidden`, so slides spilled out of the box.
+- 2026-12-30: The slider root class is `swiper`, the class Swiper 11 styles. The old `swiper-container` got no `overflow: hidden`, so slides spilled out of the box. Added the Swiper 6 fallback for older customers.
 - 2026-11-12: `{{ CUSTOM_STYLING_BLOCK }}` is described as staying empty, in line with the `recom-developer` and `tile-extractor` skills (no tile CSS is written).
 - 2026-06-02: Recoms base templates seeded. `slider/` variant created from the team's canonical recom Liquid + CSS. v0 scope: single slider variant, Liquid + CSS only.

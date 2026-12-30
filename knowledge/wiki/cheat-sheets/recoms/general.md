@@ -61,7 +61,7 @@ _.util.swiper_slider("6.5.6", "#slider-{{ key }}", { /* options */ });
 ```
 
 - The third `options` argument is optional and is a standard Swiper config object (`loop`, `slidesPerView`, `slidesPerGroup`, `spaceBetween`, `navigation`, `breakpoints`, …).
-- **The root class goes with the version.** On `#slider-{{ key }}`: `class="swiper"` for `"11.2.8"`, `class="swiper-container"` for `"6.5.6"`. With the wrong one the box gets no `overflow: hidden` and slides spill out. It can look fine on a page where another box loads the other version's CSS, so change the class and the version together.
+- **The root class goes with the version.** On `#slider-{{ key }}`: `class="swiper"` for `"11.2.8"`, `class="swiper-container"` for `"6.5.6"`. With the wrong one the box gets no `overflow: hidden` and slides spill out. It can look fine on a page where another box loads the other version's CSS, so change the class and the version together. Older customers whose other boxes are on `"6.5.6"`: [Swiper 6 fallback](../../base-templates/recoms/README.md#fallback-swiper-6-for-older-customers).
 - When upgrading across a major version, re-check the Swiper changelog — option names and required markup/CSS can change between majors (e.g. 6 → 11), so verify navigation, pagination, and breakpoint behaviour after bumping.
 
 ---
