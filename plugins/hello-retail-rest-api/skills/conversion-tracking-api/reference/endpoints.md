@@ -98,7 +98,9 @@ bug.
 
 ## Worked examples
 
-Verbatim (credentials/ids as published in Hello Retail's example collection):
+From Hello Retail's example collection (credentials/ids as published), with one correction: the
+second line has quantity 2, so its `lineTotal` is 2 × 699.95 = 1399.90. The copied example
+showed the price of one item, which did not add up to `total`.
 
 **Track conversion by trackingUserId:**
 
@@ -120,7 +122,7 @@ Verbatim (credentials/ids as published in Hello Retail's example collection):
             "productNumber": "14814386717007",
             "url": "https://www.hr-api-test.dk/products/the-complete-snowboard",
             "quantity": 2,
-            "lineTotal": 699.95
+            "lineTotal": 1399.90
         }
     ]
 }
@@ -147,7 +149,7 @@ described above):
             "productNumber": "14814386717007",
             "url": "https://www.hr-api-test.dk/products/the-complete-snowboard",
             "quantity": 2,
-            "lineTotal": 699.95
+            "lineTotal": 1399.90
         }
     ]
 }
