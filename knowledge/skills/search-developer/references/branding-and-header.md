@@ -102,7 +102,7 @@ For a **light-colored header**, keep borders/search-bar in a slightly darker tin
 
 ### Step 3 — Add foreground overrides for dark/colored backgrounds
 
-When the header background is **dark or strongly colored**, the default dark text, icons, and close button become illegible. Append this CSS block to `resultStyles` (before the **TILE FILL** rule) — it is a fixed, targeted set of HR-scoped overrides, not tile styling:
+When the header background is **dark or strongly colored**, the default dark text, icons, and close button become illegible. Set these values on the header elements in `resultStyles`. Where the base already has a rule for the selector, change the value there; the rest goes in the header section, next to the rules for the same element. It is header styling, not tile styling:
 
 ```css
 /* Dark header overrides — search input text/placeholder, icon, and close button on dark/colored bg */
@@ -215,9 +215,9 @@ For a **dark** header, and only when the operator confirmed the `Foreground` pic
 - [ ] `header_border_color` and `search_bar_background_color` updated to a matching subtle tint.
 - [ ] `header_height_px` discussed with operator if the default 150px looks oversized.
 - [ ] Search bar width left at the base 400–440px (no `flex: 1` / `max-width: none` / `width: 100%` on the bar, its form or `#hr-search`).
-- [ ] Dark header foreground overrides block added (if operator opted in and bg is dark/colored).
+- [ ] Dark header foreground values set (if operator opted in and bg is dark/colored).
 - [ ] Mobile overlay: matched with the selector block (no header tokens exist there), margin reset on **both** `hr-nav` rows, and the bar reaches both screen edges at 375px.
-- [ ] The overrides block is placed **before** the TILE FILL rule in `resultStyles`.
+- [ ] The header values sit in the base's own header rules or in the header section, not in a block at the end.
 - [ ] No tile CSS authored — these changes are header-level declarations + HR-overlay-scoped overrides only.
 
 ## Typography — match the site's heading and paragraph fonts (core-intake Q4, opt-in, all variants)
@@ -292,7 +292,7 @@ Mobile (`mobile-overlay`):
 
 ### Step 3 — Rules
 
-- Append the block to `resultStyles` **after** the TILE FILL rule, scoped to `.hr-overlay-search`, higher specificity — the base `32px / 800` heading rule and the `14px` text rule stay byte-identical (foundation rule).
+- The code above lists which elements get which properties. **Change the base rules that already style them** (the `32px / 800` heading rule, the `14px` text rule); add a rule only for an element that has none, in the section it belongs to. A base rule that also styles something outside this list → a separate rule right after it.
 - **Never** touch the tile, the filter chrome (`.aw-*`, `.hr-filter*`), the range slider or the sorting dropdown — they keep base sizes. The search input has its own tokens (`search_bar_font_size`, `search_bar_font_weight`): value edits, and only when the operator explicitly includes the input.
 - **Never load a font.** The overlay renders inside the customer's page, so the site's `@font-face` is already present. If the heading font is loaded only on some templates (compare the category page with the homepage), flag it — the overlay will fall back on pages that don't load it.
 - Write `font-family` as the **full measured stack**, fallbacks included, quoted where the computed value is quoted.
@@ -303,5 +303,5 @@ Mobile (`mobile-overlay`):
 
 - [ ] Q4 asked in round 2 when the card didn't state it; "default" → no block written at all.
 - [ ] Site values measured by computed style on the category page; overlay values measured too; only deltas written; hero-sized `h1` swapped for the `h2` size with the operator told.
-- [ ] One block per variant in scope, appended after TILE FILL, scoped; base heading/text rules untouched; no tile / filter / slider / sorting selector in it; no font loaded.
+- [ ] Values changed in the base heading/text rules, per variant in scope, and no second rule for the same element; no tile / filter / slider / sorting selector in it; no font loaded.
 - [ ] Report lists the measured values and the block; Step 17b re-measured the rendered overlay.

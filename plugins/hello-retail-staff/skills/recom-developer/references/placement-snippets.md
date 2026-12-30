@@ -243,8 +243,9 @@ Reading it:
 Builds the conditional placement selector for a category box (`mcp-flow.md` → *Hiding a category
 recom*) and says whether it matches on this page. Replace the values — `FILTER_SCOPE` only when the
 filter check sits on a different ancestor than the count (`'body'` + `'.page-wrapper'`); leave it
-`null` for the one-scope form. Run it on a category with plenty of products, one with fewer than N,
-and one with a filter applied.
+`null` for the one-scope form. `FILTER_ACTIVE` is `null` when the box is not hidden by filters (the
+standard, with the box above the filters). Run it on a category with plenty of products, one with fewer than N,
+and, with a filter condition, one with a filter applied.
 
 ```js
 ((scope, tile, n, filterActive, anchor, filterScope) => {
@@ -255,7 +256,9 @@ and one with a filter applied.
     .map(el => el.tagName.toLowerCase() + [...el.classList].map(c => '.' + c).join('')) : [];
   // :nth-child counts every child of the grid — count tiles only when anything else sits in it.
   const count = nonTiles.length ? `${tile}:nth-child(${n} of ${tile})` : `${tile}:nth-child(${n})`;
-  const selector = filterScope
+  const selector = !filterActive
+    ? `${scope}:has(${count}) ${anchor}`                                              // count only
+    : filterScope
     ? `${scope}:has(${count}) ${filterScope}:not(:has(${filterActive})) ${anchor}`   // two ancestors
     : `${scope}:has(${count}):not(:has(${filterActive})) ${anchor}`;                 // one scope
   return {
@@ -265,14 +268,15 @@ and one with a filter applied.
     tiles: tiles.length,
     oneGrid: tiles.every(t => t.parentElement === grid),       // false → the tile selector is too broad
     nonTileSiblings: nonTiles,                                  // anything here → the `of` form is used
-    filtersActive: document.querySelectorAll(filterActive).length,
+    filtersActive: filterActive ? document.querySelectorAll(filterActive).length : null,
     selector,                                                   // → recoms_updatePlacement
     matches: document.querySelectorAll(selector).length,       // 1 → the box shows here, 0 → hidden
   };
 })('SCOPE', 'TILE', 12, 'FILTER_ACTIVE', 'ANCHOR', null)
 ```
 
-Expected: `matches: 1` on the big unfiltered category, `0` on the small one, `0` with a filter on.
+Expected: `matches: 1` on the big unfiltered category, `0` on the small one, `0` with a filter on
+(count only: still `1`).
 Anything else → fix the part that's wrong (`tiles` counts the wrong thing, `filtersActive` is not 0
 before filtering) and run it again.
 

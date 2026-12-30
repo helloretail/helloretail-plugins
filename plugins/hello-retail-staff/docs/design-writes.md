@@ -35,8 +35,9 @@ write rules.
    choice is the operator's.
    - *Don't push* ends the build without a write.
    - *Other* carries a change: make it, show the new diff, ask again.
-6. **Write only the fields you changed**, as raw HTML / Liquid / CSS / JS. A field you did not
-   touch is left out of the call so it cannot be clobbered. Never HTML-entity-escape a field:
+6. **Write only the fields you changed**, as raw HTML / Liquid / CSS / JS. For a small change to
+   a Search design, send only the changed part: *Search: send only the part that changed* below.
+   A field you did not touch is left out of the call so it cannot be clobbered. Never HTML-entity-escape a field:
    `&lt;div&gt;` saves without an error and renders as literal text on the storefront.
 7. **Read back.** A successful call proves nothing about what was stored. Re-fetch with the
    `get*` tool, extract the written fields (step 2 applies) and `diff` each against the local
@@ -85,15 +86,44 @@ of this change — a markup field that carries a `<style>` element is never sent
 the plugin ships hooks (the staff plugin, in Claude Code) one denies such an `*_updateDesign`
 call; everywhere else nothing stops the write, so this check is the only guard.
 
+## Search: send only the part that changed
+
+`search_updateDesign` takes `edits`: a list of replacements inside a field. Recommendation and
+Pages designs have no such parameter; there the whole field is sent.
+
+```json
+{
+  "websiteUuid": "<website-uuid>",
+  "key": "<search-key>",
+  "edits": [
+    { "field": "RESULT_STYLES", "oldText": "column-gap: 12px;", "newText": "column-gap: 16px;" }
+  ]
+}
+```
+
+- **Use it when a few places change** in a design that already exists: a selector, a text, a CSS
+  rule. Send the whole field when most of it is new, such as the first build of a design.
+- `field` is `RESULT_TEMPLATE`, `RESULT_STYLES`, `INITIALIZATION_CODE` or `INPUT_TEMPLATE`. A
+  field is either edited or sent whole in one call, never both.
+- **`oldText` must occur exactly once in the field.** Copy it from the untouched file of step 2,
+  with enough text around it to be unique, and check it: `grep -cF '<oldText>' <field file>`
+  prints 1 for a one-line text that occurs on one line. An empty `newText` deletes it.
+- Edits are applied in order, all or none. A refused call has saved nothing: correct the
+  `oldText` against a fresh read and send the same approved change once more.
+- In a field with carriage returns, keep each `oldText` within one line: a multi-line text is sent
+  without them and may not match.
+- Everything else stays the same: the diff, the `Push` answer, the checks on the text you add, and
+  the read-back of the whole field against your local edited copy.
+
 ## Comments, carriage returns and input names
 
-### No explanatory comments
+### Comments only for something out of the ordinary
 
-Do not add explanatory comments to a design field — template, stylesheet or initialization code.
-This is a team rule. There is no build step: what is stored is what ships on every page view. The
-search stylesheet is injected into a `<style>` element verbatim, so CSS comments are not stripped
-either. Newsletter Content designs are the exception: they only feed the image renderer and are never
-seen outside Hello Retail.
+Normal code gets no comment. Something the next reader would otherwise get wrong, such as a workaround
+or a value that looks like a bug, gets one short line, two at most when really necessary. There is no
+build step: what is stored ships on every page view, comments included. Triggered Email designs get
+none. Rules: `${CLAUDE_PLUGIN_ROOT}/docs/wiki/base-templates/foundation-rules.md` → *Comments in
+the code you add*.
 
 ### Carriage returns do not survive a write
 
@@ -136,7 +166,7 @@ grep -nE '\{# \w+ \w*[0-9]' <field file>     # no hit may be a name you added
 - [ ] The `Push` answer came before the write.
 - [ ] Only the changed fields were written, raw, as a draft; nothing was published.
 - [ ] Every CSS change is in the stylesheet field; the markup field has no `<style>` element.
-- [ ] No explanatory comments were added to any field.
+- [ ] Comments were added only for something out of the ordinary, one short line each, two at most.
 - [ ] A field with carriage returns was sent LF-only, read back with them stripped, and the
       operator was warned that the dashboard diff against LIVE shows every line changed.
 - [ ] No new `{# … #}` input variable name contains a digit.

@@ -78,7 +78,7 @@ first; create the folder only if that search comes back empty.
   genuinely can't provide one, proceed **rendered-only** and mark the code pass "Not run".
 - Optionally: a `search-key` — only to narrow the QA to a single config. **Never ask for
   keys**: with the `website-uuid`, discover every config via `search_listConfigs` (each entry
-  carries a stable `key`, a `type` — Full / Instant / Overlay / Other — a `state` LIVE/REVIEW,
+  carries a stable `key`, a `type` — Full / Instant / Overlay / Other — a `state`,
   and a `draft` flag). Desktop and mobile search are **separate configs with separate designs
   and keys** — a full QA covers all non-archived configs, not just one.
 - Optionally: the CSS selector for the search input (e.g. `#search`, `#search_main`,
@@ -156,13 +156,16 @@ flag in the description), the non-archived ones first and the first marked "(Rec
 more than four → the four most likely, the rest named in the chat line before the call.
 
 **`search_listConfigs` shows ONE row per key — it does not prove "no LIVE config exists."** When
-a key has an active REVIEW draft, the tool's single entry reflects the draft's state; the LIVE
-version the draft sits on top of (if one exists) is invisible to this call entirely — you'll
-only ever see `state: REVIEW`, never a second row for the same key. Concluding "there is no LIVE
-config" from this list alone is a real mistake (store-IT, 2026-08-10): the on-site widget showed
-**four** rows (a Live row and a Review row per key), meaning real shoppers were being served a
-published design the whole time. Before stating a key has no LIVE version anywhere in a report,
-confirm it via the widget's actual row count (Step 3), not from `search_listConfigs` alone.
+a key has a draft, its single row shows the draft's state (`REVIEW` or `INTERNAL_REVIEW`), never a
+second row for the LIVE version. The `draft` flag is what tells you: **`draft: true` = a LIVE
+version exists and is what shoppers see**; a draft state with `draft: false` = never published.
+Reading `state` alone and concluding "there is no LIVE config" is a real mistake (store-IT,
+2026-08-10): the on-site widget showed **four** rows (a Live row and a Review row per key), so
+shoppers were being served a published design the whole time. Before a report states that a key has
+no LIVE version, check the `draft` flag **and** the widget's row count (Step 3).
+
+**A draft in `INTERNAL_REVIEW` is hidden from the customer.** Name the state in the report: a draft
+the customer is supposed to approve must be in `REVIEW` first, which a supervisor sets.
 
 Then confirm whether you're QA-ing the **LIVE published design** or a **REVIEW draft** — unless
 the prompt said which: `AskUserQuestion`, header *QA target*, *LIVE published design
@@ -193,9 +196,12 @@ don't have to wait for publish — a REVIEW draft is a valid QA target.
   is unpublished, the widget renders it in your browser session — run the normal rendered pass
   (steps 1–6) against it; the toggle is a session-local preview, not a config change. **Never
   skip the rendered pass, or report it as blocked pending publish, because nothing is LIVE.**
-  When the widget doesn't surface the draft (typically a draft sitting on top of an
-  already-LIVE config — the storefront and widget keep serving the published version), **use
-  the body-level injection harness** (verified on a live onboarding, 2026-07):
+  **A draft on top of a LIVE config** has its own **Review** (or **Internal review**) row in the
+  widget, next to the Live row: switch Show ON for that row and run the normal rendered pass
+  (`../qa-checklists/SKILL.md` Step 3 → *One key, two rows*).
+  **Only when the browser is logged in to Hello Retail and the widget still has no row for the
+  draft**, use the body-level injection harness (verified on a live onboarding, 2026-07), and say
+  so in the report. A logged-out browser is never a reason to use it: log in first.
   1. Take the draft's tile Liquid (from `search_getDesign`) and hand-render it with **real feed
      rows** (`productData_get` on representative products: normal, sale, multi-swatch,
      missing-extras) — this exercises the template's branches with true data.
@@ -357,7 +363,7 @@ Load and walk the exhaustive catalogues, item by item, with the shared verdicts:
 - `../qa-checklists/references/known-template-issues.md` — the standing template-level defects
   (every run; verdicts feed the report's "Known template issues" NOTE section)
 
-Items tagged **OPERATOR** (Supervisor hygiene, dashboard boosts/analytics) are never attempted —
+Items tagged **OPERATOR** (Supervisor hygiene) are never attempted —
 never open the my.helloretail.com dashboard or Supervisor UI in the browser to check them (both
 are off-limits to automation); they go to the operator manual list in the report. Items tagged
 **MCP-verifiable** run when coordinates are available.
@@ -692,6 +698,11 @@ These are the most important checks — get these right.
       keystroke(s) (real 2026-07 case: "planteringslåda" became "ringslåda" — wrong results,
       no visible error; fix before publish). In a 2026-10 15-storefront run, (c) sent the
       reopened query to the hidden header field on several domains.
+      **Letters missing? Repeat it at human speed before grading:** load the page once before, click
+      the field, wait 1 second, then type with about 150 ms between the keys. Playwright starts typing
+      milliseconds after the click, before Hello Retail has started, which no shopper does. Still
+      missing at human speed → grade as above. Missing only at automation speed → **Low**, written as
+      "only at automation speed", and ask the operator before anyone builds a fix.
 
 ### Initial State (before typing)
 
@@ -932,19 +943,27 @@ These are the most important checks — get these right.
       (`../qa-checklists/references/setup-and-data.md` → Tracking); otherwise one line
       "N/A — not part of this onboarding", never a FAIL
 
-### Dashboard — OPERATOR (manual)
+### Engine settings — read via MCP (requires website-uuid)
 
-These cannot be verified via automation — never open the my.helloretail.com dashboard in the
-browser to check them (off-limits to browser automation). They go on the operator manual list.
+Never open the my.helloretail.com dashboard for these (off-limits to browser automation); the
+tools return the same settings. `search_listProductEngines` first: find the engine that serves the
+configs in scope (`usedByConfigKeys`), then read that engine id. How to grade a value that differs
+from the usual one: `../qa-checklists/references/search.md` → Dashboard (WARN with the actual
+value unless the card explains it). No `website-uuid` → operator manual list.
 
-- [ ] **Personalized boosts**: `product.hierarchies` = `2`, `product.brand` = `2`
-- [ ] **Search Priority**: `hierarchies` field = `1`
-- [ ] **OOS handling**: negative boost for `inStock = false` set to `-1` or `-2`
-- [ ] **Redirects**: any configured redirects work correctly (test the exact trigger phrase)
+- [ ] **Personalized boosts** (`search_getPersonalization`): `product.hierarchy` = `2`,
+      `product.brand` = `2`
+- [ ] **Search Priority** (`search_getProductEngine`): `hierarchies` = `1` in `fields` of each
+      search step
+- [ ] **OOS handling** — when `showOutOfStock` is on: `search_getProductEngineBoosts` has a negative
+      boost for `inStock` = `false`, `-1` or `-2`. Off → N/A, unless the card wants them shown
+- [ ] **Redirects** (`search_listRedirects`, state LIVE): test each one on the site with its exact
+      search word and Enter. None configured → N/A
 
 ### Supervisor — OPERATOR (manual; MCP supports naming/duplicate detection)
 
-- [ ] No duplicate search engines for this domain (`search_listConfigs` can hint at duplicates)
+- [ ] No duplicate search engines for this domain (`search_listProductEngines`; an engine with no
+      `usedByConfigKeys` is a leftover)
 - [ ] Old / inactive search designs archived (`search_listConfigs` detects; archiving = operator fix)
 
 ### Code QA — read from `search_getDesign` (requires website-uuid; run once per config in scope)
@@ -966,7 +985,7 @@ Checks against `resultTemplate` / `resultStyles` / `initializationCode` that the
 - [ ] **Liquid formatting** — every Liquid block tag between HTML elements (`if` / `elsif` / `else` / `endif` / `unless` / `for` / `continue`) on its own line with its body indented, conditions inside attributes inline, and no `</img>` anywhere, the banner branch included. Code hygiene, not a rendering defect: record it as NOTE, list the offending lines, and never grade it FAIL. → `../tile-extractor/references/liquid-rules.md` → Formatting
 - [ ] **Price format — compare against the customer's own output, not the locale.** A Swedish store rendering `1,180.00 SEK` (comma thousands, period decimals) may be exactly what its native tiles do; "correcting" it to `1 180,00 kr` then breaks parity. Always diff against a native tile on the same page before flagging a separator or currency-suffix difference. **But parity on your sample is not a clean bill of health for the code** — this rule justifies *not flagging a difference*, never *declaring the emit site correct*. Read how the suffix is emitted: unconditional (`{{ product.price | price }}<span>,-</span>`) breaks the moment a price carries decimals, and passes every whole-unit fixture on the way there. Check it on the `<ins>` and `<del>` branches separately, and against the decimals/øre fixture — a rendered PASS here plus an unconditional emit is a **FAIL**, not a code-hygiene note.
 - [ ] **No tile CSS** — the only emitted CSS is the TILE FILL rule, plus header-match overrides if applicable; an older design's `CUSTOM_STYLING_BLOCK` token, where one exists, is empty.
-- [ ] **Base foundation intact — the base CSS/Liquid/JS was extended, not rewritten.** Diff `resultStyles` against the pristine design: for every variant that is the design `search_createConfig` attaches (`desktopDesign` `OVERLAY` / `EMBEDDED` for desktop) — fetch it once from a throwaway config on the team's internal test website (never on the customer's: no MCP tool deletes a config); when no pristine copy is reachable, the canary grep below is the check. Every base rule should still be there, with per-customer work appended as overrides and only the sanctioned deviations removed (reset block, `text-align: center` on `.hr-search-overlay-product`, gutter padding). **Chrome CSS is the canary** — grep the design for the filter/sorting/header selectors (`.hr-filter__single-wrapper`, `.hr-filter-dropdown-content`, `.hr-selected-filter-count`, `.hr-filter-list`, `.hr-clear-filters`, `.hr-range-slider` / `.aw-range-slider`, `.hr-sorting-tag-list`, `.hr-results` header, `.hr-content .hr-title`, `.hr-close`); a rewritten stylesheet loses these while the tile still looks fine. Same check on `resultTemplate` (chrome blocks outside the tile slot) and `initializationCode` (base scaffold functions). Missing base chrome → **FAIL**, with the missing selectors listed. → `${CLAUDE_PLUGIN_ROOT}/docs/wiki/base-templates/foundation-rules.md`
+- [ ] **Base foundation intact — the base CSS/Liquid/JS was extended, not rewritten.** Diff `resultStyles` against the pristine design: for every variant that is the design `search_createConfig` attaches (`desktopDesign` `OVERLAY` / `EMBEDDED` for desktop) — fetch it once from a throwaway config on the team's internal test website (never on the customer's: no MCP tool deletes a config); when no pristine copy is reachable, the canary grep below is the check. Every base rule should still be there. Changed values inside a base rule are how we style a design, never a finding; only the sanctioned deviations may be removed (reset block, `text-align: center` on `.hr-search-overlay-product`, gutter padding). **Chrome CSS is the canary** — grep the design for the filter/sorting/header selectors (`.hr-filter__single-wrapper`, `.hr-filter-dropdown-content`, `.hr-selected-filter-count`, `.hr-filter-list`, `.hr-clear-filters`, `.hr-range-slider` / `.aw-range-slider`, `.hr-sorting-tag-list`, `.hr-results` header, `.hr-content .hr-title`, `.hr-close`); a rewritten stylesheet loses these while the tile still looks fine. Same check on `resultTemplate` (chrome blocks outside the tile slot) and `initializationCode` (base scaffold functions). Missing base chrome → **FAIL**, with the missing selectors listed. → `${CLAUDE_PLUGIN_ROOT}/docs/wiki/base-templates/foundation-rules.md`
 
 ---
 

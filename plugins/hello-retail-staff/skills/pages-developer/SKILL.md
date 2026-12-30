@@ -126,7 +126,7 @@ hierarchies use the `$`-separated encoding (`kids$shoes` = Kids > Shoes).
    the name, a Pages design only exists in Pages).
 2. **Read it ONCE.** `pages_getDesign` — the fetched design IS the foundation.
    **Extend, never rewrite the foundation:** chrome, CSS, and JS outside the slots you
-   are sanctioned to touch must survive byte-identical. Learn the template's variable
+   are sanctioned to touch stay as they are, except CSS values the request needs changed. Learn the template's variable
    model (product loop, page/filter objects) from the fetched template itself — Pages
    templates are not guaranteed to share the search/recom shells' variables, so never
    assume a binding you haven't seen in THIS design.
@@ -163,7 +163,7 @@ hierarchies use the `$`-separated encoding (`kids$shoes` = Kids > Shoes).
    recom-tile reuse check and its `Tile source` question, what to do with each section it
    returns (FIDELITY, PARENT HOOKS, BINDINGS, PARITY TABLE, MISSING DATA, OPEN QUESTIONS), and
    what the shell never does. For Pages: container hooks go to step 4, cell-level hooks onto the
-   design's own product wrapper (scope classes only), and TEXT INPUTS is `none` — fixed texts
+   design's own product wrapper (scope classes only), and TEXT LABELS is `none` — fixed texts
    are copied as they are. Splice the
    converted tile into the per-product slot of `templateHtml` only; keep the design's
    own product-loop wrapper element the way recom keeps `.hr-product` — that wrapper is the cell,
@@ -356,7 +356,8 @@ hierarchies use the `$`-separated encoding (`kids$shoes` = Kids > Shoes).
    set). Every filter/sorting entry maps a REAL field — verify with
    `dataFields_getProductFields` / `dataFields_getContentFields` first; pick the
    filter type (LIST/OBJECT/BOOLEAN/RANGE) from the field's shape, per the live tool
-   schema. Hide irrelevant filters
+   schema. Sorting by name (A–Z) uses `extraData.sortByTitle`, never `title`, which cannot be
+   indexed; not in the feed yet → it has to be added there first (`feed-setup`). Hide irrelevant filters
    (`${CLAUDE_PLUGIN_ROOT}/docs/wiki/cheat-sheets/pages/general.md` has the field-proven snippet), and
    structure `extraDataList` values per the same cheat sheet's `data-filters` note.
 
@@ -530,8 +531,8 @@ bootstrap) are in `${CLAUDE_PLUGIN_ROOT}/docs/wiki/cheat-sheets/pages/general.md
 ## Hard rules recap
 
 - Draft-only; publishing is a human dashboard step. Never publish/archive/delete.
-- Extend, never rewrite: foundation survives byte-identical outside sanctioned edits.
-- No explanatory comments in design fields; explain the change to the operator in the diff or PR summary instead.
+- Extend, never rewrite: outside the sanctioned edits only the CSS values the request needs change.
+- Comments in design fields only for something out of the ordinary: one short line, two at most.
   `${CLAUDE_PLUGIN_ROOT}/docs/wiki/base-templates/foundation-rules.md` → *Comments in the code you add*.
 - No write without the operator's go-ahead: a diff of the changed regions before every
   `pages_updateDesign`, current → new before every facet, config or indexing write, then the

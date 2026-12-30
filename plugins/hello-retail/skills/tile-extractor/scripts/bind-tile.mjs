@@ -14,8 +14,8 @@
  *                     [CLASS:sale:8]        a class token present only in one state
  *                     [TRACKING]            the trackClick argument on the add-to-cart control
  *                                           (auto-bound to {{ product.trackingCode }})
- *                     [INPUT:add_to_cart_label]  a fixed text turned into a recom dashboard input
- *                                           (auto-bound to {% input add_to_cart_label %})
+ *                     [INPUT:add_to_cart_label]  a fixed text of a recom in several languages
+ *                                           (auto-bound to {{ add_to_cart_label }})
  *                     <!--HR-IF:BRANCH:sale:7--> … <!--HR-ENDIF:BRANCH:sale:7-->
  *                                           an element present only in one state (or missing in one)
  *   bindings.json   the BINDINGS table the model filled:
@@ -195,8 +195,8 @@ const branches = bindings.branches || {};
 const rootResult = applyRootEdits(skeleton, bindings.root || {});
 let out = rootResult.html;
 
-// 2. Auto-bound tokens: the tracking call and recom text inputs need no table line unless overridden.
-out = out.replace(/\[INPUT:([^\]]+)\]/g, (m, name) => (spots[`INPUT:${name}`] !== undefined ? m : `{% input ${name} %}`));
+// 2. Auto-bound tokens: the tracking call and recom text labels need no table line unless overridden.
+out = out.replace(/\[INPUT:([^\]]+)\]/g, (m, name) => (spots[`INPUT:${name}`] !== undefined ? m : `{{ ${name} }}`));
 if (spots.TRACKING === undefined) out = out.split("[TRACKING]").join("{{ product.trackingCode }}");
 
 //    Spots and class tokens: plain token replacement, every occurrence.

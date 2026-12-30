@@ -355,10 +355,10 @@ additions the rules require, so that nothing is ever added to the copy by hand:
 - `ATC_SELECTOR` — the add-to-cart control inside the tile (`""` when the tile has none). The
   snippet puts the Output Rule 11 tracking call on it, prepended to any existing `onclick`, as a
   `[TRACKING]` token the script binds to `{{ product.trackingCode }}` on its own.
-- `FIXED_TEXTS` — `target = recom` only: the fixed texts that become dashboard inputs (Output
-  Rule 16), as `{ add_to_cart_label: "Læg i kurv", sold_out_label: "Udsolgt" }`. Each exact text
-  node becomes `[INPUT:name]`, which the script binds to `{% input name %}`; list the same names
-  under TEXT INPUTS. Leave it `{}` for Search and Pages.
+- `FIXED_TEXTS` — only for a recom design in several languages: the fixed texts that become label
+  variables (Output Rule 16), as `{ add_to_cart_label: "Læg i kurv", sold_out_label: "Udsolgt" }`. Each exact text
+  node becomes `[INPUT:name]`, which the script binds to `{{ name }}`; list the same names
+  under TEXT LABELS. Leave it `{}` in all other cases: the words stay in the markup.
 
 ```javascript
 (() => {
@@ -525,7 +525,7 @@ Save the whole result as `diff.json` in the scratch folder (the fidelity check r
   toggles at random). Texts inside an inserted branch (a badge's "-20 %", a "Sold out" label) come
   out as `TEXT` rows of their own, carrying the state specimen's value: bind a computed one to its
   expression (`{{ product.oldPrice | minus: product.price | times: 100 | divided_by: product.oldPrice | round }}`)
-  and a fixed label to the literal text itself (or list it in `FIXED_TEXTS` for recom).
+  and a fixed label to the literal text itself (or list it in `FIXED_TEXTS` for a recom in several languages).
 - Save the filled table as `bindings.json` (shape in `scripts/bind-tile.mjs`) and run the script
   (workflow step 8). It substitutes, refuses to write a template while any token or marker is
   unbound, and refuses when the element sequence changed — the two ways a hand edit would show.
@@ -594,7 +594,7 @@ the candidate scan returns `products` (or another list class) and the rules that
 padding, shadow, background and typography all contain `ul.` or `> li`. Then run
 `scripts/rescope-archive-css.js` on category pages that between them show every tile state, and
 report its block under SHELL CSS NOTES as `archive-scoped: <n> rules (rescope-archive-css.js on
-<pages>)` with the CSS in a fenced block — the shell appends it after its TILE FILL rule. These are
+<pages>)` with the CSS in a fenced block — the shell adds it next to its TILE FILL rule. These are
 the theme's own rules, rescoped, never a reconstruction from computed styles. Rules scoped to Hello
 Retail's own boxes (`#slider-…`, `.aw-…`) are never part of it: they are our copy, not the theme's.
 
