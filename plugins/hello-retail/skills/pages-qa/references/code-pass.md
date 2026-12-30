@@ -23,10 +23,17 @@ A design is tens of KB and spills to a file. Save each field to its own file and
 read the whole design:
 
 ```bash
-jq -r .templateHtml <spilled> > pages.liquid
-jq -r .templateJs   <spilled> > pages.js
-jq -r .templateCss  <spilled> > pages.css
+node -e '
+const fs = require("fs"), d = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
+fs.writeFileSync("pages.liquid", d.templateHtml);
+fs.writeFileSync("pages.js", d.templateJs);
+fs.writeFileSync("pages.css", d.templateCss);
+' <spilled>
+wc -c pages.liquid pages.js pages.css
 ```
+
+A file of 0 bytes means the read failed, not that the design is clean: every search below would then
+find nothing and look like a PASS. Fix the read first.
 
 **Which version did you read?** The tools return the draft when there is one. A config in `DRAFT`
 with `liveVersionExists: true` means visitors still get the earlier version, so say in the report
