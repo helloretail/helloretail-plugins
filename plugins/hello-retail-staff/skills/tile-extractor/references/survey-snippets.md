@@ -594,7 +594,7 @@ the candidate scan returns `products` (or another list class) and the rules that
 padding, shadow, background and typography all contain `ul.` or `> li`. Then run
 `scripts/rescope-archive-css.js` on category pages that between them show every tile state, and
 report its block under SHELL CSS NOTES as `archive-scoped: <n> rules (rescope-archive-css.js on
-<pages>)` with the CSS in a fenced block — the shell appends it after its TILE FILL rule. These are
+<pages>)` with the CSS in a fenced block — the shell adds it next to its TILE FILL rule. These are
 the theme's own rules, rescoped, never a reconstruction from computed styles. Rules scoped to Hello
 Retail's own boxes (`#slider-…`, `.aw-…`) are never part of it: they are our copy, not the theme's.
 

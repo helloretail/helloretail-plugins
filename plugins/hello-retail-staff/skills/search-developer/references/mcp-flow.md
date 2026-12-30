@@ -25,7 +25,7 @@ This is the **only** flow this skill uses. It needs a `website-uuid` — given b
 | MCP field | This skill's file | Notes |
 |---|---|---|
 | `resultTemplate` | `search.liquid` | HTML/Liquid results. Holds the product loop whose non-banner default tile the tile skill's body replaces (no placeholder marks the spot: the slot is the `{% else %}` branch of the banner check, and `scripts/splice-tile.mjs` finds it) + the shell. |
-| `resultStyles` | `search.css` | Write no tile CSS (there is no CSS slot); only the TILE FILL rule (and header-match overrides, if opted in) is appended. |
+| `resultStyles` | `search.css` | Write no tile CSS (there is no CSS slot); only the TILE FILL rule (and header-match values, if opted in) is added. |
 | `initializationCode` | `search.js` | `trigger_selector` + add-to-cart wiring. |
 | `inputTemplate` | **not produced by this skill** | We wire a `trigger_selector` to the customer's own input. Leave `inputTemplate` out of the update unless the operator explicitly asks for it. |
 

@@ -102,7 +102,7 @@ The filter bar is **base chrome**, split across two sources. Understanding the s
 
 **Consequences for a build:**
 
-- **Never delete or rewrite these rules.** If a customer wants a different filter look, append an override with higher specificity — and if it can't be reached additively, ask the operator first.
+- **Never delete or rewrite these rules.** If a customer wants a different filter look, change the values in the rule that styles that part — and if that isn't enough, ask the operator first.
 - **Configure filters before you QA the design.** With no filters configured (or none returned for the query), `captured_filters` renders nothing, so a broken filter bar looks identical to a working one. Set the default filters (Step 13b) first, then run a real query, open a dropdown, select a value, drag the price slider, and switch sorting.
 - **The overlay reset-block removal touches this too** — the reset was also normalizing HR's own `<ul>`/`<p>` chrome, so re-check the filter bar after removing it (`references/shell-structure.md`).
 

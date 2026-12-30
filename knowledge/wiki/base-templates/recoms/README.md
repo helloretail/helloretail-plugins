@@ -9,7 +9,7 @@ Canonical starting files for a Hello Retail **Recommendations** design. One set 
 
 These are the source-of-truth Liquid + CSS the team copies into a per-customer recom design in the HR dashboard, then customizes via the two slots.
 
-> ⚠️ **Extend, never rewrite.** The scaffold (swiper markup + init, `recom.css`, the banner branch) is not reworked per customer — override with higher specificity and ask the operator before altering the foundation: [foundation-rules.md](../foundation-rules.md).
+> ⚠️ **Extend, never rewrite.** The scaffold (swiper markup + init, `recom.css`, the banner branch) is not reworked per customer — change the value in the rule that styles the element, or add a rule in its section and ask the operator before altering the foundation: [foundation-rules.md](../foundation-rules.md).
 
 ## Variants
 

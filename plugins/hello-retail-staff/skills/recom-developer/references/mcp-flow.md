@@ -75,8 +75,9 @@ A design renders nothing until its **box** attaches somewhere. Placement has thr
 ## Hiding a category recom — too few products, or a filter / sort active
 
 A recurring ask for **category recom boxes only** (never front-page / PDP / cart boxes), on every
-platform: don't show the recom on a category with fewer than **N** products (8 and 12 are common),
-and don't show it while a filter — and, when asked, a non-default sort — is active. Asked in
+platform: don't show the recom on a category with fewer than **N** products (8 and 12 are common).
+**The filter condition is only for a box below the filters**, or when the operator asks for it: the
+standard spot is above the filters, where the box stays visible while a shopper filters. Asked in
 `box-setup.md` → step 3; checked with *Check the hide conditions* in `placement-snippets.md`.
 
 **The team's way: conditions in the placement selector.** The box's selector gets conditions in
@@ -88,7 +89,7 @@ the theme's own selectors substituted in:
 <page scope>:has(<tile>:nth-child(<N>)):not(:has(<filter active>)) <anchor>
 ```
 
-The two conditions can also sit on **two different ancestors** — the count on one that holds the
+Without a filter condition, leave out the `:not(:has(…))` part. The two conditions can also sit on **two different ancestors** — the count on one that holds the
 grid, the filter check on one between it and the anchor:
 
 ```
@@ -125,9 +126,9 @@ Two real shapes (class names generic, box key replaced):
 - `:has()`, `:not()` and `:nth-child(… of …)` need ~2023+ browsers. The whole selector stays under
   2000 characters.
 
-**Two preconditions — check both before writing it:**
+**Two preconditions — check them before writing it:**
 
-1. **Filtering reloads the page.** The selector is evaluated when the page loads (`NORMAL`); a theme
+1. **With a filter condition: filtering reloads the page.** The selector is evaluated when the page loads (`NORMAL`); a theme
    that filters without a reload leaves an already-inserted box in place. *Check the hide
    conditions* includes the reload test.
 2. **The tiles and the filter state are in the page when HR places the box** — server-rendered is
@@ -147,8 +148,8 @@ client-side), and it needs a **page-specific design** — if the box shares its 
 pages, `recoms_copyDesign` a dedicated one first; never put a page-specific guard in a shared design.
 
 **Verify on live categories via the staff widget**, whichever route: a category with at least N
-products → box shows; one with fewer → gone; filter applied → gone; sort applied → gone (when
-included) — with no empty gap left behind. The box only serves where its own strategy can return
+products → box shows; one with fewer → gone; filter or sort applied → gone when that condition is
+included, otherwise still there — with no empty gap left behind. The box only serves where its own strategy can return
 products, so test on a category where it actually renders.
 
 ## Reading, the spilled payload and write governance

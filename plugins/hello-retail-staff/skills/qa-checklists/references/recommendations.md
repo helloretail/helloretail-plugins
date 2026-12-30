@@ -101,7 +101,7 @@ The recom box around the product tile. For tile-level items (price, labels, CTA,
 
 ### Product recom
 
-- [ ] The 'Alternatives' recom has the lowest **load order** — i.e. it receives the **first batch of products**, NOT necessarily the top position on the PDP *(MCP: `priority` in `recoms_getGeneralSettings`, 1 loads first; how to grade it, ties and Retargeted boxes included: `../../recom-qa/SKILL.md` → Per-Recom-Type Checks → Load order. Load order controls product allocation, not placement: the rendered top-to-bottom order is a separate, customer-owned design decision — grade it only against the ClickUp card/Figma, and never read visual order as evidence about load order; a rendered-order "load order" finding was retired 2026-08-19)*
+- [ ] The 'Alternatives' recom has the lowest **load order**, or the second lowest when the page has a Retargeted box (that one loads first) — i.e. it receives the **first batch of products**, NOT necessarily the top position on the PDP *(MCP: `priority` in `recoms_getGeneralSettings`, 1 loads first; how to grade it, ties and Retargeted boxes included: `../../recom-qa/SKILL.md` → Per-Recom-Type Checks → Load order. Load order controls product allocation, not placement: the rendered top-to-bottom order is a separate, customer-owned design decision — grade it only against the ClickUp card/Figma, and never read visual order as evidence about load order; a rendered-order "load order" finding was retired 2026-08-19)*
 
 ### Category recom
 
@@ -111,12 +111,12 @@ The recom box around the product tile. For tile-level items (price, labels, CTA,
 - [ ] Design breaks when new products load in (e.g. shows products vertically)
 - [ ] Dynamic headline: fetch the correct pageTitle
 - [ ] Dynamic headline: shows the whole breadcrumb instead of only the page title
-- [ ] Placement off (e.g. move above the filters/sorting options on the page)
+- [ ] Placement off: the standard spot is above the filters/sorting options, below the category title
 - [ ] Only show on the "right levels" (where the customer shows product tiles)
-- [ ] Only show where the customer shows more than 12 products
+- [ ] Only show where the customer shows more than 12 products (unless another number, or no limit, was agreed)
 - [ ] Only shows a few products (even if there are 50+ products to choose from)
 - [ ] Show products from the specific category (hierarchies)
-- [ ] Remove our recom when the customer's own category filters are used
+- [ ] Remove our recom when the customer's own category filters are used — only when the recom sits below the filters or the card asks for it
 
 ### Upsell recom
 

@@ -28,7 +28,7 @@ list, the shop's own slider — never from guesswork. The rounds:
 |---|---|---|
 | **A** — the set | Which recoms, on which pages (step 2) | the page types; the card's text and the step 1 boxes in the descriptions |
 | **B** — per box: where | Placement (step 3) | the page's *Section map* — its likely spots, plus "the customer places the div" |
-| **C** — per box: the spot | Confirm the previewed spot; category box: hide below N, hide while filtered / sorted (step 3) | fixed |
+| **C** — per box: the spot | Confirm the previewed spot; category box: hide below N; hide while filtered only when it sits below the filters (step 3) | fixed |
 | **D** — per box: what | Algorithm (step 4; `algorithm-intake.md` §1) | `recoms_listBestPracticeAlgorithms` for the page type |
 | **E** — per box: left open | Fallback, stock, exclusions, price — only the ones the words left open (`algorithm-intake.md` §3) | fixed |
 | **F** — per box: the rest | Read-back yes / no (`algorithm-intake.md` §4); cart / upsell: free-shipping offer; product count; load order when the page holds more than one recom (step 4) | the slider survey, the shop's section heading |
@@ -84,12 +84,17 @@ it; the cart after adding that product — and run *Section map* (`placement-sni
 one call, header *Placement*: *"Where should the \<page\> recom go?"* The options are the two or
 three spots where a recom usually sits on that page type (PDP: below the product details or the
 shop's own related-products slider; front page: below the hero or the featured products;
-category: below the grid; cart: below the cart lines), each named by the section and the side —
+category: above the filters, see below; cart: below the cart lines), each named by the section and the side —
 *After "You may also like"*, *Before the newsletter block* — with the section's position in the
 description ("section 4 of 9"); the one that matches the shop's own related-products slider, or
 the card's text, goes first as "(Recommended)". The last option is always *The customer places
 the div*. *Other* takes a CSS selector, another section, or a different page URL. No usable
 section map (a one-block page, a cart drawer) → ask in prose for a selector or a section name.
+
+**Category page: recommend the spot above the filters and sorting**, below the category's title and
+intro text. A recom usually cannot follow the filters the shopper picks, so it belongs outside the
+filtered product list. Filters in a side column → above the whole block that holds the column and the
+grid. The box does not need to be hidden while a filter is on.
 
 Resolve the answer on the live page — the snippets are in `placement-snippets.md`:
 
@@ -122,7 +127,7 @@ Then settle the rest of the placement from the same answer:
   token, and doesn't sit in a hidden container. Otherwise it is **temporary**: it goes in the
   hand-off with "move to the `#hr-recom-<key>` div once the customer places it".
 
-**Round C — confirm the spot, and for a category box the hide conditions.** Run *Preview the
+**Round C — confirm the spot, and for a category box the hide condition.** Run *Preview the
 spot* (a dashed marker, in your browser only — a reload removes it), screenshot it into
 `QA/screenshots/`, and ask in one call:
 
@@ -130,16 +135,17 @@ spot* (a dashed marker, in your browser only — a reload removes it), screensho
    (*Other* says where).
 2. Category box only, header *Hide small*: *"Hide this recom on categories with few products?"*
    — *Don't hide* / *Hide below 8 products* / *Hide below 12 products* (*Other* = another number).
-3. Category box only, header *Hide filter*: *"Hide it while a filter or sort is active?"* —
-   *No* / *While a filter is active* / *While a filter or a non-default sort is active*.
+3. Only for a category box placed **below** the filters, header *Hide filter*: *"Hide it while a
+   filter or sort is active?"* — *While a filter is active* "(Recommended)" / *While a filter or a
+   non-default sort is active* / *No*. Above the filters → don't ask, don't hide.
 
 "Move it" → resolve again, preview again, ask question 1 again on its own. Several boxes on one
 page: when the later one is placed, preview them together, so their order is visible.
 
 On a hide answer, find on the live category the product tile, the page scope and the "filter
 active" signal, build the conditions into the placement selector, and run *Check the hide
-conditions* (`placement-snippets.md`) on a big category, a small one and a filtered one before it
-goes into the plan. The pattern, the preconditions and the fallback for themes that filter without
+conditions* (`placement-snippets.md`) on a big category, a small one and, with a filter condition, a
+filtered one before it goes into the plan. The pattern, the preconditions and the fallback for themes that filter without
 a reload are in `mcp-flow.md` → *Hiding a category recom*.
 
 ## 4. Ask: what each recom shows (rounds D–F)
@@ -194,9 +200,14 @@ its default (step 6 → `priority`).
        boxes take them. **Another Retargeted box already on the page** → say so in the question:
        both compete for the same products and whichever loads first takes them; offer *Load after
        \<other box\> — priority \<its value + 1\>*.
+     - **Alternatives box** → *Priority 1* "(Recommended)" when the page has no Retargeted box,
+       *Priority 2* "(Recommended)" when it has one.
+     - **A new Retargeted box on a page where Alternatives has 1** → Alternatives has to move to 2.
+       Say so in the question and put that change in the plan table, so the operator approves both.
      - **Any other box** → the free priority after the page's existing boxes (the team's usual 4 or
        5 when free) "(Recommended)", and one before them.
-     - Never recommend a value another box on the page already has. An existing tie between other
+     - Special cases on the card or from the operator win over these defaults.
+     - Never recommend a value another box on the page already has. Any other existing tie between other
        boxes is reported in the plan table and the hand-off as an operator item — the skill does
        not change those boxes unless asked.
 - **Arrows — from the same survey.** Keep the `prev` / `next` it reports for the design step
@@ -285,8 +296,7 @@ How:
 Write what step 3 resolved: `selector`, `insertMode`, `selectorMode` (an existing box: read
 `recoms_getPlacement` first). The customer div needs no write — it is the default. After the
 write, reload the page with a fresh cache-busting param and check the box attaches at the
-previewed spot. The rest is in `mcp-flow.md` → *Box placement*, including the two ways to hide a
-category box while a filter or sort is active (ask the operator which one).
+previewed spot. The rest is in `mcp-flow.md` → *Box placement*.
 
 ## 10. Design assignment — `recoms_updateSelectedDesign`
 

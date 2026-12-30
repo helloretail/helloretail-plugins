@@ -951,8 +951,9 @@ scripts), then judge the differences it lists.
 
 **Product page (PDP / "Alternatives"):**
 
-- [ ] **Load order** — the 'Alternatives' recom should have the **lowest load order**, meaning
-      it receives the **first batch of products** from the engine. **Load order controls product
+- [ ] **Load order** — a Retargeted box loads first (1). The 'Alternatives' box loads first when the
+      page has no Retargeted box, and second (2) when it has one. Loading first means getting the
+      **first batch of products** from the engine. **Load order controls product
       allocation, NOT visual position** — which box sits higher on the PDP says nothing about it
       in either direction, so never report rendered stacking as a load-order defect (real
       retired finding, 2026-08-19: "Purchased together renders above Alternatives" was graded a
@@ -960,14 +961,14 @@ scripts), then judge the differences it lists.
       `recoms_getGeneralSettings`, one call per box; 1 loads first, 10 last. It is not in the
       template and not in `recoms_list`. Put every box on the page with its value in the report,
       then grade:
-      - Alternatives has the lowest value on the PDP → PASS.
+      - Retargeted (first step `RETARGETED` in `recoms_getAlgorithm`) has the lowest value and
+        Alternatives the next one, or Alternatives the lowest without a Retargeted box → PASS. The
+        order counts, not the exact numbers.
+      - The card or the operator asked for another order → PASS (by spec).
       - Two boxes on the page share a value → **WARN**: they load in no fixed order, so the
         products in each can change from visit to visit.
-      - A box other than a Retargeted one has a lower value than Alternatives, and the card does
-        not explain it → **WARN** with both values.
-      - Only a **Retargeted** box (first step `RETARGETED` in `recoms_getAlgorithm`) comes before
-        Alternatives → **NOTE** and a question for the operator, not a defect: the wiki advises
-        load order 1 for Retargeted boxes.
+      - Any other order → **WARN** with the values: Alternatives before Retargeted, or another box
+        before either of them.
       - No `website-uuid` → operator manual list.
 - [ ] **Visual box order on the PDP** — a separate, customer-owned decision: "Alternatives
       above the others" is HR's recommendation, not a rule. Grade the top-to-bottom order only
@@ -979,25 +980,25 @@ scripts), then judge the differences it lists.
 
 **Category recom:**
 
-- [ ] **Placement relative to the category's own content** — the accepted convention is above
-      the product grid but **below** the category's own H1/title and filter/sort row. A recom
-      that displaces the category title, breadcrumb, or product count downward is **WARN +
-      operator confirm** against the ClickUp card — never a unilateral PASS or FAIL (two
-      2026-07-31 runs graded the same rendering opposite ways). Say precisely what the box
-      sits above/below so the operator can rule on intent. **"Above the product grid" is not
-      the same claim as "below the filter/sort row" — measure both separately with
-      `getBoundingClientRect().top` on the H1, the filter/sort row, and the recom box, don't
-      eyeball just the grid.** A store-IT recom-qa run (2026-08-10) graded this PASS from
-      "renders above the product grid" alone; a separately-supplied report actually measured
-      all three positions (H1 593 < recom 853 < sort/grid row 1440) and correctly flagged it
-      WARN — the box sits above the grid **and** above the filter/sort row, which is the
-      condition this item exists to catch.
+- [ ] **Placement relative to the category's own content** — the standard spot is **above the
+      filter/sort row** and below the category's own title: the recom usually cannot follow the
+      shopper's filters, so it sits outside the filtered list. Measure it with
+      `getBoundingClientRect().top` on the H1, the filter/sort row, the grid and the recom box; don't
+      judge by eye. Filters in a side column → the box sits above the block that holds the column and
+      the grid.
+      - Title < recom < filters → PASS.
+      - Another spot that the card or the operator asked for → PASS (by spec).
+      - Between the filters and the grid, below the grid, or above the title or breadcrumb, and the
+        card is silent → **WARN** + operator confirm, never a unilateral FAIL. Say exactly what the
+        box sits above and below.
 - [ ] **Hidden when < 12 products** — the recom is NOT shown on category pages listing fewer than
-      12 products; and the visibility logic does **not** use the nested `:has(eq:)` selector
+      12 products, unless the card or the operator chose another number or not to hide it; and the
+      visibility logic does **not** use the nested `:has(eq:)` selector
 - [ ] **Correct category levels only** — shown ONLY on category pages that actually display
       products (not on intermediate/landing category levels)
-- [ ] **Hidden when filters active** — if the customer has category-page filters, the recom is
-      NOT shown while filters are applied
+- [ ] **While filters are active** — a box above the filters stays visible: that is correct, never a
+      finding. Only a box **below** the filters, or one the card wants hidden, must be gone while a
+      filter is applied
 - [ ] **Dynamic headline** — if requested: correct translation AND fetches the correct page title
 - [ ] **Hierarchies selector present** — a hierarchies-selector is configured so the box shows
       (popular) products from the category you're currently on, not site-wide
@@ -1196,7 +1197,7 @@ Checks against `templateCode` / `templateStyles` that the rendered pass can't se
       the PDP item above; a rendered-order "load order" finding was retired 2026-08-19).
       Read `priority` with `recoms_getGeneralSettings` and grade it as the PDP item says.
 - [ ] **Category visibility logic** — the <12-products rule is implemented **without** the nested
-      `:has(eq:)` selector; the filters-active rule is present if the site has filters.
+      `:has(eq:)` selector; a filters-active rule is only expected for a box below the filters.
 - [ ] **Hierarchies / urls / productNumber selectors** — present in the relevant category/cart/
       upsell configurations.
 - [ ] **Swiper config sane** — version pinned, breakpoints match the native grid, `loop` matches
@@ -1426,9 +1427,9 @@ Decisions / Declined / Known-open are on record.
   3. *Measured a breakpoint against the box's own config instead of against native.* Tablet
      tiles-per-view matched the swiper config's own default and were graded PASS without ever
      checking what native itself shows at that width (see the Breakpoints checklist item).
-  4. *Graded "above the grid" as sufficient for a "below the filter row" claim.* The two are
-     different measurements; only checking the first missed that the box also sat above the
-     filter/sort row, the actual condition the checklist item names (see the Category recom
+  4. *Graded "above the grid" without checking the filter row.* The two are
+     different measurements; the first does not say whether the box is above or
+     below the filter/sort row, which is what the checklist item asks (see the Category recom
      checklist item).
   5. *Attributed a rendered box by headline text when two boxes share one, by design.* A
      deliberately mutually-exclusive "list"/"custom" box pair render identical CSM-typed headline

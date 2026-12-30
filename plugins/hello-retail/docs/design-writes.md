@@ -117,13 +117,13 @@ Pages designs have no such parameter; there the whole field is sent.
 
 ## Comments, carriage returns and input names
 
-### No explanatory comments
+### Comments only for something out of the ordinary
 
-Do not add explanatory comments to a design field — template, stylesheet or initialization code.
-This is a team rule. There is no build step: what is stored is what ships on every page view. The
-search stylesheet is injected into a `<style>` element verbatim, so CSS comments are not stripped
-either. Newsletter Content designs are the exception: they only feed the image renderer and are never
-seen outside Hello Retail.
+Normal code gets no comment. Something the next reader would otherwise get wrong, such as a workaround
+or a value that looks like a bug, gets one short line, two at most when really necessary. There is no
+build step: what is stored ships on every page view, comments included. Triggered Email designs get
+none. Rules: `${CLAUDE_PLUGIN_ROOT}/docs/wiki/base-templates/foundation-rules.md` → *Comments in
+the code you add*.
 
 ### Carriage returns do not survive a write
 
@@ -166,7 +166,7 @@ grep -nE '\{# \w+ \w*[0-9]' <field file>     # no hit may be a name you added
 - [ ] The `Push` answer came before the write.
 - [ ] Only the changed fields were written, raw, as a draft; nothing was published.
 - [ ] Every CSS change is in the stylesheet field; the markup field has no `<style>` element.
-- [ ] No explanatory comments were added to any field.
+- [ ] Comments were added only for something out of the ordinary, one short line each, two at most.
 - [ ] A field with carriage returns was sent LF-only, read back with them stripped, and the
       operator was warned that the dashboard diff against LIVE shows every line changed.
 - [ ] No new `{# … #}` input variable name contains a digit.

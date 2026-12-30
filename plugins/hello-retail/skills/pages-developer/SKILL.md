@@ -126,7 +126,7 @@ hierarchies use the `$`-separated encoding (`kids$shoes` = Kids > Shoes).
    the name, a Pages design only exists in Pages).
 2. **Read it ONCE.** `pages_getDesign` — the fetched design IS the foundation.
    **Extend, never rewrite the foundation:** chrome, CSS, and JS outside the slots you
-   are sanctioned to touch must survive byte-identical. Learn the template's variable
+   are sanctioned to touch stay as they are, except CSS values the request needs changed. Learn the template's variable
    model (product loop, page/filter objects) from the fetched template itself — Pages
    templates are not guaranteed to share the search/recom shells' variables, so never
    assume a binding you haven't seen in THIS design.
@@ -530,8 +530,8 @@ bootstrap) are in `${CLAUDE_PLUGIN_ROOT}/docs/wiki/cheat-sheets/pages/general.md
 ## Hard rules recap
 
 - Draft-only; publishing is a human dashboard step. Never publish/archive/delete.
-- Extend, never rewrite: foundation survives byte-identical outside sanctioned edits.
-- No explanatory comments in design fields; explain the change to the operator in the diff or PR summary instead.
+- Extend, never rewrite: outside the sanctioned edits only the CSS values the request needs change.
+- Comments in design fields only for something out of the ordinary: one short line, two at most.
   `${CLAUDE_PLUGIN_ROOT}/docs/wiki/base-templates/foundation-rules.md` → *Comments in the code you add*.
 - No write without the operator's go-ahead: a diff of the changed regions before every
   `pages_updateDesign`, current → new before every facet, config or indexing write, then the
