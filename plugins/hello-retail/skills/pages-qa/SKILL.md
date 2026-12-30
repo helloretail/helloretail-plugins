@@ -87,7 +87,11 @@ walk, and don't write the report until every line carries one (Step 4's complete
 Full coverage beats speed — a slower run with every item verified is always preferred over a
 fast one with silent gaps.
 
-### Step 2 — Enable everything via the HR widget
+### Step 2 — Log in and check for API-based Pages (leave Pages off)
+
+**Do not switch Pages on in this step.** HR Pages replaces the shop's own category page, and that
+page is what you compare against. The order is: this step, then capture the shop's own page
+(Step 3), then switch Pages on (Step 4).
 
 **HR login preflight first:** the widget only works when the browser session is logged in to
 Hello Retail. Right after opening the browser (Claude in Chrome, Playwright, or Browser pane),
@@ -111,7 +115,7 @@ server-rendered tile markup carries `hr-search-product-code="pa-<pagesKey>|…"`
 the **raw pre-JS HTML** (curl it — the `pa-` prefix is the Pages attribution code), and no
 client-side `core.helloretail.com` call for the category content exists (backend integrations
 are invisible to the network tab — only the standard `serve/init` tracking call shows). When
-this is the case: **skip the rendered walk entirely** (steps 3–4), record the feature as
+this is the case: **skip the rendered walk entirely** (the native survey in Step 3, and Step 4), record the feature as
 `SKIPPED — API-based` per `../qa-checklists/SKILL.md` Step 2, still run the feed/data checks,
 capture one widget screenshot as evidence, and write the report with the operator-manual items
 that remain meaningful (analytics, config checks). The API integration itself — requests, click
@@ -120,25 +124,21 @@ tracking, `trackingUserId` — is QA'd by `api-qa`: ask whether to run it (*API 
 contradict this — the products render because the customer's backend put them there, not
 because HR painted them.
 
-On **every** page you visit, click `#addwishPageAdd` to open the on-site HR widget and switch
-**Show** ON for every solution listed under `#addwish-panel-root` — Pages plus any recoms/search
-present. DRAFT/unpublished Pages don't render otherwise; the toggle is a session-local preview,
-not a config change. **Never skip the rendered pass, or call it blocked, because Pages isn't
-published yet.** If Pages never renders even after enabling, run the delivery-mode detection in
-`../qa-checklists/SKILL.md` Step 2 before concluding anything.
+### Step 3 — Survey the native reference, with Pages off
 
-### Step 3 — Survey the native reference
+**First make sure Pages is off.** Open the widget and read the Pages **Show** switch:
 
-Before judging HR Pages, capture the customer's own category-page design (a page HR does *not*
+- **Off** → what you see is the shop's own page.
+- **On** → Pages is LIVE, or this browser remembers an earlier preview (Claude in Chrome does). Note
+  the starting state, switch it OFF, reload the page and read the switch again.
+
+Then capture the customer's own category-page design (a page HR does *not*
 render, or the pre-HR state if known): tile layout, filters, sorting, pagination/infinite
 scroll, spacing. This is the parity baseline the checklists compare against.
 
 **No native reference? (Pages replaces the page.)** HR Pages *replaces* the customer's
 category-page content, so the native design may no longer exist anywhere. Detect it on one
-representative category page: look at the page **before** enabling Pages via the widget
-(DRAFT Pages don't render until enabled — what loads first IS the native state), or for LIVE
-Pages toggle its **Show** switch OFF in the widget and observe what remains. If the underlying
-page is blank or has no product grid (just the empty HR container), there is no parity
+representative category page, with Pages off as above. If the underlying page is blank or has no product grid (just the empty HR container), there is no parity
 baseline — **skip every design/tile-parity comparison item**: record them once as
 `N/A — Pages replaces the native page; no native reference exists` (don't repeat it per item)
 and run a **functionality-only pass** instead — filters and sorting work, load-more/scroll
@@ -146,6 +146,11 @@ loading, tile click-through lands on the right PDP, tile prices match the feed d
 (`productData_get` — the PDP is never the reference), CTA/ATC works, translations, 0-product
 behaviour, mobile/tablet. If *some* category pages still render natively (e.g. News, or a page HR doesn't
 cover), use those as the reference before declaring it missing.
+
+**Take what you need for the whole run now**, at all four Step 2.5 widths, on the category pages you
+will compare in Step 4: a screenshot, the tile measurements and columns, the filters and sorting
+options, and which products show first. For a check that needs the shop's own page again later, switch
+Pages OFF, reload, measure, and switch it back ON.
 
 **Feed-hierarchy check (when a `website-uuid` is provided):** call `feeds_get` and look
 for transformations that remove hierarchies — Pages will not render on those removed
@@ -160,7 +165,15 @@ config: click tracking, leftover default texts, the price filter's currency, fil
 not indexed, out-of-stock and boosts. Add its items to the coverage manifest. API-based Pages: only
 its section 3.
 
-### Step 4 — Crawl representative category pages
+### Step 4 — Switch Pages on and crawl representative category pages
+
+**Only when the native reference of Step 3 is saved, or recorded as not existing.** On **every** page
+you visit, click `#addwishPageAdd` to open the on-site HR widget and switch **Show** ON for every
+solution listed under `#addwish-panel-root` — Pages plus any recoms/search present. DRAFT/unpublished
+Pages don't render otherwise; the toggle is a session-local preview, not a config change. **Never skip
+the rendered pass, or call it blocked, because Pages isn't published yet.** If Pages never renders even
+after enabling, run the delivery-mode detection in `../qa-checklists/SKILL.md` Step 2 before concluding
+anything.
 
 **Pin the page fixtures first** (`../qa-checklists/SKILL.md` Step 2.5). Pages needs this more than
 any other feature, not less: the code pass covers the design and the settings, but which products
