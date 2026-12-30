@@ -35,9 +35,22 @@ While you run this skill, watch for a step the hello-retail MCP cannot do: no to
 | `name` | `"my shop feed"` |
 | `url` | `https://example.com/feed.xml` |
 | `format` | `XML` or `JSON` |
-| `customHeaders` | `Authorization: Bearer tok_xxx` (if required) |
+| `headers` | `[{"type": "BEARER", "token": "{{ properties.feed_token }}"}]` (if required) |
 
 If any of these are missing, ask before proceeding.
+
+`headers` is a list, and each entry has a `type`:
+
+```json
+{"type": "BEARER", "token": "{{ properties.feed_token }}"}
+{"type": "BASIC", "username": "{{ properties.feed_user }}", "password": "{{ properties.feed_password }}"}
+{"type": "OTHER", "name": "X-Api-Key", "value": "{{ properties.feed_api_key }}"}
+```
+
+`BEARER` and `BASIC` both set the `Authorization` header, so use only one of them. Do not write
+the token or password itself into the feed: name a customer property, as above. `properties_list`
+shows which names the website has and where the customer adds a missing one. On `feeds_update`,
+`headers` replaces all of the feed's current headers.
 
 ---
 
