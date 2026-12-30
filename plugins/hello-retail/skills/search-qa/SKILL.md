@@ -78,7 +78,7 @@ first; create the folder only if that search comes back empty.
   genuinely can't provide one, proceed **rendered-only** and mark the code pass "Not run".
 - Optionally: a `search-key` — only to narrow the QA to a single config. **Never ask for
   keys**: with the `website-uuid`, discover every config via `search_listConfigs` (each entry
-  carries a stable `key`, a `type` — Full / Instant / Overlay / Other — a `state` LIVE/REVIEW,
+  carries a stable `key`, a `type` — Full / Instant / Overlay / Other — a `state`,
   and a `draft` flag). Desktop and mobile search are **separate configs with separate designs
   and keys** — a full QA covers all non-archived configs, not just one.
 - Optionally: the CSS selector for the search input (e.g. `#search`, `#search_main`,
@@ -156,13 +156,16 @@ flag in the description), the non-archived ones first and the first marked "(Rec
 more than four → the four most likely, the rest named in the chat line before the call.
 
 **`search_listConfigs` shows ONE row per key — it does not prove "no LIVE config exists."** When
-a key has an active REVIEW draft, the tool's single entry reflects the draft's state; the LIVE
-version the draft sits on top of (if one exists) is invisible to this call entirely — you'll
-only ever see `state: REVIEW`, never a second row for the same key. Concluding "there is no LIVE
-config" from this list alone is a real mistake (store-IT, 2026-08-10): the on-site widget showed
-**four** rows (a Live row and a Review row per key), meaning real shoppers were being served a
-published design the whole time. Before stating a key has no LIVE version anywhere in a report,
-confirm it via the widget's actual row count (Step 3), not from `search_listConfigs` alone.
+a key has a draft, its single row shows the draft's state (`REVIEW` or `INTERNAL_REVIEW`), never a
+second row for the LIVE version. The `draft` flag is what tells you: **`draft: true` = a LIVE
+version exists and is what shoppers see**; a draft state with `draft: false` = never published.
+Reading `state` alone and concluding "there is no LIVE config" is a real mistake (store-IT,
+2026-08-10): the on-site widget showed **four** rows (a Live row and a Review row per key), so
+shoppers were being served a published design the whole time. Before a report states that a key has
+no LIVE version, check the `draft` flag **and** the widget's row count (Step 3).
+
+**A draft in `INTERNAL_REVIEW` is hidden from the customer.** Name the state in the report: a draft
+the customer is supposed to approve must be in `REVIEW` first, which a supervisor sets.
 
 Then confirm whether you're QA-ing the **LIVE published design** or a **REVIEW draft** — unless
 the prompt said which: `AskUserQuestion`, header *QA target*, *LIVE published design
@@ -357,7 +360,7 @@ Load and walk the exhaustive catalogues, item by item, with the shared verdicts:
 - `../qa-checklists/references/known-template-issues.md` — the standing template-level defects
   (every run; verdicts feed the report's "Known template issues" NOTE section)
 
-Items tagged **OPERATOR** (Supervisor hygiene, dashboard boosts/analytics) are never attempted —
+Items tagged **OPERATOR** (Supervisor hygiene) are never attempted —
 never open the my.helloretail.com dashboard or Supervisor UI in the browser to check them (both
 are off-limits to automation); they go to the operator manual list in the report. Items tagged
 **MCP-verifiable** run when coordinates are available.
@@ -932,19 +935,27 @@ These are the most important checks — get these right.
       (`../qa-checklists/references/setup-and-data.md` → Tracking); otherwise one line
       "N/A — not part of this onboarding", never a FAIL
 
-### Dashboard — OPERATOR (manual)
+### Engine settings — read via MCP (requires website-uuid)
 
-These cannot be verified via automation — never open the my.helloretail.com dashboard in the
-browser to check them (off-limits to browser automation). They go on the operator manual list.
+Never open the my.helloretail.com dashboard for these (off-limits to browser automation); the
+tools return the same settings. `search_listProductEngines` first: find the engine that serves the
+configs in scope (`usedByConfigKeys`), then read that engine id. How to grade a value that differs
+from the usual one: `../qa-checklists/references/search.md` → Dashboard (WARN with the actual
+value unless the card explains it). No `website-uuid` → operator manual list.
 
-- [ ] **Personalized boosts**: `product.hierarchies` = `2`, `product.brand` = `2`
-- [ ] **Search Priority**: `hierarchies` field = `1`
-- [ ] **OOS handling**: negative boost for `inStock = false` set to `-1` or `-2`
-- [ ] **Redirects**: any configured redirects work correctly (test the exact trigger phrase)
+- [ ] **Personalized boosts** (`search_getPersonalization`): `product.hierarchy` = `2`,
+      `product.brand` = `2`
+- [ ] **Search Priority** (`search_getProductEngine`): `hierarchies` = `1` in `fields` of each
+      search step
+- [ ] **OOS handling** — when `showOutOfStock` is on: `search_getProductEngineBoosts` has a negative
+      boost for `inStock` = `false`, `-1` or `-2`. Off → N/A, unless the card wants them shown
+- [ ] **Redirects** (`search_listRedirects`, state LIVE): test each one on the site with its exact
+      search word and Enter. None configured → N/A
 
 ### Supervisor — OPERATOR (manual; MCP supports naming/duplicate detection)
 
-- [ ] No duplicate search engines for this domain (`search_listConfigs` can hint at duplicates)
+- [ ] No duplicate search engines for this domain (`search_listProductEngines`; an engine with no
+      `usedByConfigKeys` is a leftover)
 - [ ] Old / inactive search designs archived (`search_listConfigs` detects; archiving = operator fix)
 
 ### Code QA — read from `search_getDesign` (requires website-uuid; run once per config in scope)

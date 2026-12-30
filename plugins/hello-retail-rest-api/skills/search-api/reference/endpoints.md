@@ -283,8 +283,10 @@ ignored, which is a common source of "my filter does nothing" bugs.
 
 - A search config has a Live version and, separately, an editable Draft.
 - Omit `id` → query Live. Pass `id` → query that specific Draft version.
-- A config must be published to `LIVE` (`draft: false`) from My Hello Retail before
-  it serves real traffic - editing a Draft does not affect Live requests.
+- A config must be published to LIVE from My Hello Retail before
+  it serves real traffic. In `search_listConfigs`, `draft: true` means a LIVE version
+  exists and is served alongside a newer draft; it does not mean the config is offline.
+- Editing a Draft does not affect Live requests.
 - Not caught by the API itself: there is no error telling you "this config isn't
   Live yet" - a not-yet-published config just behaves as if it doesn't have the
   content you expect. Verify config state out-of-band (My Hello Retail dashboard,

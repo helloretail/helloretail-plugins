@@ -7,8 +7,8 @@ description: >
   the shop's own category pages. Rendered pass: crawls category pages (main, sub, sale, brand),
   enables drafts via the on-site widget, walks the Pages and Product Tile checklists (design,
   filters, sorting, loading, products, translations, tile parity) on desktop and mobile/tablet.
-  Detects API-based Pages first (widget label "Pages (API)") and skips the rendered walk for them;
-  code-level and dashboard checks go to the operator's manual list. One report per domain. Trigger
+  A CODE pass reads the design and page settings (click tracking, texts, filters, boosts). Detects
+  API-based Pages first (widget label "Pages (API)") and skips the rendered walk for them. One report per domain. Trigger
   even if the user only says "pages" with a URL. Search → search-qa; Recommendations → recom-qa.
 ---
 
@@ -25,7 +25,7 @@ sibling `qa-checklists` skill and is not duplicated here.
 |---|---|
 | Customer URL (at least one category page) — **or several** (see Multi-domain mode) | `https://example.dk/collections/shoes` |
 | ClickUp card (URL or task ID) | **ask up front** — for an onboarding QA the **Onboarding card**, not a parallel live-site Bug/Task card (Step 1.5 checks the task's `list.name`); resolve per `../qa-checklists/SKILL.md` Step 1.5, which fetches it in **two lanes** — details (description, checklists, fields, attachments) via a ClickUp MCP, **comments via Claude in Chrome read oldest-first** (Chrome is primary for comments, not a fallback: the MCP comment endpoint truncates silently on bot/deleted-user rows) → operator paste only if Chrome is unavailable → confirmed-none; it drives deviation-vs-decision grading and the report's ticket-context line |
-| Optional: `website-uuid` | for feed-data checks (`productData_get`, `feeds_get` for the hierarchy check) — there is **no** Pages design MCP tool |
+| Optional: `website-uuid` | for the code pass (`pages_getDesign` and the page settings) and the feed-data checks (`productData_get`, `feeds_get` for the hierarchy check). Without it only the rendered pass runs |
 | Optional: specific areas to focus on | "filters only" |
 
 If the URL is missing, ask before proceeding.
@@ -57,7 +57,7 @@ defects walked on every run; their per-site verdicts feed the report's "Known te
 NOTE section (siblings of this skill's folder). Follow
 the channel tags and the **entire shared procedure** in `../qa-checklists/SKILL.md` — not only
 the steps this file cites by number. Pages is the feature most exposed to judgment-call
-verdicts (no code pass exists to cross-check the rendered pass), so these shared blocks apply
+verdicts (much of it is a comparison with the shop's own page), so these shared blocks apply
 in full even though they aren't restated here: the **verdict-discipline rules** (every verdict
 carries a captured artifact — a measured number, computed style, network response, or exact
 string; no evidence → SKIPPED, never PASS; isolated repro before attributing an error to an
@@ -87,7 +87,11 @@ walk, and don't write the report until every line carries one (Step 4's complete
 Full coverage beats speed — a slower run with every item verified is always preferred over a
 fast one with silent gaps.
 
-### Step 2 — Enable everything via the HR widget
+### Step 2 — Log in and check for API-based Pages (leave Pages off)
+
+**Do not switch Pages on in this step.** HR Pages replaces the shop's own category page, and that
+page is what you compare against. The order is: this step, then capture the shop's own page
+(Step 3), then switch Pages on (Step 4).
 
 **HR login preflight first:** the widget only works when the browser session is logged in to
 Hello Retail. Right after opening the browser (Claude in Chrome, Playwright, or Browser pane),
@@ -111,7 +115,7 @@ server-rendered tile markup carries `hr-search-product-code="pa-<pagesKey>|…"`
 the **raw pre-JS HTML** (curl it — the `pa-` prefix is the Pages attribution code), and no
 client-side `core.helloretail.com` call for the category content exists (backend integrations
 are invisible to the network tab — only the standard `serve/init` tracking call shows). When
-this is the case: **skip the rendered walk entirely** (steps 3–4), record the feature as
+this is the case: **skip the rendered walk entirely** (the native survey in Step 3, and Step 4), record the feature as
 `SKIPPED — API-based` per `../qa-checklists/SKILL.md` Step 2, still run the feed/data checks,
 capture one widget screenshot as evidence, and write the report with the operator-manual items
 that remain meaningful (analytics, config checks). The API integration itself — requests, click
@@ -120,25 +124,21 @@ tracking, `trackingUserId` — is QA'd by `api-qa`: ask whether to run it (*API 
 contradict this — the products render because the customer's backend put them there, not
 because HR painted them.
 
-On **every** page you visit, click `#addwishPageAdd` to open the on-site HR widget and switch
-**Show** ON for every solution listed under `#addwish-panel-root` — Pages plus any recoms/search
-present. DRAFT/unpublished Pages don't render otherwise; the toggle is a session-local preview,
-not a config change. **Never skip the rendered pass, or call it blocked, because Pages isn't
-published yet.** If Pages never renders even after enabling, run the delivery-mode detection in
-`../qa-checklists/SKILL.md` Step 2 before concluding anything.
+### Step 3 — Survey the native reference, with Pages off
 
-### Step 3 — Survey the native reference
+**First make sure Pages is off.** Open the widget and read the Pages **Show** switch:
 
-Before judging HR Pages, capture the customer's own category-page design (a page HR does *not*
+- **Off** → what you see is the shop's own page.
+- **On** → Pages is LIVE, or this browser remembers an earlier preview (Claude in Chrome does). Note
+  the starting state, switch it OFF, reload the page and read the switch again.
+
+Then capture the customer's own category-page design (a page HR does *not*
 render, or the pre-HR state if known): tile layout, filters, sorting, pagination/infinite
 scroll, spacing. This is the parity baseline the checklists compare against.
 
 **No native reference? (Pages replaces the page.)** HR Pages *replaces* the customer's
 category-page content, so the native design may no longer exist anywhere. Detect it on one
-representative category page: look at the page **before** enabling Pages via the widget
-(DRAFT Pages don't render until enabled — what loads first IS the native state), or for LIVE
-Pages toggle its **Show** switch OFF in the widget and observe what remains. If the underlying
-page is blank or has no product grid (just the empty HR container), there is no parity
+representative category page, with Pages off as above. If the underlying page is blank or has no product grid (just the empty HR container), there is no parity
 baseline — **skip every design/tile-parity comparison item**: record them once as
 `N/A — Pages replaces the native page; no native reference exists` (don't repeat it per item)
 and run a **functionality-only pass** instead — filters and sorting work, load-more/scroll
@@ -147,6 +147,11 @@ loading, tile click-through lands on the right PDP, tile prices match the feed d
 behaviour, mobile/tablet. If *some* category pages still render natively (e.g. News, or a page HR doesn't
 cover), use those as the reference before declaring it missing.
 
+**Take what you need for the whole run now**, at all four Step 2.5 widths, on the category pages you
+will compare in Step 4: a screenshot, the tile measurements and columns, the filters and sorting
+options, and which products show first. For a check that needs the shop's own page again later, switch
+Pages OFF, reload, measure, and switch it back ON.
+
 **Feed-hierarchy check (when a `website-uuid` is provided):** call `feeds_get` and look
 for transformations that remove hierarchies — Pages will not render on those removed
 categories, so any category page under a stripped hierarchy is an expected gap to verify, not
@@ -154,12 +159,25 @@ a rendering bug. **Skip this check entirely if Pages was set up with categoryIDs
 don't depend on feed hierarchies. Without a website-uuid, route the item to the operator
 manual list.
 
-### Step 4 — Crawl representative category pages
+**Code pass (when a `website-uuid` is provided):** read `references/code-pass.md` and run it now,
+before the crawl. It reads the design, its filters and sorting, and the settings of every page
+config: click tracking, leftover default texts, the price filter's currency, filter fields that are
+not indexed, out-of-stock and boosts. Add its items to the coverage manifest. API-based Pages: only
+its section 3.
+
+### Step 4 — Switch Pages on and crawl representative category pages
+
+**Only when the native reference of Step 3 is saved, or recorded as not existing.** On **every** page
+you visit, click `#addwishPageAdd` to open the on-site HR widget and switch **Show** ON for every
+solution listed under `#addwish-panel-root` — Pages plus any recoms/search present. DRAFT/unpublished
+Pages don't render otherwise; the toggle is a session-local preview, not a config change. **Never skip
+the rendered pass, or call it blocked, because Pages isn't published yet.** If Pages never renders even
+after enabling, run the delivery-mode detection in `../qa-checklists/SKILL.md` Step 2 before concluding
+anything.
 
 **Pin the page fixtures first** (`../qa-checklists/SKILL.md` Step 2.5). Pages needs this more than
-any other feature, not less: this skill runs **no code pass yet** (the new `pages_*` design reads —
-`pages_getDesign` / `pages_getDesignFilters` / `pages_getDesignSorting` — are not yet folded
-into the methodology), so there is no code pass to cross-check a rendered verdict against. The sample you chose *is* the entire evidence base
+any other feature, not less: the code pass covers the design and the settings, but which products
+show, how the grid looks and how it loads are only visible on the pages you open. For those, the sample you chose *is* the entire evidence base
 — an unpinned one can't be confirmed or refuted by anyone, including you next week.
 
 **Then detect client-side routing** (`../qa-checklists/SKILL.md` Step 2.2): navigate between two
@@ -255,8 +273,7 @@ say which ones you exercised. On every fixture page, run and record the same set
   sort · load-more · Back-navigation**. "Console clean" from watching one interaction is not a
   verdict: HR JS errors of the `Cannot read properties of null` family fire on one path only, leave
   no visual symptom, and are invisible to the other five. If one fires, record the stack frame's
-  line number — with no code read available for Pages, that line number is the only handle the
-  operator or HR support will have.
+  line number and look the failing line up in the design's `templateJs` (code pass).
 - **Viewports:** all four Step 2.5 widths — 1440, 1024, 820, 375. "Desktop and mobile" skips the
   tablet band, which is exactly where grid column counts diverge from native. Tablet (1024 and
   820) is a full pass — grid, filters, sorting and loading at the same depth as desktop and
@@ -278,14 +295,6 @@ say which ones you exercised. On every fixture page, run and record the same set
   phone drawer; it was found only because 820 happened to be measured). A leak goes in the
   report as its own FAIL naming the other design, the selector and the property — the fix is
   on the Pages side (`pages-developer` step 4m), never in the other design.
-
-**CSS in the markup field.** Once per run, read the design under test with `pages_getDesign`
-(it spills to a file: `jq -r .templateHtml <file> | grep -n -i '<style'`). Any hit is CSS written
-into `templateHtml` instead of `templateCss` — FAIL, with the line numbers and the fix "move the
-rules into `templateCss`" (`pages-developer` step 6). It renders, so no screenshot shows it, but the
-next build edits `templateCss` and never sees those rules. This one read is the only code check this
-skill makes; grade it from the design, not from `<style>` elements on the page, which can also
-carry the design's own stylesheet.
 
 **Facet lists legitimately differ between two categories.** Filter options are computed from the
 result set, so a different fixture page returning a different facet list is *not* a finding, and two
@@ -336,10 +345,8 @@ limitations** section (one line each, outside the defect counts — e.g. the cur
 shown in its own filter, which is Pages default behaviour, and every waived / shelved item from
 the brief), a **Customer-side notes** section (one-liners for the CSM: shop-side items, cart
 behaviour after an HR add-to-cart that differs from native), with the **Manual
-checks for the operator** section (Pages analytics — spot-checkable via
-`pages_getAnalyticsOverview` — the show-OOS-in-Pages setting — readable via `pages_getConfig`
-— and all code-level Pages items; the `pages_*` read tools cover these, but this skill's code
-pass hasn't landed, so they stay on the manual list), and closing with a **Handoff fix plan**.
+checks for the operator** section (whatever no tool shows, plus every code-pass item when the
+code pass could not run; Pages analytics are readable via `pages_getAnalyticsOverview`), and closing with a **Handoff fix plan**.
 This skill applies no fixes itself, so each FAIL entry
 routes instead of patching: the proposed fix in plain words, who applies it (operator in the
 dashboard, the customer, HR support, or the `pages-developer` skill for design/template

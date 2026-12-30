@@ -32,21 +32,26 @@ for the accessibility-template generation.
 - [ ] Archive search templates that aren't used (e.g. duplicates set up) *(MCP: `search_listConfigs` detects duplicates; archiving = operator fix)*
 - [ ] Clean up the design NAME (e.g. TEST, API, dates, devs, imps, etc.) *(MCP: `search_listConfigs` names)*
 - [ ] Clean up the search design list (archive old designs) *(MCP: `search_listConfigs` detects; archiving = operator fix)*
-- [ ] Clean up the search engine list (if duplicates) *(OPERATOR — the engine list isn't exposed via MCP; `search_listConfigs` may hint at duplicates)*
+- [ ] Clean up the search engine list (if duplicates) *(MCP: `search_listProductEngines` — every engine with the configs that use it (`usedByConfigKeys`); an engine no config uses is a leftover. Removing = operator fix)*
 
 ## Dashboard
 
-> **OPERATOR** — the whole section. Default settings, analytics, boosts, Search Priority and
-> personalized boost have **no MCP coverage**. The OOS *behaviour* can be spot-checked rendered
-> (search for a known-OOS product), but the settings themselves need the operator.
+> **MCP-verifiable** with a `website-uuid` — read the settings, never open the dashboard.
+> `search_listProductEngines` gives the engine each config uses (`usedByConfigKeys`); then, for that
+> engine id: `search_getProductEngine`, `search_getProductEngineBoosts`, `search_getPersonalization`.
+> The values below are the team's usual ones. A different value that the card explains → PASS (by
+> spec); not explained → **WARN with the actual value**, never a FAIL: the customer may have tuned
+> it. No `website-uuid` → OPERATOR.
+> An engine change goes live at once for every search that uses it, so the fix is always the
+> operator's decision; write that next to the finding.
 
 - [ ] All default settings missing
-- [ ] Analytics missing
-- [ ] Should we show OOS products in search?
+- [ ] Analytics missing (if already live) *(MCP: `search_getAnalyticsOverview`)*
+- [ ] Should we show OOS products in search? *(the card or the operator decides; the setting is `showOutOfStock` on each search step in `search_getProductEngine`)*
 - [ ] We are not showing OOS products in search (but the card description says we should)
-- [ ] IF showing OOS products: missing negative boost for inStock 'false'
-- [ ] Search Priority: 'hierarchies' should have the value 1
-- [ ] Personalized boost: for 'hierarchies' and 'brand' (value 2)
+- [ ] IF showing OOS products: missing negative boost for inStock 'false' *(MCP: `search_getProductEngineBoosts` — field `inStock`, value `false`, usually `-1` or `-2`)*
+- [ ] Search Priority: 'hierarchies' should have the value 1 *(MCP: `fields.hierarchies` on each search step in `search_getProductEngine`)*
+- [ ] Personalized boost: for 'hierarchies' and 'brand' (value 2) *(MCP: `search_getPersonalization` — there the fields are called `product.hierarchy` and `product.brand`)*
 
 ## Redirects
 
