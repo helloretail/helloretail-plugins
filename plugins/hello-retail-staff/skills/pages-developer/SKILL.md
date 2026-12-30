@@ -163,7 +163,7 @@ hierarchies use the `$`-separated encoding (`kids$shoes` = Kids > Shoes).
    recom-tile reuse check and its `Tile source` question, what to do with each section it
    returns (FIDELITY, PARENT HOOKS, BINDINGS, PARITY TABLE, MISSING DATA, OPEN QUESTIONS), and
    what the shell never does. For Pages: container hooks go to step 4, cell-level hooks onto the
-   design's own product wrapper (scope classes only), and TEXT INPUTS is `none` — fixed texts
+   design's own product wrapper (scope classes only), and TEXT LABELS is `none` — fixed texts
    are copied as they are. Splice the
    converted tile into the per-product slot of `templateHtml` only; keep the design's
    own product-loop wrapper element the way recom keeps `.hr-product` — that wrapper is the cell,

@@ -318,11 +318,11 @@ in the dashboard (*Hand-off lines*, below) — the MCP cannot write it.
 - Per box, the algorithm in plain words, as the operator confirmed it.
 - Boxes created or changed. All of them are DRAFT: **the operator publishes them in the dashboard.**
 - **Ask the operator to set each box's heading.** The MCP writes the design, not what goes in its
-  `{% input %}` fields, so the heading was not asked during the intake. Per box, tell the operator to
+  `{% input headline %}` field, so the heading was not asked during the intake. Per box, tell the operator to
   open it in the dashboard and fill in `headline`, with a suggestion in the shop's language — the
   heading of the shop's own section the box sits next to, or a plain one for the algorithm ("Others
-  also bought", "Recommended for you"). With a free-shipping heading, also list
-  `free_shipping_threshold`, `free_shipping_left` and `free_shipping_reached` with the values the
-  operator confirmed.
+  also bought", "Recommended for you"). The heading is the only field they fill in: all other texts are
+  in the design (`fixed-texts.md`). With a free-shipping heading, list the threshold and texts you put
+  in the design, per website.
 - Operator-only items: publishing, deleting or archiving boxes and designs, renaming a design,
-  locking, and the `{% input %}` field values above.
+  locking, and the `headline` values above.

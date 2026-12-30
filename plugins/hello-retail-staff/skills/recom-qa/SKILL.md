@@ -1206,6 +1206,11 @@ Checks against `templateCode` / `templateStyles` that the rendered pass can't se
       language; no stray English in a non-English store (or vice-versa). A wrong-language
       string that never reaches the live storefront — neither visible nor in the rendered DOM —
       is not reported at all, not even LATENT (`../qa-checklists/SKILL.md` Step 3).
+      Texts written in the design are the convention, not a defect; `{% input headline %}` is the
+      only input a design needs. A design used on websites in several languages needs a text per
+      language (Liquid `case` or a JavaScript object): a language in use without its texts, or a
+      label missing from one branch → FAIL. Older designs with more `{% input %}` fields: FAIL only
+      when one shows empty.
 - [ ] **Liquid gotchas** — price uses an HR price filter: `| price` + `| currencySymbol`,
       `| priceWithCurrencySymbol`, or `| priceWithCurrency: product.currency` — **any of these is
       fine when the rendered format matches the customer's; never flag a working

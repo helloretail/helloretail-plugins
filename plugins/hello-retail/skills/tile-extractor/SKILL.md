@@ -101,7 +101,7 @@ The short form. The full text, with the reasons and the field cases behind each 
 13. **Keep every control the native tile has** (quick view, notify-me, compare, wishlist, size pickers) in the markup; whether it is wired is the shell's decision.
 14. **The tile root is the per-product card, never the grid cell around it, and the shell owns the width.** The shell's own cell replaces the customer's cell: drop the cell element and report any of its classes the tile's CSS needs under PARENT HOOKS as cell-level. Width and position classes on the root go (Rule 10) even when they also style the card — if the card then breaks in the visual check, say so under OPEN QUESTIONS. An `<li>` root stays an `<li>` and gets `style="list-style-type:none;"` added, because the shell's container is a `<div>`.
 15. **Nothing of Hello Retail inside the tile.** The tile body carries no `hr-*` class, no Hello Retail form or wrapper, and it replaces the base design's default tile element wholesale — never keep that element and style it to look like the customer's card, never wrap the customer's markup in a Hello Retail element, never swap the shop's add-to-cart form for a Hello Retail one. The only Hello Retail addition inside the tile is the tracking call of Rule 11. Parity comes from copying markup and restoring reach through PARENT HOOKS, never from CSS that re-creates the native look.
-16. **Fixed texts are copied as they appear on the surveyed page**, in its language ("Add to cart", "Sold out", "From"). For `target = recom` each fixed text becomes an `{% input %}` block like the headline, so the value is set per domain in the dashboard; list them under TEXT INPUTS. Search and Pages keep the words; translations are fixed when a design is copied to another market.
+16. **Fixed texts are copied as they appear on the surveyed page**, in its language ("Add to cart", "Sold out", "From"). Keep the words, on every surface. Only a recom design that serves **several languages** (the caller says so) gets a label variable per text, `{{ add_to_cart_label }}`; list them under TEXT LABELS. Never an `{% input %}` field: the MCP cannot fill it in, so it shows empty.
 
 ---
 
@@ -175,7 +175,7 @@ run returns nothing.
 
    **Feed value → asset mappings are complete, not sampled.** When a visible element's picture, icon or label depends on a feed value (a country flag chosen by a `flagLabel`-style field, a brand logo, a badge icon), build the mapping for **every value the shop uses**, not the ones you happened to see: crawl the main navigation's category pages and collect each distinct asset (alt text + file name — file names are rarely systematic), then `productData_get` one product per asset to read the feed value it belongs to, and bind them all (a Liquid `case`). Only values the feed cannot express go under MISSING DATA, each with the reason; a value that a handful of lookups would settle is not missing data.
 
-7b. **Diff the specimens** — with one selector per captured state, run the MULTI-TILE DIFF snippet (`references/survey-snippets.md`). Set `ATC_SELECTOR` to the tile's add-to-cart control (the snippet places the Rule 11 tracking call there) and, for `target = recom`, `FIXED_TEXTS` to the texts that become `{% input %}` blocks (Rule 16). It returns the tokenised `skeleton` (the normal tile with `[TEXT:n]`, `[ATTR:name:n]`, `[URL:name]`, `[CLASS:state:n]`, `[TRACKING]` and `[INPUT:name]` tokens and `<!--HR-IF:…-->` markers around state-only markup) plus the `spots` and `branches` rows. Save the skeleton as `skeleton.html` in the session scratch folder — never edit it by hand.
+7b. **Diff the specimens** — with one selector per captured state, run the MULTI-TILE DIFF snippet (`references/survey-snippets.md`). Set `ATC_SELECTOR` to the tile's add-to-cart control (the snippet places the Rule 11 tracking call there) and, for a recom design in several languages, `FIXED_TEXTS` to the texts that become label variables (Rule 16). It returns the tokenised `skeleton` (the normal tile with `[TEXT:n]`, `[ATTR:name:n]`, `[URL:name]`, `[CLASS:state:n]`, `[TRACKING]` and `[INPUT:name]` tokens and `<!--HR-IF:…-->` markers around state-only markup) plus the `spots` and `branches` rows. Save the skeleton as `skeleton.html` in the session scratch folder — never edit it by hand.
 
 8. **Bind by table, not by hand** — fill the BINDINGS table: one line per spot with its feed expression and one per branch with its Liquid condition (or `always` when the difference was noise). Field-level rules: `references/liquid-rules.md`; the full output rules: `references/output-rules.md`; Magento price box, ids and CTA: `references/magento.md`. Save the table as `bindings.json` (root strips, `<li>` reset and everything else that Rules 10 and 14 allow on the root go in its `root` block) and run:
 
@@ -267,9 +267,9 @@ only in your own context — if you learned it, it is in one of these sections.
 - page-dependent: <selector or sheet> (<page type>) → restate on the category value: <declarations>
   — one line per rule family from step 4g, or `page-dependent: none (checked <page types>)`
 
-### TEXT INPUTS
-- recom only: one line per `{% input %}` block emitted for a fixed text, with the native value —
-  `add_to_cart_label` = "…" (search / pages: `none — texts copied verbatim`)
+### TEXT LABELS
+- recom in several languages only: one line per label variable, with the text of the surveyed page —
+  `add_to_cart_label` = "…" (all other cases: `none — texts copied verbatim`)
 
 ### FIDELITY
 - <state> @ desktop: PASS · screenshot `fidelity-<state>-desktop.png`
@@ -328,7 +328,7 @@ while you work. In that mode:
 | Picture / source     | Output Rule 8 — every candidate → `{{ product.imgUrl }}`, the elements kept; several native sizes → ask for sized feed images | dropping `<source>` elements; leaving the customer's URLs in them |
 | Custom elements      | copied as-is incl. `is=`; tag names listed under PLATFORM                                                                 | replaced by plain `<div>` / `<form>`            |
 | Hidden-state classes | Output Rule 10 and step 4f — the known list normalised to the settled state, the rest reported under SHELL CSS NOTES | copying `scroll-trigger--offscreen` / `lazyload` / `x-cloak` verbatim; `opacity:1 !important` patches |
-| Fixed texts          | Output Rule 16 — copied in the page language; recom: an `{% input %}` per text, listed under TEXT INPUTS | translating by hand; hardcoding a text in a recom design |
+| Fixed texts          | Output Rule 16 — copied in the page language; recom in several languages: a label variable per text, listed under TEXT LABELS | translating by hand; an `{% input %}` field for a tile text |
 | Mobile markup        | one copy — CSS handles the width; a JS-swapped mobile DOM is reported under OPEN QUESTIONS                                | building a second tile body                     |
 | Binding              | steps 7b–8 — two normal tiles plus the state tiles diffed into tokens and markers, `bindings.json`, `bind-tile.mjs` | editing the copied HTML by hand; leaving a token or marker; a binding that adds markup |
 | Page-type CSS        | step 4g — `page-dependent:` lines with the category values, for the shell to restate under its root | surveying one page type and assuming the tile looks the same everywhere |
@@ -363,7 +363,7 @@ while you work. In that mode:
 | `references/browser.md` | any live-site step | The two browser backends, the tool table, login and mobile rules, pasted-HTML mode, the off-limits pages |
 | `references/platform-detection.md` | step 1 | The signal table, the detection snippet, and the per-platform routing list (which file to read for which platform) |
 | `references/survey-snippets.md` | steps 3–8b | Verbatim `outerHTML` capture (specimen, settle, injected-attribute strip, ancestor-chain probe; `collect()` on the Chrome fallback), the variation survey, the multi-tile diff that yields the skeleton and the BINDINGS rows, the label-vocabulary sweep, the PARENT HOOKS scan and harness, the alignment probe, the mobile markup check, the hidden-state scan, the page-type CSS scan, the fidelity check harness, hover-state inspection |
-| `references/reuse-recom-tile.md` | step 2c, when the caller passes a reuse source | The three conditions for reusing a finished recom tile, how to take its body for Search / Pages (`{% input %}` → rendered words, nothing recom-only), which steps still run, how to report it |
+| `references/reuse-recom-tile.md` | step 2c, when the caller passes a reuse source | The three conditions for reusing a finished recom tile, how to take its body for Search / Pages (`{% input %}` fields and label variables → rendered words, nothing recom-only), which steps still run, how to report it |
 | `scripts/bind-tile.mjs` | steps 8 and 8b | The substitution script: skeleton + bindings.json → tile.liquid, with the unbound-token and element-count gates; `--preview` renders a state with native values for the fidelity check; usage in its header |
 | `references/css-ownership.md` | steps 4b–4c and the SHELL CSS NOTES section | Who writes CSS on classic vs CSS-in-JS themes, and what to report to the shell |
 | `references/rating-widgets.md` | step 5 | How to identify the rating system and where each system's recipe lives; when the generic JS engine applies |

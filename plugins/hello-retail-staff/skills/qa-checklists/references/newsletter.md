@@ -33,10 +33,12 @@ Rules: `${CLAUDE_PLUGIN_ROOT}/docs/wiki/base-templates/foundation-rules.md`.
 
 - [ ] Every `{# … #}` marker the default declares is still declared, **same name, same type** —
       a renamed or deleted marker → FAIL (the next developer's dashboard form is different from
-      every other customer's)
+      every other customer's). [N] Exception — **a tile without a button**: the `button_*` markers
+      may be kept or removed, both are fine
 - [ ] Every derived `{% assign %}` the default computes (N: `space`, `title_box_height`,
       `image_height`, `border_radius`, `button_display`; T base: `header_image_width_restricted`)
-      is still present and still used → FAIL if removed or bypassed by a hardcoded value
+      is still present and still used → FAIL if removed or bypassed by a hardcoded value ([N] without
+      a button, `button_display` may be unused or gone)
 - [ ] [N] **Banner branch stripped**: no `product.isBanner`, no `product.bannerImages`, no
       `.hrBImage`, no `BANNER_SIZE_NAME_PLACEHOLDER` — a newsletter tile has no banner slot →
       FAIL (dead code the CSM sees; observed left in on a LIVE design 2026-09-07)
@@ -50,7 +52,8 @@ Rules: `${CLAUDE_PLUGIN_ROOT}/docs/wiki/base-templates/foundation-rules.md`.
 - [ ] Well-formed markup: every tag closed, no stray `</div>`/`</td>` (N: JTidy silently
       restructures it; T: Outlook does worse) → FAIL
 - [ ] No leftover placeholders — default demo copy ("Lorum ipsum", "Main title", "Buy now!",
-      `placeholder_logo.png`), `[NOTE]`/TODO markers → FAIL
+      `placeholder_logo.png`), `[NOTE]`/TODO markers → FAIL ("Buy now!" in the unused `button_text`
+      of a tile without a button never shows → not a finding, here or in A3)
 
 ### A2 · Dynamic-ness — markers vs hardcoded values
 
@@ -61,7 +64,8 @@ has a marker slot is a value the CSM cannot change without a developer.
       in the CSS or markup where a marker exists (e.g. body `background-color: #fbf8f6` next to
       `background_color`; `padding-top: 18px` where the default computes an offset) → FAIL
 - [ ] Every marker declared is **referenced** at least once → FAIL (dead form field); every
-      `{{ variable }}` referenced is **declared** as a marker or assigned → FAIL (renders empty)
+      `{{ variable }}` referenced is **declared** as a marker or assigned → FAIL (renders empty).
+      [N] Unused `button_*` markers in a tile without a button are not a finding
 - [ ] Marker **names contain only letters and underscores** — a digit or hyphen (`color_1`,
       `brand-color`) makes the marker unrecognised: no dashboard field, variable never set → FAIL
 - [ ] `{# choice("a", "b") … #}` options separated by comma **and space**; `{# section X #}`
@@ -282,12 +286,14 @@ each dimension MATCH / SIMILAR / DIFFERENT; only the **strict** rows can FAIL.
 
 | Dimension | Strict? | Grade rule |
 |---|---|---|
-| Element inventory (image, brand, title, price, old price, badge, stock line, CTA) | **strict** | element missing or invented → FAIL; extra element the storefront shows only on hover → not a finding |
+| Element inventory (image, brand, title, price, old price, badge, stock line) | **strict** | element missing or invented → FAIL; extra element the storefront shows only on hover → not a finding |
 | Element order (top to bottom) | **strict** | differs → WARN |
 | Alignment (centred vs left) | **strict** | differs → FAIL |
 | Price format (currency, position, separator, decimals) | **strict** | any difference → FAIL |
 | Sale treatment (struck old price, colour swap, badge present or not, badge text) | **strict** | invented badge / missing struck price / wrong badge word → FAIL |
-| CTA presence and label text | **strict** | invented or missing CTA → FAIL; label text differs → FAIL |
+| [N] Button (add to cart / CTA) | not required | Most tiles have one, but a tile without a button is fine → never a FAIL or WARN. Differs from the shop's tile and the card does not say why → one NOTE. The card asks for a button and it is missing → FAIL |
+| [N] Button label, when there is a button | **strict** | not the shop's own wording → FAIL |
+| [T] CTA presence and label text | **strict** | invented or missing CTA → FAIL; label text differs → FAIL |
 | Font family | tolerant | installed stand-in for an unavailable font → PASS with a note; different family class (serif vs sans) → WARN |
 | Weight hierarchy (what is bold / uppercase) | tolerant | differs → WARN |
 | Colours (text, price, sale, CTA) | tolerant | same visual family → PASS; clearly different hue → WARN |

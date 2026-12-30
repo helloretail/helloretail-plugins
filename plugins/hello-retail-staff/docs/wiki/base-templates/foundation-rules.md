@@ -47,7 +47,7 @@ A customer design sometimes needs inputs the base doesn't have. For example, whe
 
 JavaScript can't read these inputs. When a script needs one, render it into a `data-*` attribute on a wrapper element and read it from there (`search-developer` → `references/layout-options.md` has a worked example).
 
-Recommendation designs are different: fixed texts become inline `{% input … %}` blocks in the tile, not a declarations block, so this section doesn't apply to them.
+Recommendation designs are different: `{% input headline %}` is the only input field. The MCP cannot fill in input values, so every other text is written in the design itself — with a Liquid `case` or a JavaScript object when the design serves several languages. This section doesn't apply to them.
 
 ## How to extend instead
 
