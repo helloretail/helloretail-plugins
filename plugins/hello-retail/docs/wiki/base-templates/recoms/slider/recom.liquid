@@ -8,12 +8,15 @@
     - the swiper-wrapper / swiper-slide / swiper-button-* structure
     - the swiper init <script> (tune breakpoints / version only)
 
+  Older customer with other boxes on Swiper 6? See "Fallback: Swiper 6 for older
+  customers" in ../README.md before using this template.
+
   Operator must replace BANNER_SIZE_NAME_PLACEHOLDER with the banner size name
   created for this design.
 {% endcomment %}
 <div id="hello-retail-{{ key }}">
 	<h2>{% input headline %}</h2>
-	<div id="slider-{{ key }}" class="swiper-container">
+	<div id="slider-{{ key }}" class="swiper">
 		<div class="swiper-wrapper">
 		{% for product in products %}
 			{% comment %} Replace "BANNER_SIZE_NAME_PLACEHOLDER" with the size created for this design {% endcomment %}
