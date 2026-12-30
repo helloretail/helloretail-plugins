@@ -10,6 +10,7 @@
  *      description is within the length the model matches on, all JSON parses, every path a
  *      skill writes to another skill or to docs/ resolves inside its own plugin, and no
  *      forbidden files (customer output, secrets, OS noise) are tracked by git.
+ *   Every script under knowledge/ must also parse (syntax only, nothing is run).
  *   2. `claude plugin validate --strict` on the marketplace and on each plugin.
  *
  * Exit code 1 on any error. Warnings never fail the run.
@@ -18,6 +19,7 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import { Script } from "node:vm";
 import { load as parseYaml } from "js-yaml";
 
 const ROOT = resolve(fileURLToPath(new URL("..", import.meta.url)));
@@ -292,7 +294,28 @@ try {
 }
 
 // ---------------------------------------------------------------------------
-// 4. claude plugin validate
+// 4. every script under knowledge/ parses (syntax only, nothing is run)
+// ---------------------------------------------------------------------------
+// A Playwright code file (`async (page) => {…}`) is wrapped in parentheses by the tool that runs it,
+// so it has to be one expression: even a semicolon after the last brace breaks it.
+const KNOWLEDGE = join(ROOT, "knowledge");
+for (const f of existsSync(KNOWLEDGE) ? walkFiles(KNOWLEDGE) : []) {
+  if (f.endsWith(".js")) {
+    const code = readFileSync(f, "utf8");
+    const isCodeFile = /^async \(page\) =>/m.test(code);
+    try {
+      new Script(isCodeFile ? `(${code}\n)` : code);
+    } catch (e) {
+      fail(`${rel(f)}: does not parse — ${e.message}${isCodeFile ? " (a Playwright code file must be one expression, with no semicolon at the end)" : ""}`);
+    }
+  } else if (/\.[mc]js$/.test(f)) {
+    const r = spawnSync(process.execPath, ["--check", f], { encoding: "utf8" });
+    if (r.status !== 0) fail(`${rel(f)}: does not parse —\n${(r.stderr ?? "").trim()}`);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// 5. claude plugin validate
 // ---------------------------------------------------------------------------
 function claudeCli() {
   if (process.env.CLAUDE_BIN) return [process.env.CLAUDE_BIN];

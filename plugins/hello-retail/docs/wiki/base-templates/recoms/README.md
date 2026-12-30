@@ -73,7 +73,7 @@ The slider is initialised through HR's wrapper on the `ADDWISH_PARTNER_NS` names
 _.util.swiper_slider("11.2.8", "#slider-{{ key }}", { /* options */ });
 ```
 
-The first argument pins the Swiper version (the base ships `"11.2.8"`). Only the first version a page requests is loaded, so every box that can share a page must pin the same one. The third argument is a standard Swiper config (`loop`, `slidesPerView`, `slidesPerGroup`, `navigation`, `breakpoints`). See [../../cheat-sheets/recoms/general.md](../../cheat-sheets/recoms/general.md#_swiper-version--how-to-upgrade_).
+The first argument pins the Swiper version (the base ships `"11.2.8"`). Only the first version a page requests is loaded, so every box that can share a page must pin the same one. The root class goes with the version: `swiper` for Swiper 11, `swiper-container` for `"6.5.6"`. The third argument is a standard Swiper config (`loop`, `slidesPerView`, `slidesPerGroup`, `navigation`, `breakpoints`). See [../../cheat-sheets/recoms/general.md](../../cheat-sheets/recoms/general.md#_swiper-version--how-to-upgrade_).
 
 ## Editing rules
 
@@ -104,5 +104,6 @@ The `recom-developer` skill (`${CLAUDE_PLUGIN_ROOT}/skills/recom-developer/`) au
 ---
 
 ## Timeline
+- 2026-12-30: The slider root class is `swiper`, the class Swiper 11 styles. The old `swiper-container` got no `overflow: hidden`, so slides spilled out of the box.
 - 2026-11-12: `{{ CUSTOM_STYLING_BLOCK }}` is described as staying empty, in line with the `recom-developer` and `tile-extractor` skills (no tile CSS is written).
 - 2026-06-02: Recoms base templates seeded. `slider/` variant created from the team's canonical recom Liquid + CSS. v0 scope: single slider variant, Liquid + CSS only.

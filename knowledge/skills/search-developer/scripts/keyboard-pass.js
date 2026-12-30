@@ -68,4 +68,4 @@ async (page) => {
 		themeInert,
 		inertAfterClose,
 	};
-};
+}
