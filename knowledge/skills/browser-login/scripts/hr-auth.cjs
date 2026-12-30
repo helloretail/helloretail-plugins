@@ -249,7 +249,8 @@ async function login() {
   if (!loaded) {
     warn(`This login window has no network, so ${LOGIN_URL} cannot load (${loadError}).`);
     warn("Nothing was changed. Run this script from a terminal window of your own:");
-    warn(`  bash ${process.argv[1]}`);
+    const call = process.platform === "win32" ? "& " : "";
+    warn(`  ${call}"${process.execPath}" "${process.argv[1]}" login`);
     await ctx.close().catch(() => {});
     return 4;
   }

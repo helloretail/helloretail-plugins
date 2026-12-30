@@ -17,15 +17,17 @@
   ```
 
 - The plugin's `.mcp.json` launches `${USERPROFILE}/.hr-node/bin/node` with forward slashes.
-  Windows resolves that to `node.exe`, which the script copies into place. If the twelve
+  Windows resolves that to `node.exe`, which the script copies into place when it is missing or
+  older than Node 18. If the twelve
   `playwright*` servers still show as failed after a restart, re-run with `-RegisterServers`:
   it registers user-scope copies with absolute Windows paths (via the `claude` CLI when on
   PATH, otherwise by editing `~\.claude.json` directly with a backup at
   `.claude.json.hr-backup`). Never use `cmd /c npx` — it is unreliable for MCP stdio.
 - Headed browsers are forced through `--config %USERPROFILE%\.hr-pw\hr-mcp-config.json`;
   Windows was observed launching headless without it.
-- There is no Claude in Chrome on Windows, so fixing the Playwright setup is the effective
-  only route to a logged-in QA browser.
+- Claude in Chrome works on Windows too. It drives the operator's own Chrome and needs none of
+  this setup; this script is only for the `playwright*` servers. Which of the two to use is in
+  `${CLAUDE_PLUGIN_ROOT}/docs/browser-login.md`.
 
 ## Prerequisites the script cannot handle
 
