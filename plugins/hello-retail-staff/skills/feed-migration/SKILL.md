@@ -66,7 +66,7 @@ What never changes: which source field a value comes from (Step 3), and the pric
 |---|---|
 | The V1 configuration | Required. Crawl strings or crawlSpec JSON. If someone says a feed "has custom logic" without pasting it, ask — never guess at old behaviour. |
 | `websiteUuid` | To read the V1 config and to create the feed. `internal_feeds_listV1Configs` finds the ACTIVE feed; migrate each ACTIVE one, and say so if there are several. |
-| In place, or alongside? | `feeds_update` on an existing V2 feed, or `feeds_create` a new one. Ask; it changes Step 9. |
+| Overwrite an existing V2 feed, or create a new one? | Overwriting uses `feeds_update`, a new feed uses `feeds_create`. Ask; it changes Step 9. |
 
 The feed's url, auth and run settings all come out of the V1 config — it carries the url,
 any bearer token or API key, the interval and the cache-busting flag. You do not need
@@ -145,7 +145,7 @@ modules the names are mixed-case as the selectors spell them (`coverImg`, `oldPr
 
 - **Types.** Element text is typed on the way in — `<price>249</price>` becomes the number
   `249`, `<instock>true</instock>` the boolean `true`, `<sku>00123</sku>` a string. Use the
-  value as it is: `inStock: item.instock`, `price: Math.round(item.price)`. The one place a
+  value as it is: `inStock: item.instock`, `price: item.price`. The one place a
   type matters is a string method on a value that *can* arrive numeric — a SKU, a
   comma-separated id list — and there `String(item.x ?? '')` goes in front of the `.split`.
   Typing is lossy for identifiers: `<sku>12.50</sku>` arrives as `12.5`, and `String()` does
@@ -244,22 +244,32 @@ whether its attribute simply needs adding to `extraAttributes`.
 These are house rules. They override what the V1 config did and what the source appears to
 support.
 
-### Both safety stops are always off
+### Keep both page-size checks on, except where they are known to fail
 
-```json
-{"stopIfFewerThanExpected": false, "stopIfMoreThanExpected": false}
-```
+`feeds_create` turns both on by default. Leave them on:
 
-On every `feeds_create` and every `feeds_update`. Real sources do not return exact page
-sizes, and either flag turns that into a broken feed:
+- **`stopIfMoreThanExpected`**: a page with more items than `sizeValue` aborts the run, and
+  nothing is written.
+- **`stopIfFewerThanExpected`**: a page with fewer items than `sizeValue` is treated as the last
+  page. The run ends there and keeps what it has.
 
-- *More than expected* **aborts the run.** A SmartWeb feed asked for `length=100` answers
-  with 100 **master products** — but it emits one item per variant, so the page holds 354
-  items. The run dies on page one, and only for shops whose products have variants, which
-  is why it looks intermittent.
-- *Fewer than expected* **ends the run early and keeps what it has.** A Magento 2 feed
-  asked for `pageSize=200` returns 197, 196, 200, 199, 183… page by page. The run stops
-  after page one and 197 of 10194 products become "the whole catalogue".
+Turn one off only for a known problem:
+
+| Platform | Turn off | Why |
+|---|---|---|
+| Viskan | both | Pages sometimes hold too few or too many items. |
+| Magento 2 | `stopIfFewerThanExpected` | Pages come back short in the middle of the catalogue: 197, 196, 200, 199. With the check on, one feed would stop after 197 of 10194 products. |
+| SmartWeb | `stopIfMoreThanExpected` | `length=100` counts master products, but the feed returns one item per variant, so a page can hold 354 items. |
+
+**On any other platform**, compare the item count of the first few pages with `sizeValue` before
+the feed is activated, if you can fetch them. If a page that is not the last one is short, turn
+`stopIfFewerThanExpected` off: otherwise the run ends early, and with
+`deleteProductsMissingFromFeed: true` it deletes every product after that page. If a page is too
+long, first check that the page-size parameter has the right name, and turn
+`stopIfMoreThanExpected` off only if it does. Tell the user which check you turned off and why.
+
+When you overwrite an existing V2 feed, leave its two settings as they are unless one of them is
+the problem.
 
 ### Pagination defaults by platform
 
@@ -282,8 +292,8 @@ found in the config notes. A page parameter that changes nothing is the signal t
 have the wrong name: check that the item count actually drops before trusting it.
 
 **Record the observed page size next to the configured one.** "Asked for 100, the page
-returned 354 items" turns a future mystery failure into a known quantity — that line is
-the whole explanation for why the safety stops are off.
+returned 354 items" turns a future mystery failure into a known quantity — that line explains
+why a page-size check is off.
 
 **Prefer pagination even when one request works.** If the platform has page parameters,
 use them. A feed that currently succeeds by pulling 9 MB in a single request is one
@@ -332,7 +342,14 @@ summary.
 A wrong price is the most expensive thing this migration can produce and the easiest to get
 wrong quietly: a plausible reading yields a plausible number and nothing flags it.
 
-You cannot verify it yourself — that needs the feed body. So make the check someone else
+**Never add rounding.** `price: item.price` — `99.95` stays `99.95`. Round only where the V1
+chain of that same property has `.round()`, and with the same precision: `.round()` is
+`Math.round(n)`, `.round(2)` keeps two decimals (Appendix A). `Math.round(undefined)` is `NaN`,
+so guard a price that can be missing:
+`oldPrice: item.oldPrice == null ? undefined : Math.round(item.oldPrice)`. Name every price you
+round in the summary.
+
+You cannot verify a price yourself — that needs the feed body. So make the check someone else
 can run, and say so in the summary:
 
 > Before activating, open the feed editor, take three products — one plainly discounted,
@@ -499,7 +516,7 @@ config needed those because V1 saw only text; the V2 item does not.
 ```js
 // Don't:                                         // Do:
 inStock:  /true/.test(text(item.instock)),        inStock:  item.instock,
-price:    toNumber(item.price),                   price:    Math.round(item.price),
+price:    toNumber(item.price),                   price:    item.price,
 brand:    text(item.brand),                       brand:    item.brand,
 rating:   text(item.reviews && item.reviews.rating),   rating:   item.reviews?.rating,
 ```
@@ -616,7 +633,7 @@ write a transform for a Shopify feed.** Take the template and change exactly thr
 | `requestType` | `SINGLE_REQUEST`. The helper streams the whole catalogue in one response; a 3000-product shop is ~100 MB and still one request |
 | `headers` | `[]` — the credentials are in the url |
 | `allowDeltaRuns` | `true`. The top-level `deltaToken` is exactly what V2 stores and sends back as `deltaToken=`, the parameter the helper reads |
-| safety stops | off, as always |
+| page-size checks | leave the defaults; they only apply to paginated feeds |
 
 ### What each item carries
 
@@ -737,19 +754,23 @@ the operator's.
 
 ## Step 9 — Create or update
 
-- **In place**: `feeds_update` with the new `transformationCode`, plus `url`, `format` and
-  `itemsPath` if the source changed. Never set `state: ACTIVE` unless asked — leave it.
+- **Overwrite an existing V2 feed**: the feed has no draft, and an ACTIVE one uses the new transform at its next run.
+  Show the diff and get a yes before the call — `../feed-setup/SKILL.md` → *Ask before every
+  update of an existing feed*. The Step 8 report is not that yes. Then `feeds_update` with the
+  new `transformationCode`, plus `url` and `itemsPath` if the source changed. `feeds_update`
+  cannot change `format`: a source in another format needs a new feed. Never set `state: ACTIVE` unless asked — leave it.
   `feeds_update` replaces the transform whole, with no conflict warning: call `feeds_get`
   immediately before every `feeds_update` and merge any edit made in the dashboard
   meanwhile (`../feed-setup/SKILL.md` → *Re-read before every write*).
-- **Alongside**: `feeds_create` with `state: INACTIVE` and the Step 4 settings:
+- **Create a new feed** and leave the old one running: `feeds_create` with `state: INACTIVE` and
+  the Step 4 settings. For Magento 2:
 
   ```json
   {"requestType": "PAGE_BASED",
    "pageBasedConfig": {"pageVariable": "page", "pageInitialValue": 0,
                        "sizeVariable": "pageSize", "sizeValue": 200},
    "stopIfFewerThanExpected": false,
-   "stopIfMoreThanExpected": false,
+   "stopIfMoreThanExpected": true,
    "deleteProductsMissingFromFeed": true,
    "state": "INACTIVE"}
   ```
@@ -767,6 +788,12 @@ A feed created ACTIVE starts running within a minute, and a full run **deletes e
 product missing from its output** — which, with a transform still being verified, can mean
 most of the catalogue. Create INACTIVE and let a human activate it.
 
+**INACTIVE does not make a run safe.** A manual run of an INACTIVE feed is a real full run: it
+overwrites live product data and deletes what it did not return, while the old feed is still
+active. Do not run the new feed to test it, and tell the person not to. The rule and what to do
+after a run by mistake: `../feed-setup/SKILL.md` → *Running an INACTIVE feed writes to the live
+catalogue*.
+
 Then report the feed id and state, repeat the three-bucket summary, and point at the
 dashboard's feed editor, which runs the transform against the live feed without saving:
 
@@ -776,7 +803,8 @@ https://my.helloretail.com/company/app/{companyId}/websites/{websiteUuid}/feed/p
 
 `website_getInfo` returns `companyId`.
 
-After a run, `feeds_getLatestRun` is the check that matters: `problems` empty,
+Once a person has activated the feed and it has run, `feeds_getLatestRun` is the check that
+matters: `problems` empty,
 `autoCorrectedFields` empty (anything listed there is a field name you got wrong and the
 system silently renamed), `ignoredFields` empty (a nested object you returned and it
 dropped), and `total` close to what you predicted.
@@ -993,10 +1021,10 @@ function transform(item) {
     keywords:       [item.keywords, ...list(item.reference), ...list(item.variantAttributes?.attribute).map((attribute) => attribute.name)]
                       .filter(Boolean)
                       .join(' '),
-    price:          Math.round(item.price),
-    oldPrice:       Math.round(item.oldPrice),
-    priceExVat:     Math.round(item.price_no_tax),
-    oldPriceExVat:  Math.round(item.oldPrice_no_tax),
+    price:          item.price,
+    oldPrice:       item.oldPrice,
+    priceExVat:     item.price_no_tax,
+    oldPriceExVat:  item.oldPrice_no_tax,
 
     extraData: {
       stockMessage:       item.stock_message,

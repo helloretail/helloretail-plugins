@@ -286,7 +286,7 @@ alphabetical order on every sampled product, not smart-collections-first. If the
 |---|---|
 | Guessing V2 field names, or guarding on `product.variants` / `main_image` | every product skipped: a full run removes the catalogue |
 | Keeping `apikey`, `apipassword`, `currency` in the url | the V2 helper fails or prices the wrong market |
-| Updating the old feed in place, or activating the new one | live data changes before anyone compared |
+| Overwriting the old feed, or activating the new one | live data changes before anyone compared |
 | Running the new INACTIVE feed manually to "test" it | live products overwritten and missing ones deleted; the old feed may not restore them |
 | `variant.title.split(" / ")` for option1..3, or for the `options` order | wrong values when an option value contains " / " ("31 / 34" stored as "31"), and `findIndex` -1 puts that option first |
 | Using the D&TS Shopify-V2 template | cheapest-variant price, `_600x` images, tags as keywords, a different stock rule: not 1:1 |

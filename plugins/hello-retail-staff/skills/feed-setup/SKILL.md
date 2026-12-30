@@ -35,9 +35,22 @@ While you run this skill, watch for a step the hello-retail MCP cannot do: no to
 | `name` | `"my shop feed"` |
 | `url` | `https://example.com/feed.xml` |
 | `format` | `XML` or `JSON` |
-| `customHeaders` | `Authorization: Bearer tok_xxx` (if required) |
+| `headers` | `[{"type": "BEARER", "token": "{{ properties.feed_token }}"}]` (if required) |
 
 If any of these are missing, ask before proceeding.
+
+`headers` is a list, and each entry has a `type`:
+
+```json
+{"type": "BEARER", "token": "{{ properties.feed_token }}"}
+{"type": "BASIC", "username": "{{ properties.feed_user }}", "password": "{{ properties.feed_password }}"}
+{"type": "OTHER", "name": "X-Api-Key", "value": "{{ properties.feed_api_key }}"}
+```
+
+`BEARER` and `BASIC` both set the `Authorization` header, so use only one of them. Do not write
+the token or password itself into the feed: name a customer property, as above. `properties_list`
+shows which names the website has and where the customer adds a missing one. On `feeds_update`,
+`headers` replaces all of the feed's current headers.
 
 ---
 
@@ -99,8 +112,11 @@ Call `feeds_create` with:
 
 - All five input fields from the user
 - `itemsPath` — path to the repeating product element (e.g. `products>product`)
-- `requestType: PAGE_BASED`
-- `pageBasedConfig` — see pagination defaults below
+- `requestType` — `SINGLE_REQUEST` or `PAGE_BASED`, depending on the platform: see *One request or
+  page by page?* below
+- `pageBasedConfig` — only with `PAGE_BASED`; see the same section
+- `stopIfFewerThanExpected` and `stopIfMoreThanExpected` — leave both `true` (the default), except
+  on the platforms listed in *Keep both page-size checks on, except where they are known to fail*
 - `transformationCode` — the transform you wrote
 - `deleteProductsMissingFromFeed` — `true` (the default) for a feed carrying the whole catalogue;
   `false` for one that carries a subset or only enriches existing products, since `true` deletes
@@ -109,7 +125,9 @@ Call `feeds_create` with:
 ### Step 5 — Confirm
 
 Report the feed ID and state. Feeds are always left `INACTIVE` — never activate a feed
-unless the user explicitly asks. Then write the hand-off record (`${CLAUDE_PLUGIN_ROOT}/docs/hand-off.md` → *The record*: `customer-handoff` in record mode where the plugin has it; stage `setup-data`; mandatory — do not ask whether to, do not skip): the feed ID, the source type and every
+unless the user explicitly asks. Tell the user to check the transform with the feed editor's
+test in the dashboard, which saves nothing, and **not to run the feed to test it**: see
+*Running an INACTIVE feed writes to the live catalogue* below. Then write the hand-off record (`${CLAUDE_PLUGIN_ROOT}/docs/hand-off.md` → *The record*: `customer-handoff` in record mode where the plugin has it; stage `setup-data`; mandatory — do not ask whether to, do not skip): the feed ID, the source type and every
 non-obvious transform (why it exists, when it can go) belong in it.
 
 ---
@@ -264,9 +282,23 @@ changed.
 
 ---
 
-## Pagination defaults
+## One request or page by page?
 
-Unless the user specifies otherwise, always use:
+Unless the user specifies otherwise, the platform decides:
+
+| Platform | `requestType` | Settings |
+|---|---|---|
+| Shopify | `SINGLE_REQUEST` | No `pageBasedConfig`. `cacheBusting: true`, `allowDeltaRuns: true` |
+| Wikinggruppen | `SINGLE_REQUEST` | No `pageBasedConfig`. `cacheBusting: true`, `allowDeltaRuns: false` |
+| Magento 2, WooCommerce, PrestaShop | `PAGE_BASED` | The defaults below |
+| SmartWeb | `PAGE_BASED` | `start` from `0`, `length` `100` instead of `page` and `pageSize` |
+| Viskan | `PAGE_BASED` | First page and size parameter differ per version: `${CLAUDE_PLUGIN_ROOT}/docs/wiki/platforms/viskan/feeds.md` |
+
+**Any other platform:** fetch the feed with and without the page parameters. If they change which
+products come back, use `PAGE_BASED`. If the whole catalogue comes back either way, use
+`SINGLE_REQUEST`.
+
+The defaults for `PAGE_BASED`:
 
 ```json
 requestType: "PAGE_BASED"
@@ -276,7 +308,52 @@ pageBasedConfig: {
   "sizeVariable": "pageSize",
   "sizeValue": 200
 }
+stopIfFewerThanExpected: true
+stopIfMoreThanExpected: true
 ```
+
+### Keep both page-size checks on, except where they are known to fail
+
+`feeds_create` turns both on by default. Leave them on:
+
+- **`stopIfMoreThanExpected`**: a page with more items than `sizeValue` aborts the run, and
+  nothing is written.
+- **`stopIfFewerThanExpected`**: a page with fewer items than `sizeValue` is treated as the last
+  page. The run ends there and keeps what it has.
+
+Turn one off only for a known problem:
+
+| Platform | Turn off | Why |
+|---|---|---|
+| Viskan | both | Pages sometimes hold too few or too many items. |
+| Magento 2 | `stopIfFewerThanExpected` | Pages come back short in the middle of the catalogue: 197, 196, 200, 199. With the check on, one feed would stop after 197 of 10194 products. |
+| SmartWeb | `stopIfMoreThanExpected` | `length=100` counts master products, but the feed returns one item per variant, so a page can hold 354 items. |
+
+**On any other platform**, compare the item count of the first few pages with `sizeValue` before
+the feed is activated, if you can fetch them. If a page that is not the last one is short, turn
+`stopIfFewerThanExpected` off: otherwise the run ends early, and with
+`deleteProductsMissingFromFeed: true` it deletes every product after that page. If a page is too
+long, first check that the page-size parameter has the right name, and turn
+`stopIfMoreThanExpected` off only if it does. Tell the user which check you turned off and why.
+
+---
+
+## Running an INACTIVE feed writes to the live catalogue
+
+`INACTIVE` only stops the schedule. A manual run — `feeds_run`, or the dashboard — is a real
+full run whatever the state: it overwrites live product data, and with
+`deleteProductsMissingFromFeed: true` it deletes every product the feed did not return, also
+those from another feed that is still active.
+
+- **To check a transform**, use the feed editor's test in the dashboard. It runs against the
+  live feed and saves nothing.
+- **Never call `feeds_run` on your own initiative.** Run a feed only when the user asks for that
+  run or says yes to it. Before you ask, read the feed with `feeds_get` and say what the run
+  will do: which website, that it writes to the live catalogue, and whether it deletes
+  missing products.
+- **If a feed was run by mistake**, `productData_getChanges` at the run's timestamp shows what
+  changed. Another feed does not always put the data back by itself: when its download is
+  unchanged, its next run writes nothing.
 
 ---
 
@@ -317,13 +394,27 @@ an earlier copy overwrites any edit someone made in the dashboard meanwhile.
 - A lost edit can be restored from `internal_auditLog_getEntrySnapshots` (staff only, where
   the MCP has it).
 
+### Ask before every update of an existing feed
+
+A feed has no draft. `feeds_update` saves at once, and the next run of an ACTIVE feed uses the
+new transform and settings on the live catalogue. So for every `feeds_update`:
+
+1. Show the diff against the code and settings you just read with `feeds_get`: changed lines
+   only, plus old → new for each changed setting.
+2. Say whether the feed is ACTIVE, and so whether the change goes live at the next run.
+3. Ask with `AskUserQuestion`, header `Push`, options *Update the feed* / *Don't update*,
+   neither one recommended. No picker in the session → ask in prose. No answer → no update.
+4. Write only after a yes to that diff. A changed diff is a new question.
+
 ### Order of operations for a mapping fix
 
 1. Read the current transform with `feeds_get` — do not assume feeds of the same
    customer are identical. Shared helpers drift; diff them.
 2. Fix the extraction **and** add/keep `|| ""` in the same edit. Adding `|| ""` on its own
-   turns a silent miss into an active wipe of good data.
-3. Trigger a full run.
+   turns a silent miss into an active wipe of good data. Then get a yes for the diff
+   (*Ask before every update of an existing feed*).
+3. Get a full run done — on the user's yes, see *Running an INACTIVE feed writes to the live
+   catalogue*, which applies to an ACTIVE feed's manual run too.
 4. Confirm with `feeds_listRuns` that a `FULL` run completed after your edit.
 5. Verify with `productData_get` — a product that was previously wrong, and a product that
    was previously right (to catch regressions).
