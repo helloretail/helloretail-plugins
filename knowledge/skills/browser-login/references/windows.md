@@ -41,9 +41,11 @@ No admin rights are needed for any of the `%USERPROFILE%\.hr-*` installs.
 
 ## Refreshing the login without a terminal
 
-The script drops `HR Browser Login.cmd` on the Desktop. Double-clicking it re-runs the setup:
-the window opens, the operator logs in, the session is saved. Plugin updates can move the
-script's cache path; the launcher is regenerated on the next successful run.
+Normally Claude re-runs the script when the login has expired. An operator who wants to do it
+without Claude or a terminal can ask for a desktop shortcut: run the script once with
+`-DesktopShortcut`. Do not create it unasked. Double-clicking `HR Browser Login.cmd` then opens the
+login window and saves the session. A plugin update can move the script and break the shortcut;
+running with `-DesktopShortcut` again repairs it.
 
 ## Acceptance checks
 

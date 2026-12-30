@@ -15,14 +15,19 @@
 #   powershell -ExecutionPolicy Bypass -File setup-hr-browsers.ps1
 #   powershell -ExecutionPolicy Bypass -File setup-hr-browsers.ps1 -Update           # reinstall Playwright at the pinned versions
 #   powershell -ExecutionPolicy Bypass -File setup-hr-browsers.ps1 -RegisterServers  # see below
+#   powershell -ExecutionPolicy Bypass -File setup-hr-browsers.ps1 -DesktopShortcut  # see below
 #
 # -RegisterServers additionally registers user-scope copies of the twelve playwright servers
 # (playwright, playwright-01..10, playwright-profile) with absolute Windows paths. Use it only
 # if the plugin's own servers do not connect after a restart - normally the plugin entries,
 # which resolve %USERPROFILE% themselves, are all you need.
+#
+# -DesktopShortcut additionally puts "HR Browser Login.cmd" on the Desktop, which re-runs this
+# script to refresh the login without a terminal. Only when the operator asks for it.
 param(
   [switch]$Update,
-  [switch]$RegisterServers
+  [switch]$RegisterServers,
+  [switch]$DesktopShortcut
 )
 $ErrorActionPreference = "Stop"
 
@@ -213,15 +218,17 @@ console.log("Registered " + Object.keys(servers).length + " servers in " + p + "
   }
 }
 
-# Double-click Desktop launcher so a non-technical operator can refresh the login without a
-# terminal. Plugin updates may move this script; the launcher is regenerated on the next run.
-try {
-  $launcher = Join-Path ([Environment]::GetFolderPath("Desktop")) "HR Browser Login.cmd"
-  @("@echo off",
-    "powershell -ExecutionPolicy Bypass -File `"$PSCommandPath`"",
-    "pause") -join "`r`n" | Set-Content -Path $launcher -Encoding ASCII
-  Write-Host "Desktop launcher created: $launcher (double-click any time to refresh the Hello Retail login)."
-} catch { Write-Host "Could not create Desktop launcher: $($_.Exception.Message)" }
+# --- Optional: Desktop shortcut ------------------------------------------------------------
+# A plugin update may move this script; re-run with -DesktopShortcut to point the shortcut at it.
+if ($DesktopShortcut) {
+  try {
+    $launcher = Join-Path ([Environment]::GetFolderPath("Desktop")) "HR Browser Login.cmd"
+    @("@echo off",
+      "powershell -ExecutionPolicy Bypass -File `"$PSCommandPath`"",
+      "pause") -join "`r`n" | Set-Content -Path $launcher -Encoding ASCII
+    Write-Host "Desktop shortcut created: $launcher (double-click any time to refresh the Hello Retail login)."
+  } catch { Write-Host "Could not create the Desktop shortcut: $($_.Exception.Message)" }
+}
 
 Write-Host ""
 Write-Host "Done. The playwright servers read $Auth when they open a browser."
