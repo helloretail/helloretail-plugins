@@ -56,7 +56,10 @@ settings from memory or from this file.
   unchanged). Edits DRAFT page configs using the design in place; updating a design
   used by a LIVE page config auto-creates a draft — the live page keeps serving the
   previous version until a human publishes the draft in My Hello Retail. The affected
-  page configs are reported in the result. **Never publish, never archive, never
+  page configs are reported in the result. The design is shared by all of the company's
+  websites: before you build, check which ones use it and flag it when that is more than one
+  (`${CLAUDE_PLUGIN_ROOT}/docs/design-writes.md` → *Is the design used on more than one
+  website?*). **Never publish, never archive, never
   delete.**
 - `pages_updateDesignFilters` / `pages_updateDesignSorting` — the enabled flag plus the
   settings list for each facet. The settings list **replaces the current list in
@@ -408,7 +411,8 @@ hierarchies use the `$`-separated encoding (`kids$shoes` = Kids > Shoes).
    file>` must print nothing: new CSS lives in `templateCss` only, never in a `<style>` block
    in `templateHtml` (`${CLAUDE_PLUGIN_ROOT}/docs/design-writes.md` → *Each language in its
    own field*; nothing but this check stops the write unless the plugin ships hooks). Then ask the `Push` gate: *Push as
-   draft* / *Don't push*, *Other* for changes, neither recommended
+   draft* / *Don't push*, *Other* for changes, neither recommended, and name in the question
+   every other website that uses the design
    (`${CLAUDE_PLUGIN_ROOT}/docs/design-writes.md` → *The sequence*, steps 4–5). *Don't push* ends
    without a write; *Other* carries a change — make it, show the new diff, ask again.
    On *Push as draft*, call `pages_updateDesign` with ONLY the template fields you changed

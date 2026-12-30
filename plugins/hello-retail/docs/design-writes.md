@@ -17,7 +17,8 @@ write rules.
 1. **Read first, whatever the state.** Call the `get*` tool for the design the operator named —
    LIVE, REVIEW, internal review or archived. Do not branch on the state to decide whether to
    read. What you read is the base you modify in place; nothing is regenerated from memory or
-   from a template.
+   from a template. For a recommendation or Pages design, also check which websites use it —
+   *Is the design used on more than one website?* below.
 2. **The payload spills to a file — never read it whole.** A real design is tens of KB and
    exceeds the tool-result limit. Extract each field to a file in the session's scratch folder
    (`jq -r .<field> <spilled file> > <field file>`) and keep an untouched copy of each for the
@@ -43,13 +44,35 @@ write rules.
    copy you sent. Whitespace the platform changes on save (a trailing newline, dropped blank
    lines — `diff -wB` ignores them) is not a difference; anything else is. A field that had
    carriage returns is compared with them stripped (*Carriage returns do not survive a write*
-   below). Spot-check that one field you did not write is unchanged. This step is `recom-developer`'s and
-   `pages-developer`'s (Pages: not verified after three attempts → report the write as **not
-   applied**); `search-developer` checks its push in the rendered overlay instead, in its own
-   verification step.
+   below). Spot-check that one field you did not write is unchanged. This applies to
+   Search, recommendations and Pages alike. A check in the browser comes on top of it and does
+   not replace it: a rendered page does not show that every line was saved. Pages: not verified
+   after three attempts → report the write as **not applied**.
 8. **Tell the operator what is now a draft** — the design, and every box, page or config the
    write drafted — and that **they publish it in the My Hello Retail dashboard**. The MCP cannot
    publish, and neither can you.
+
+## Is the design used on more than one website?
+
+Recommendation designs and Pages designs belong to the company, not to one website. Saving one
+creates a draft of every LIVE box or page that uses it, **on all of the company's websites**. A
+Search design belongs to one search config, so this check does not apply there.
+
+Check it when you read the design, before you build anything:
+
+1. `website_getInfo` gives the `companyId`; `website_listForCompany` gives the company's websites.
+2. For each website, call `recoms_list` (recommendations) or `pages_listConfigs` (Pages) and
+   collect every box or page whose `designKey` is the design you will edit.
+3. **Used on more than one website → flag it to the operator straight away**: name each website,
+   say whether it is PRODUCTION or TEST, and list its boxes or pages. Ask whether the change is
+   meant for all of them. If it is for one website only, copy the design (`recoms_copyDesign` /
+   `pages_copyDesign`), point that website's boxes or pages at the copy, and edit the copy.
+4. **Repeat it in the `Push` question itself**, because the operator may see only the question:
+   "This design is also used on shop.example and shop2.example. Pushing creates drafts there too."
+5. A website you could not read is named as *not checked*. Never report it as not using the design.
+
+The same goes for `pages_updateDesignFilters` and `pages_updateDesignSorting`, which change the
+same shared design.
 
 ## Each language in its own field
 
@@ -133,7 +156,10 @@ grep -nE '\{# \w+ \w*[0-9]' <field file>     # no hit may be a name you added
 ## Check before you report
 
 - [ ] The diff of the changed regions was shown, labelled by field, with the full fields offered.
+- [ ] Recommendations and Pages: every website of the company was checked for the design, and use
+      on more than one website was flagged before the build and in the `Push` question.
 - [ ] The `Push` answer came before the write.
+- [ ] Every written field was read back and compared with the copy that was sent, Search included.
 - [ ] Only the changed fields were written, raw, as a draft; nothing was published.
 - [ ] Every CSS change is in the stylesheet field; the markup field has no `<style>` element.
 - [ ] No explanatory comments were added to any field.
