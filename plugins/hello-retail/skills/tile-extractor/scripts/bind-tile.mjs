@@ -10,7 +10,7 @@
  *                   MULTI-TILE DIFF snippet in references/survey-snippets.md:
  *                     [TEXT:3]              a text node that differs between two normal tiles
  *                     [ATTR:data-id:4]      an attribute value that differs between two normal tiles
- *                     [URL:src]             a URL-bearing attribute value
+ *                     [URL:src:2]           an address (image, link); every different one has its own
  *                     [CLASS:sale:8]        a class token present only in one state
  *                     [STATE:9]             a text, attribute value or class that is there in both
  *                                           tiles but changes in a state
@@ -24,7 +24,7 @@
  *                                           an element present only in one state (or missing in one)
  *   bindings.json   the BINDINGS table the model filled:
  *                     {
- *                       "spots":    { "TEXT:3": "{{ product.title }}", "URL:src": "{{ product.imgUrl }}",
+ *                       "spots":    { "TEXT:3": "{{ product.title }}", "URL:src:2": "{{ product.imgUrl }}",
  *                                     "STATE:9": "{% if product.inStock == false %}Sold out{% else %}Add to cart{% endif %}", … },
  *                       "branches": { "BRANCH:sale:7": "product.isOnSale",
  *                                     "BRANCH:not-soldout:9": "product.inStock",
@@ -48,11 +48,11 @@
  *
  *   node bind-tile.mjs --preview --diff diff.json --state sale [--bindings bindings.json] --out preview-sale.html
  *
- *   diff.json       the whole MULTI-TILE DIFF result saved as-is (spots, branches, skeleton,
- *                   urlValues). --state names the specimen to render: normal, sale, soldout,
- *                   badge, … Branch markers keep or drop their element for that state, class tokens
- *                   resolve to the state's classes, [STATE] tokens to that state's own value, [TEXT]/[ATTR] tokens take the normal specimen's
- *                   values, [URL] tokens the recorded native URLs, [INPUT] the native text,
+ *   diff.json       the whole MULTI-TILE DIFF result saved as-is (spots, branches, skeleton).
+ *                   --state names the specimen to render: normal, sale, soldout, badge, …
+ *                   Branch markers keep or drop their element for that state, class tokens resolve
+ *                   to the state's classes, [STATE] tokens to that state's own value, [TEXT], [ATTR]
+ *                   and [URL] tokens take the normal specimen's values, [INPUT] the native text,
  *                   [TRACKING] a placeholder. --bindings, when given, applies the same root edits
  *                   as BIND so the preview shows the tile exactly as the template will emit it.
  */
@@ -168,12 +168,10 @@ if (args.preview) {
   });
   html = html.replace(/\[INPUT:([^\]]+)\]/g, (m, name) => spotById[`INPUT:${name}`]?.text ?? name);
   html = html.split("[TRACKING]").join("preview");
-  let k = 0;
-  const urls = diff.urlValues || [];
-  html = html.replace(/\[URL:[^\]]+\]/g, () => {
-    const v = urls[k++];
-    if (v === undefined) missingValues.add(`[URL] #${k}`);
-    return v ?? "";
+  html = html.replace(/\[(URL:[^\]]+)\]/g, (m, id) => {
+    const v = spotById[id]?.normal;
+    if (v === undefined) missingValues.add(m);
+    return escapeHtml(v ?? "");
   });
   html = html.replace(/\[CLASS:([^:\]]+):[^\]]*\]/g, (m, st) => (st === state ? branchById[m.slice(1, -1)]?.adds || "" : ""));
 

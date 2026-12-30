@@ -395,14 +395,34 @@ additions the rules require, so that nothing is ever added to the copy by hand:
     });
     return m;
   };
-  const origUrls = new Map();
-  const remember = (e, name, values) => { const m = origUrls.get(e) || {}; m[name] = values; origUrls.set(e, m); };
-  const tokenise = (el) => {
+  const spots = [];
+  const branches = [];
+  let n = 0;
+  // Every different address gets its own token and row. Two elements share a token only when the
+  // attribute is the same and the address matches in both normal tiles (a product link used twice).
+  const tokenise = (el, where, readB, state) => {
+    const seen = new Map();
+    const urlsIn = (v) => [...(v || "").matchAll(/url\(([^)]*)\)/gi)].map((x) => x[1]);
     [el, ...el.querySelectorAll("*")].forEach((e) => {
+      const path = where(e), B = readB(path);
+      const token = (attr, value, valueB) => {
+        const key = JSON.stringify([attr, value, valueB]);
+        if (!seen.has(key)) {
+          const id = "URL:" + attr + ":" + (++n);
+          seen.set(key, id);
+          const cls = (e.getAttribute("class") || "").replace(/\[[^\]]*\]/g, "").trim();
+          spots.push({ id, path, kind: "url", attr, element: e.tagName.toLowerCase() + (cls ? "." + cls.split(/\s+/).join(".") : ""), ...(state ? { state } : {}), normal: value, normalB: valueB });
+        }
+        return "[" + seen.get(key) + "]";
+      };
       for (const a of [...e.attributes]) {
         if (INJECTED.test(a.name)) { e.removeAttribute(a.name); continue; }
-        if (URLATTR.test(a.name) || a.value.includes("://")) { remember(e, a.name, [a.value]); e.setAttribute(a.name, "[URL:" + a.name + "]"); continue; }
-        if (a.name === "style" && /url\(/i.test(a.value)) { remember(e, "style", [...a.value.matchAll(/url\(([^)]*)\)/gi)].map((x) => x[1])); e.setAttribute("style", a.value.replace(/url\([^)]*\)/gi, "url([URL:style])")); }
+        if (URLATTR.test(a.name) || a.value.includes("://")) { if (a.value) e.setAttribute(a.name, token(a.name, a.value, B[a.name])); continue; }
+        if (a.name === "style" && /url\(/i.test(a.value)) {
+          const other = urlsIn(B.style);
+          let i = 0;
+          e.setAttribute("style", a.value.replace(/url\(([^)]*)\)/gi, (m, v) => "url(" + token("style", v, other[i++]) + ")"));
+        }
       }
     });
   };
@@ -414,9 +434,6 @@ additions the rules require, so that nothing is ever added to the copy by hand:
   const base = maps.normal, other = maps.normalB;
   const skeleton = tiles.normal.cloneNode(true);
   const skel = scan(skeleton);
-  const spots = [];
-  const branches = [];
-  let n = 0;
   for (const [path, a] of base) {
     const s = skel.get(path), b = other.get(path);
     const textNodes = [...s.el.childNodes].filter((t) => t.nodeType === 3 && t.textContent.trim());
@@ -435,10 +452,8 @@ additions the rules require, so that nothing is ever added to the copy by hand:
       }
     }
   }
-  tokenise(skeleton);
-  [...skeleton.querySelectorAll("*"), skeleton].forEach((e) => {
-    for (const a of [...e.attributes]) { const m = /\[URL:([^\]]+)\]/.exec(a.value); if (m && !spots.find((x) => x.id === "URL:" + m[1])) spots.push({ id: "URL:" + m[1], kind: "url", attr: m[1] }); }
-  });
+  const skelPath = new Map([...skel].map(([path, x]) => [x.el, path]));
+  tokenise(skeleton, (e) => skelPath.get(e), (path) => (other.get(path) || { attrs: {} }).attrs);
   if (ATC_SELECTOR) {
     const atc = [skeleton, ...skeleton.querySelectorAll("*")].filter((e) => e.matches(ATC_SELECTOR));
     atc.forEach((e) => {
@@ -543,7 +558,7 @@ additions the rules require, so that nothing is ever added to the copy by hand:
       if (!parent) continue;
       const id = "BRANCH:" + state + ":" + (++n);
       const clone = x.el.cloneNode(true);
-      tokenise(clone);
+      tokenise(clone, () => path, () => ({}), state);
       const fixed = new Set(Object.values(FIXED_TEXTS));
       [clone, ...clone.querySelectorAll("*")].forEach((e) => [...e.childNodes].forEach((t) => {
         const txt = t.nodeType === 3 ? t.textContent.trim() : "";
@@ -570,21 +585,14 @@ additions the rules require, so that nothing is ever added to the copy by hand:
       branches.push({ id, state, path, kind: "missing-in-state" });
     }
   }
-  const urlValues = [];
-  [skeleton, ...skeleton.querySelectorAll("*")].forEach((e) => [...e.attributes].forEach((a) => {
-    const count = (a.value.match(/\[URL:/g) || []).length;
-    if (!count) return;
-    const vals = (origUrls.get(e) || {})[a.name] || [];
-    for (let i = 0; i < count; i++) urlValues.push(vals[i] || "");
-  }));
-  return { specimens: Object.keys(tiles), spots, branches, skeleton: skeleton.outerHTML, urlValues };
+  return { specimens: Object.keys(tiles), spots, branches, skeleton: skeleton.outerHTML };
 })();
 ```
 
 Save the whole result as `diff.json` in the scratch folder (the fidelity check reads it) and its
 `skeleton` field as `skeleton.html`. The result has three parts, and each goes somewhere:
 
-- **`skeleton`** — the normal tile with `[TEXT:n]`, `[ATTR:name:n]`, `[URL:name]`, `[CLASS:state:n]`
+- **`skeleton`** — the normal tile with `[TEXT:n]`, `[ATTR:name:n]`, `[URL:name:n]`, `[CLASS:state:n]`
   and `[STATE:n]` tokens (`hr-state-n=""` where a whole attribute comes or goes), and `<!--HR-IF:…-->` / `<!--HR-ENDIF:…-->` markers around state-only markup. Save it as
   `skeleton.html` in the session scratch folder. **Never edit it by hand.**
 - **`spots`** and **`branches`** — the rows of the BINDINGS table. For each spot decide the feed
@@ -596,6 +604,13 @@ Save the whole result as `diff.json` in the scratch folder (the fidelity check r
   out as `TEXT` rows of their own, carrying the state specimen's value: bind a computed one to its
   expression (`{{ product.oldPrice | minus: product.price | times: 100 | divided_by: product.oldPrice | round }}`)
   and a fixed label to the literal text itself (or list it in `FIXED_TEXTS` for recom).
+- **`URL` rows** in `spots` — one per different address, so a product photo and a brand logo, or a
+  product link and a brand link, each have their own. `element`, `normal` and `normalB` show which
+  one it is: look at the addresses, never bind every `src` to `product.imgUrl`. The same address in
+  both normal tiles is a fixed asset (an icon) or a value the two products share (the same brand):
+  check a third product before you write it as a literal. No feed field for it → MISSING DATA. When
+  a state may lead to another page (a sold-out tile), compare that tile's `href` yourself; a link
+  that already differs per product is not reported as a state change.
 - **`STATE` rows** in `spots` — an element that is in both tiles but changes. `normal` is what the
   skeleton had there, `states` holds the value per state. Bind each to a complete expression, with
   `normal` copied unchanged into the `else` part, tokens included:
@@ -603,7 +618,7 @@ Save the whole result as `diff.json` in the scratch folder (the fidelity check r
   | `kind` | Example binding |
   |---|---|
   | `state-text` | `{% if product.inStock == false %}Sold out{% else %}Add to cart{% endif %}` |
-  | `state-attr` (the value changes) | `{% if product.inStock == false %}{{ product.url }}{% else %}[URL:href]{% endif %}` |
+  | `state-attr` (the value changes) | `{% if product.inStock == false %}{{ product.url }}{% else %}[URL:href:4]{% endif %}` |
   | `state-attr-presence` (the whole attribute comes or goes) | `{% if product.inStock == false %}disabled{% endif %}` |
   | `state-class-missing` | `{% unless product.inStock == false %}is-available{% endunless %}` |
 
