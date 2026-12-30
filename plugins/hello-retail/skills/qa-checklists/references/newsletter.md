@@ -203,7 +203,7 @@ newsletters). Name the fixture in every verdict.
 - [ ] Which campaigns use the design, and adoption semantics: Manual/Rolling keep their own
       copy until re-saved (dashboard shows "custom"); Auto adopts at once **and changes tiles in
       mail already in inboxes** (tiles are fetched on open) → OPERATOR
-- [ ] Badge/logo image assets are uploaded (dashboard only; `asset://` refs resolve) → OPERATOR
+- [ ] Badge/logo image assets are uploaded (`newsletterContent_createAssetUpload` or the dashboard; `asset://` refs resolve) → OPERATOR
 - [ ] Canvas size matches the ESP layout the customer uses (e.g. Mailchimp 2/3/4 per row
       starters are 298/197/147 wide) → OPERATOR confirm
 

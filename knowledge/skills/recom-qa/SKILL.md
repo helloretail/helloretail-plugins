@@ -130,6 +130,9 @@ Supervisor-adjacent checks without touching the Supervisor UI):
 - `recoms_getPlacement(websiteUuid, key)` and `recoms_getContextCrawlConfig(websiteUuid, key)`
   for **every LIVE box** — the placement selector and the crawl settings feed the "Every LIVE
   box can render" check in the Code QA checklist.
+- `recoms_getGeneralSettings(websiteUuid, key)` and `recoms_getAlgorithm(websiteUuid, key)` for
+  every box in scope — load order (`priority`), product count, `locked`, and the steps and filters
+  that pick the products.
 - `feeds_list` + `feeds_getLatestRun` — the feed-health line for the report header
   (`../qa-checklists/SKILL.md` Step 2.3). When the feed is failing, a price, sale-price or
   stock mismatch on a tile points to the feed first, not to the design.
@@ -817,9 +820,8 @@ scripts), then judge the differences it lists.
       sampled box for `inStock: false` products (cross-check suspicious tiles via
       `productData_get`): "never show OOS in recoms" is a standing HR rule, not a judgment
       call, and any OOS tile that does appear must carry the sold-out state with its ATC
-      disabled (real case: OOS products in recoms with clickable ATC, store-CH ×2). The
-      dashboard OOS-filter/boost setting itself stays on the OPERATOR list — this item checks
-      the rendered symptom.
+      disabled (real case: OOS products in recoms with clickable ATC, store-CH ×2). This item
+      checks the rendered symptom; the setting is *OOS handling* below.
 
 ### CTA Buttons & Tracking
 
@@ -954,12 +956,19 @@ scripts), then judge the differences it lists.
       allocation, NOT visual position** — which box sits higher on the PDP says nothing about it
       in either direction, so never report rendered stacking as a load-order defect (real
       retired finding, 2026-08-19: "Purchased together renders above Alternatives" was graded a
-      load-order contradiction; the visual order was the customer's own Figma spec). It's a
-      per-box Supervisor/dashboard field, not a template setting — field-verified twice
-      (store-IT, 2026-07-29 and 2026-08-10): nothing resembling an order/priority field in
-      `templateCode`/`templateStyles`, and `recoms_list` doesn't expose one either —
-      so the check itself is **OPERATOR** (dashboard: Alternatives carries the lowest
-      load-order value).
+      load-order contradiction; the visual order was the customer's own Figma spec). **Read it, never infer it:** `priority` in
+      `recoms_getGeneralSettings`, one call per box; 1 loads first, 10 last. It is not in the
+      template and not in `recoms_list`. Put every box on the page with its value in the report,
+      then grade:
+      - Alternatives has the lowest value on the PDP → PASS.
+      - Two boxes on the page share a value → **WARN**: they load in no fixed order, so the
+        products in each can change from visit to visit.
+      - A box other than a Retargeted one has a lower value than Alternatives, and the card does
+        not explain it → **WARN** with both values.
+      - Only a **Retargeted** box (first step `RETARGETED` in `recoms_getAlgorithm`) comes before
+        Alternatives → **NOTE** and a question for the operator, not a defect: the wiki advises
+        load order 1 for Retargeted boxes.
+      - No `website-uuid` → operator manual list.
 - [ ] **Visual box order on the PDP** — a separate, customer-owned decision: "Alternatives
       above the others" is HR's recommendation, not a rule. Grade the top-to-bottom order only
       against the ClickUp card / Figma (Step 1.5 brief); ticket silent → WARN + operator
@@ -1107,15 +1116,21 @@ drawer → *then* enable Show). Judge it against the drawer, not the category gr
       (`../qa-checklists/references/setup-and-data.md` → Tracking); otherwise one line
       "N/A — not part of this onboarding", never a FAIL
 
+### Box settings — read via MCP (requires website-uuid)
+
+Without a `website-uuid` they go on the operator manual list.
+
+- [ ] **Correct algorithms** (`recoms_getAlgorithm`) — the steps of each box match the logic the
+      ClickUp card describes (others-also-bought, popular-in-category, recently-viewed, …). Name
+      steps by their number, as the dashboard does. Card silent → list the steps as a NOTE
+- [ ] **OOS handling** (`recoms_getAlgorithm`) — a filter `inStock` = `true` for the whole box, or on
+      every step. Missing → WARN, and FAIL when an out-of-stock product shows in the box
+
 ### Dashboard — OPERATOR (manual)
 
-These cannot be verified via automation. They go on the operator manual list.
+No tool returns these. They go on the operator manual list.
 
-- [ ] **Correct algorithms** — each box uses the logic the ClickUp card describes
-      (others-also-bought, popular-in-category, recently-viewed, …) and shows the "correct
-      products" accordingly
-- [ ] **OOS handling** — out-of-stock products filtered or negatively boosted
-- [ ] **Personalization boosts** — `product.hierarchies` = `2`, `product.brand` = `2`
+- [ ] **Personalization boosts** — category and brand both `2`
 - [ ] **Banner / Retail Media** — banner slide appears in the right position if configured
 
 ### Supervisor — OPERATOR (manual; MCP supports naming/state detection)
@@ -1125,7 +1140,8 @@ Never automate the Supervisor UI (the no-dashboard-automation rule) or the my.he
 Where the MCP exposes the same fact, verify it there; otherwise flag for a manual check.
 
 - [ ] **Nothing 'live with pending changes' or 'locked'** when sent to QA — check box states
-      (`recoms_list` shows LIVE/DRAFT; lock state is a manual check)
+      (`recoms_list` lists a live box with unpublished changes twice, as LIVE and as its draft;
+      `locked` is in `recoms_getGeneralSettings`)
 - [ ] **Internal naming removed** — no `[NOTE]`-style internal tags left in design names
       (`recoms_listDesigns` returns titles — scan them)
 - [ ] **No duplicate recom engines** for this domain
@@ -1174,12 +1190,11 @@ Checks against `templateCode` / `templateStyles` that the rendered pass can't se
       `on: { afterInit }` (or uses delegated handlers), so loop-mode clone slides and re-renders
       don't produce dead or double-firing buttons.
 - [ ] **Load order** — **do not expect to find this in the template, and do not infer it from
-      rendered position.** It's a per-box Supervisor/dashboard field controlling which box
+      rendered position.** It's a per-box setting controlling which box
       receives the **first batch of products** — not visual stacking, so the rendered order
       (which box's `top` is smaller) is evidence about placement, never about load order (see
       the PDP item above; a rendered-order "load order" finding was retired 2026-08-19).
-      Confirmed absent from `templateCode`/`templateStyles` and `recoms_list`
-      (store-IT, 2026-07-29 and 2026-08-10) — the whole item goes to the operator list.
+      Read `priority` with `recoms_getGeneralSettings` and grade it as the PDP item says.
 - [ ] **Category visibility logic** — the <12-products rule is implemented **without** the nested
       `:has(eq:)` selector; the filters-active rule is present if the site has filters.
 - [ ] **Hierarchies / urls / productNumber selectors** — present in the relevant category/cart/
