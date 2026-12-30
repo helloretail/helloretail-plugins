@@ -346,7 +346,9 @@ by judgment:
 - a value that differs between **two normal tiles** of the same shop is **dynamic** (title, price,
   alt text, a product id inside `id`, `data-*` or `href`);
 - markup present in a **state tile** (sale, sold-out, badge) but not in the normal tile — or missing
-  from it — is a **branch**; a class that only a state tile carries is a **class token**.
+  from it — is a **branch**; a class that only a state tile carries is a **class token**;
+- an element that is in both but **changes** in a state tile (the button text becomes "Sold out", a
+  button gets `disabled`, a link points elsewhere, a class disappears) is a **state change**.
 
 Run once, after the survey has given you one selector per state (workflow steps 4 and 6b). Two
 normal tiles are mandatory; omit states the shop does not have. Two more settings feed the
@@ -452,6 +454,74 @@ additions the rules require, so that nothing is ever added to the copy by hand:
     }));
     spots.push({ id: "INPUT:" + name, kind: "input", text, hits });
   }
+  // Elements that exist in both the normal and a state tile: text, attribute and lost-class changes.
+  const TRACK = "hrq.push(['trackClick','[TRACKING]'])";
+  const states = Object.keys(maps).filter((k) => k !== "normal" && k !== "normalB");
+  const attrText = (name, v) => (v === undefined ? "" : v === "" ? name : name + '="' + v.replace(/&/g, "&amp;").replace(/"/g, "&quot;") + '"');
+  // The states whose value X is a change: not the normal value, not what the second normal tile has,
+  // and not just another product's value of a dynamic spot (unless a number became plain text).
+  const changed = (A, B, hasB, read) => {
+    const out = {};
+    for (const st of states) {
+      const r = read(st);
+      if (!r) continue;
+      const X = r.value;
+      if (X === A || (hasB && X === B)) continue;
+      if (hasB && B !== undefined && A !== B && X !== undefined && !(/\d/.test(A || "") && /\d/.test(B) && !/\d/.test(X))) continue;
+      out[st] = X;
+    }
+    return Object.keys(out).length ? out : null;
+  };
+  for (const [path, a] of base) {
+    const s = skel.get(path), b = other.get(path), at = states.filter((st) => maps[st].has(path));
+    if (!at.length) continue;
+    const add = (row) => { const id = "STATE:" + (++n); spots.push({ id, path, ...row }); return id; };
+    const nodes = [...s.el.childNodes].filter((t) => t.nodeType === 3 && t.textContent.trim());
+    const count = Math.max(a.texts.length, ...at.map((st) => maps[st].get(path).texts.length));
+    for (let i = 0; i < count; i++) {
+      const A = a.texts[i];
+      const diff = changed(A, b && b.texts[i], !!b, (st) => maps[st].has(path) && { value: maps[st].get(path).texts[i] });
+      if (!diff) continue;
+      const cur = nodes[i] ? nodes[i].textContent.trim() : "";
+      const vals = Object.fromEntries(Object.entries(diff).map(([st, v]) => [st, v || ""]));
+      const id = add({ kind: "state-text", normal: cur, normalNative: A || "", states: vals });
+      if (nodes[i]) nodes[i].textContent = nodes[i].textContent.split(cur).join("[" + id + "]");
+      else {
+        const from = maps[Object.keys(diff)[0]].get(path).el;
+        const src = [...from.childNodes].filter((t) => t.nodeType === 3 && t.textContent.trim())[i];
+        let k = 0;
+        for (let p = src.previousElementSibling; p; p = p.previousElementSibling) k++;
+        s.el.insertBefore(document.createTextNode("[" + id + "]"), s.el.children[k] || null);
+      }
+    }
+    for (const name of new Set([a, ...at.map((st) => maps[st].get(path))].flatMap((x) => Object.keys(x.attrs)))) {
+      if (name === "class") continue;
+      const A = a.attrs[name];
+      const diff = changed(A, b && b.attrs[name], !!b, (st) => maps[st].has(path) && { value: maps[st].get(path).attrs[name] });
+      if (!diff) continue;
+      const cur = s.el.getAttribute(name);
+      const tracked = name === "onclick" && cur !== null && cur.startsWith(TRACK);
+      if (tracked || (A !== undefined && Object.values(diff).every((v) => v !== undefined))) {
+        const body = tracked ? cur.slice(TRACK.length).replace(/^; /, "") : cur;
+        const vals = Object.fromEntries(Object.entries(diff).map(([st, v]) => [st, v || ""]));
+        const id = add({ kind: "state-attr", attr: name, normal: body, normalNative: A || "", states: vals });
+        s.el.setAttribute(name, (tracked ? TRACK + "; " : "") + "[" + id + "]");
+      } else {
+        const vals = Object.fromEntries(Object.entries(diff).map(([st, v]) => [st, attrText(name, v)]));
+        const id = add({ kind: "state-attr-presence", attr: name, normal: attrText(name, A === undefined ? undefined : cur), normalNative: attrText(name, A), states: vals });
+        s.el.removeAttribute(name);
+        s.el.setAttribute("hr-state-" + n, "");
+      }
+    }
+    const classes = (x) => (x.attrs.class || "").split(/\s+/).filter(Boolean);
+    for (const c of classes(a)) {
+      if (b && !classes(b).includes(c)) continue;
+      const lost = at.filter((st) => !classes(maps[st].get(path)).includes(c));
+      if (!lost.length) continue;
+      const id = add({ kind: "state-class-missing", normal: c, normalNative: c, states: Object.fromEntries(lost.map((st) => [st, ""])) });
+      s.el.setAttribute("class", s.el.getAttribute("class").split(/\s+/).map((x) => (x === c ? "[" + id + "]" : x)).join(" "));
+    }
+  }
   for (const [state, m] of Object.entries(maps)) {
     if (state === "normal" || state === "normalB") continue;
     for (const [path, x] of m) {
@@ -514,8 +584,8 @@ additions the rules require, so that nothing is ever added to the copy by hand:
 Save the whole result as `diff.json` in the scratch folder (the fidelity check reads it) and its
 `skeleton` field as `skeleton.html`. The result has three parts, and each goes somewhere:
 
-- **`skeleton`** — the normal tile with `[TEXT:n]`, `[ATTR:name:n]`, `[URL:name]` and `[CLASS:state:n]`
-  tokens, and `<!--HR-IF:…-->` / `<!--HR-ENDIF:…-->` markers around state-only markup. Save it as
+- **`skeleton`** — the normal tile with `[TEXT:n]`, `[ATTR:name:n]`, `[URL:name]`, `[CLASS:state:n]`
+  and `[STATE:n]` tokens (`hr-state-n=""` where a whole attribute comes or goes), and `<!--HR-IF:…-->` / `<!--HR-ENDIF:…-->` markers around state-only markup. Save it as
   `skeleton.html` in the session scratch folder. **Never edit it by hand.**
 - **`spots`** and **`branches`** — the rows of the BINDINGS table. For each spot decide the feed
   expression (`{{ product.title }}`, `{{ product.price | price }} {{ product.currency | currencySymbol }}`,
@@ -526,6 +596,22 @@ Save the whole result as `diff.json` in the scratch folder (the fidelity check r
   out as `TEXT` rows of their own, carrying the state specimen's value: bind a computed one to its
   expression (`{{ product.oldPrice | minus: product.price | times: 100 | divided_by: product.oldPrice | round }}`)
   and a fixed label to the literal text itself (or list it in `FIXED_TEXTS` for recom).
+- **`STATE` rows** in `spots` — an element that is in both tiles but changes. `normal` is what the
+  skeleton had there, `states` holds the value per state. Bind each to a complete expression, with
+  `normal` copied unchanged into the `else` part, tokens included:
+
+  | `kind` | Example binding |
+  |---|---|
+  | `state-text` | `{% if product.inStock == false %}Sold out{% else %}Add to cart{% endif %}` |
+  | `state-attr` (the value changes) | `{% if product.inStock == false %}{{ product.url }}{% else %}[URL:href]{% endif %}` |
+  | `state-attr-presence` (the whole attribute comes or goes) | `{% if product.inStock == false %}disabled{% endif %}` |
+  | `state-class-missing` | `{% unless product.inStock == false %}is-available{% endunless %}` |
+
+  For recom, a fixed text is its `{% input name %}` instead of the literal. A difference that has
+  nothing to do with the state (the two normal tiles happened to share a value) is bound to
+  `normal` itself, never to `always`; when it is a product value, bind it to its feed expression.
+  A price replaced by a text is reported; a title or other text that differs between the two normal
+  tiles is an ordinary `TEXT` spot, so look at the state tile for a message in such a place.
 - Save the filled table as `bindings.json` (shape in `scripts/bind-tile.mjs`) and run the script
   (workflow step 8). It substitutes, refuses to write a template while any token or marker is
   unbound, and refuses when the element sequence changed — the two ways a hand edit would show.
