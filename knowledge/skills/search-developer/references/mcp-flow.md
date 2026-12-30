@@ -9,11 +9,11 @@ This is the **only** flow this skill uses. It needs a `website-uuid` — given b
 | Tool | Use |
 |---|---|
 | `website_getInfo(websiteUuid)` | Language + currency — confirm locale / price-format expectations instead of guessing from `<html lang>`. |
-| `search_listConfigs(websiteUuid)` | List the website's search configs. Each has a stable `key`, a `type` (Full / Instant / Overlay / Other), a `state` (LIVE / REVIEW), and a `draft` flag. The `type` is not a variant signal — embedded, overlay and mobile configs all read "Overlay search"; the variant comes from the name and the design markers (`references/shell-structure.md` → *Picking the variant*). Confirm the pick with the operator (the `Config` picker, SKILL.md → *Pickers*). |
+| `search_listConfigs(websiteUuid)` | List the website's search configs. Each has a stable `key`, a `type` (Full / Instant / Overlay / Other), a `state` (`INTERNAL_REVIEW` / `REVIEW` / `LIVE` / archived), and a `draft` flag. One row per key, the draft first: `draft: true` means a LIVE version also exists and is what visitors see; `REVIEW` with `draft: false` has never been published. The `type` is not a variant signal — embedded, overlay and mobile configs all read "Overlay search"; the variant comes from the name and the design markers (`references/shell-structure.md` → *Picking the variant*). Confirm the pick with the operator (the `Config` picker, SKILL.md → *Pickers*). |
 | `search_createConfig(websiteUuid, target, desktopDesign)` | Create a search config **with HR's best-practice design attached** — `DESKTOP` (with `desktopDesign` `OVERLAY` or `EMBEDDED`; embedded when omitted), `MOBILE`, `BOTH` (two configs; `desktopDesign` picks the desktop one), `NONE` (bare, API-only — never for this skill). Lands as a draft (INTERNAL_REVIEW for supervisors, REVIEW otherwise); cannot publish. Only when no `search-key` was given **and** the operator chose to create rather than reuse an existing config — see *Create path*. |
 | `search_renameConfig(websiteUuid, key, name)` | Rename a config (the dashboard label; the `key` never changes). Used once per config **this build created**, to give it its variant name — see *Create path* step 3. Never on an existing config: on a LIVE config it forks a draft. |
 | `search_getDesign(websiteUuid, key)` | Read the current design fields for the named config **regardless of state** (LIVE / REVIEW / internal review / archived) — **don't gate the read on state, just read it.** Read before editing so you modify the customer's real design in place. The payload is large (tens of KB) and **spills to a file — never ingest it whole** (see Preconditions section 3). |
-| `search_updateDesign(websiteUuid, key, …)` | Write design fields. Edits the existing draft, or forks a fresh draft from LIVE. Partial — omitted fields are left unchanged, and `edits` changes only a part of a field (old text → new text): use it for small changes (`${CLAUDE_PLUGIN_ROOT}/docs/design-writes.md` → *Search: send only the part that changed*). **Always leaves the config in REVIEW; it cannot publish.** |
+| `search_updateDesign(websiteUuid, key, …)` | Write design fields. Edits the existing draft, or forks a fresh draft from LIVE. Partial — omitted fields are left unchanged, and `edits` changes only a part of a field (old text → new text): use it for small changes (`${CLAUDE_PLUGIN_ROOT}/docs/design-writes.md` → *Search: send only the part that changed*). **Leaves the config as a draft; it cannot publish.** Which kind of draft: *Draft state* below. |
 | `search_getFilters` / `search_updateFilters` | Filters config (Step 13b). Full replacement — read first. See `references/search-data-config.md`. |
 | `search_getSorting` / `search_updateSorting` | Sort options (Step 13b). Full replacement — read first. |
 | `search_getLinkContent` / `search_updateLinkContent` | Content feed / link content (Step 13c). Full replacement; omit `engineId` to auto-create the default engine. |
@@ -75,7 +75,7 @@ Skip them and you either thrash on an oversized result or loop on a failed call 
 
 1. **Reading: just read the named config — do NOT gate on state.** Call `search_getDesign(website-uuid, search-key)` for whatever config the operator named, **regardless of its state** (LIVE, REVIEW, internal review, archived). Do not branch on `state`/`draft` to decide *whether* to read, and never refuse to read a non-LIVE config. The only safety net is error handling, not a state filter: if the call returns an outright error (or the config has no stored design), **say so once and stop** — the wiki keeps no copy of any Search design, so there is no base to build from until the read works; never silently retry the same call in a loop.
 
-2. **Updating: push only after explicit operator approval of the diff** — the shared sequence (diff, `Push` gate, changed fields only, raw fields, read back, one report on an error) is `${CLAUDE_PLUGIN_ROOT}/docs/design-writes.md`. `search_updateDesign` always leaves the config in REVIEW and cannot publish.
+2. **Updating: push only after explicit operator approval of the diff** — the shared sequence (diff, `Push` gate, changed fields only, raw fields, read back, one report on an error) is `${CLAUDE_PLUGIN_ROOT}/docs/design-writes.md`. `search_updateDesign` leaves the config as a draft and cannot publish.
 
 3. **`search_getDesign` returns a large payload — never read it whole.** A real design (`resultTemplate` + `initializationCode` + `resultStyles`) runs tens of KB and **will exceed the tool-result limit and spill to a file** (`Error: result (… characters) exceeds maximum allowed tokens. Output saved to <file>`). Do not try to hold or diff the whole design inline — that is the stall. Instead:
    - **Work on disk.** Extract the three fields to files in the session scratch folder — `jq -r .resultTemplate <spilled> > resultTemplate.liquid`, `jq -r .resultStyles <spilled> > resultStyles.css`, `jq -r .initializationCode <spilled> > initializationCode.js` — and keep an untouched copy of each for the diff. These files are the base: there is no wiki copy of any Search design.
@@ -88,4 +88,24 @@ Call `search_getDesign` for the named config **regardless of its state** (sectio
 
 ## Write path (push a draft) — approval is mandatory
 
-Follow `${CLAUDE_PLUGIN_ROOT}/docs/design-writes.md`. For Search: push only the fields you changed (`resultTemplate`, `resultStyles`, `initializationCode`); omit `inputTemplate`. For a small change, send `edits` instead of the whole field. `search_updateDesign` writes to a live customer configuration, creates or updates a REVIEW draft and cannot publish — never auto-push.
+Follow `${CLAUDE_PLUGIN_ROOT}/docs/design-writes.md`. For Search: push only the fields you changed (`resultTemplate`, `resultStyles`, `initializationCode`); omit `inputTemplate`. For a small change, send `edits` instead of the whole field. `search_updateDesign` writes to a live customer configuration, creates or updates a draft and cannot publish — never auto-push.
+
+## Draft state — can the customer see the draft?
+
+A Search draft is in one of two states, and only one of them is visible to the customer:
+
+| State | Who sees it | How it gets there |
+|---|---|---|
+| `INTERNAL_REVIEW` | Hello Retail staff only. The customer does not see it in their dashboard | Every new draft the search tools create for a **supervisor** login |
+| `REVIEW` | The customer too, waiting for their approval | Every new draft the search tools create for any **other** login |
+
+An edit to an existing draft keeps the state that draft already had. Where these files say "REVIEW
+draft", read "the draft, in whichever of the two states it is".
+
+After every push, read the state back with `search_listConfigs` and name it in the hand-off:
+
+- **`INTERNAL_REVIEW`** → say that the customer cannot see the draft yet. If they have to look at it
+  or approve it, a supervisor moves it to `REVIEW` with `internal_search_setConfigDraftState`, or in
+  the dashboard. Do that only when the operator asks for it.
+- **`REVIEW`** → the customer can already see it. Never move a customer's `REVIEW` draft to
+  `INTERNAL_REVIEW` unasked: it hides their work, and their own edits fail until it is moved back.

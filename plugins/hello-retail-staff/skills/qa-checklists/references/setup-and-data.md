@@ -146,8 +146,8 @@ Background — which changes need a re-index at all, and which are live on save:
 
 ## Order feed
 
-> **OPERATOR** — the whole section. Order feeds have **no MCP coverage**; setup, runs, history
-> and test runs are all dashboard-only. Not necessary for **Kodmyran** and **Askås**.
+> **OPERATOR** — the order feed itself: setup, runs, history and test runs have **no MCP tool**.
+> Its result is readable: `orders_list` shows the orders Hello Retail holds (*Sales status* below). Not necessary for **Kodmyran** and **Askås**.
 
 - [ ] Missing / not set up
 - [ ] Issues with runs/history (have there been any recent errors?)
@@ -207,7 +207,10 @@ Background — which changes need a re-index at all, and which are live on save:
 
 ## Sales status
 
-> **OPERATOR** — dashboard page; no MCP coverage.
+> **MCP-verifiable** for the order data — `orders_list(websiteUuid, from, to)` on the last few days:
+> no orders at all, a total of 0, orders without products. Put numbers in the report, never the
+> list of orders. The "not connected to onsite activity" labels exist only on the dashboard page →
+> OPERATOR.
 
 - [ ] Empty page (no order data)
 - [ ] Unidentified products (0 products)
@@ -240,8 +243,10 @@ Background — which changes need a re-index at all, and which are live on save:
 
 ## Dashboard
 
-> **OPERATOR** — `website_getInfo` can confirm the website/domain exists in HR; everything else
-> (analytics data, the customer-facing API log) is dashboard-only.
+> **MCP-verifiable** — `website_getInfo` confirms the website/domain exists in HR; analytics:
+> `search_getAnalyticsOverview`, `recoms_getAnalyticsTotals`, `pages_getAnalyticsOverview`; API log:
+> `apiLog_getStats`. Recording is off by default, so an empty log is not proof of missing calls —
+> the API setup itself is `api-qa`'s job.
 
 - [ ] Has the domain been configured in the dashboard?
 - [ ] Analytics — do we receive any data?

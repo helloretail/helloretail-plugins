@@ -23,10 +23,12 @@ and subscription and overage changes.
 
 Useful filters:
 
-- **`sourceId`** — one resource's whole history. This is the "what happened to this search
-  config" view.
-- **`sequenceKey`** — one related series of changes, so a single action that touched several
-  objects reads as one event instead of scattered rows.
+- **`sequenceKey`** — one config's whole history: created, every edit, and when it went live. This
+  is the "what happened to this search config" view, and it works for every config type. To find it,
+  list the entries for the resource type first and read it off any entry of that config.
+- **`sourceId`** — one stored *version* of a config. Recommendation boxes and Pages configs get a new
+  one on most saves, so filtering by it returns a single entry instead of the history. Search configs
+  kept theirs when this was tested (2026-10-28), but `sequenceKey` is the safe choice there too.
 - **Resource type and a time window** — "what changed on this website since yesterday".
 
 Two limits worth knowing before promising an answer: billing entries are company-scoped and are
@@ -85,7 +87,7 @@ cart contents, order contents.
 | Symptom | Log |
 | --- | --- |
 | "It worked last week" / "who turned this off" | Audit log |
-| A config looks different from what was agreed | Audit log, filtered by `sourceId` |
+| A config looks different from what was agreed | Audit log, filtered by `sequenceKey` |
 | Search or recoms are slow | API log aggregates |
 | Tracking or conversions missing | API log, `collect_*` endpoints, client-error statuses |
 | A call returns nothing on the storefront | API log — first check the request arrives at all |

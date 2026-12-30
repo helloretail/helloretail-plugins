@@ -121,7 +121,7 @@ domains yet missed on two others in the same period.
 - **Verify:** rendered scan of every sampled box for `inStock: false` products (cross-check
   suspicious tiles via `productData_get`); any OOS tile must carry the sold-out state with ATC
   disabled — "never show OOS in recoms" is a standing HR rule, not a judgment call. The
-  dashboard OOS-filter/boost setting itself stays OPERATOR; the rendered symptom is checkable.
+  setting behind it is readable: `recoms_getAlgorithm` → a filter on `inStock` for the whole box.
 
 ### T9 · Removing one applied filter removes the wrong one (or leaves the price filter behind)
 
