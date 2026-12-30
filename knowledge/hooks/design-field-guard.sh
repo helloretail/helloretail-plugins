@@ -18,7 +18,7 @@ values=$(printf '%s' "$input" |
 
 # Partial search edits: {"field": "RESULT_TEMPLATE", "oldText": "...", "newText": "..."}, any order.
 str='"([^"\\]|\\.)*"'
-member="[[:space:]]*$str[[:space:]]*:[[:space:]]*($str|null)[[:space:]]*"
+member="[[:space:]]*${str}[[:space:]]*:[[:space:]]*($str|null)[[:space:]]*"
 edits=$(printf '%s' "$input" | tr '\n' ' ' |
   grep -oE "\{$member(,$member)*\}" |
   grep -E '"field"[[:space:]]*:[[:space:]]*"(RESULT_TEMPLATE|INPUT_TEMPLATE)"' |
