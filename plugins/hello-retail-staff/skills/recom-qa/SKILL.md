@@ -512,7 +512,8 @@ the link (`../qa-checklists/SKILL.md` Step 3, three-layer rule).
 **Coverage manifest is mandatory** (`../qa-checklists/SKILL.md` Step 3): before the first
 check of the run — in practice alongside step 0 — extract every item from this skill's own
 checklists **and** the catalogue files into
-`QA/[customer]/coverage-recom-[YYYY-MM-DD].md`, tick each item off with its verdict as you go,
+`QA/[customer]/coverage-recom-[YYYY-MM-DD].md`, tick each item off as you go, ending the
+line in `— VERDICT: <result>`,
 and don't write the report until every line is accounted for (Step 4's completeness gate).
 Full coverage beats speed — a slower run with every item verified is always preferred over a
 fast one with silent gaps.

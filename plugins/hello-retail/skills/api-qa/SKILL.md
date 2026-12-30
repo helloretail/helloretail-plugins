@@ -305,7 +305,7 @@ Record the final state in the report's side effects.
 Follow qa-checklists Step 4. Use `references/report-template.md`.
 
 - Files: `QA/[customer]/[domain]-api-qa-[YYYY-MM-DD].md` + `.html` twin +
-  `coverage-api-[YYYY-MM-DD].md`; screenshots in `QA/[customer]/screenshots/`, named
+  `coverage-api-[YYYY-MM-DD].md` (every line ends in `— VERDICT: <result>`); screenshots in `QA/[customer]/screenshots/`, named
   `[domain-dashed]--api--[page]-[check]-[viewport].png`.
 - Summary opens with: ticket-context line, the classification table, environment (staging /
   live), integration style (browser / server-side / SDK), API log state (found / switched on /
