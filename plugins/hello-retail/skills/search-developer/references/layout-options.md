@@ -1,6 +1,6 @@
 # Layout options — operator-requested recipes (desktop L1–L8, mobile ML1–ML5)
 
-These are **not intake questions**. The base layout ships on every build and is listed under *Applied defaults* in the report (SKILL.md → *Core intake*). When the operator overrides one of them, apply the matching recipe below **exactly as written** and record it as `overridden: <option> (recipe Ln / MLn)` in that block. Everything here is **additive** (`${CLAUDE_PLUGIN_ROOT}/docs/wiki/base-templates/foundation-rules.md`): appended `resultStyles` overrides, a boolean value edit, an appended JS function called from one named hook, or the sanctioned Liquid moves in L1 / ML5. Never propose these yourself, never ask about them up front, never apply one the operator didn't name.
+These are **not intake questions**. The base layout ships on every build and is listed under *Applied defaults* in the report (SKILL.md → *Core intake*). When the operator overrides one of them, apply the matching recipe below **exactly as written** and record it as `overridden: <option> (recipe Ln / MLn)` in that block. Everything here is **additive** (`${CLAUDE_PLUGIN_ROOT}/docs/wiki/base-templates/foundation-rules.md`): `resultStyles` rules, a boolean value edit, an appended JS function called from one named hook, or the sanctioned Liquid moves in L1 / ML5. **Where the CSS goes:** each rule in the section of `resultStyles` that styles that element, not as one block at the end; when the base has a rule with the same selector, put the declarations in that rule. The values stay as written. The comments in the code are for you: leave them out of the design. Never propose these yourself, never ask about them up front, never apply one the operator didn't name.
 
 Every value below is one of three things: a **design token** (`{{ … }}`), a **fixed default** (use it as written), or a **measured number** with the exact command to measure it. If a recipe needs something that is none of those, that is a MISSING DATA line for the operator — not a guess.
 
@@ -8,7 +8,7 @@ Every value below is one of three things: a **design token** (`{{ … }}`), a **
 
 **Verification status** per recipe: **verified live** = measured on store-SE-1 (desktop-embedded, LIVE, 1440×900, 2026-09-04 and 2026-09-07) — store-SE-1's own rule, or a rule/function injected on that page and exercised with real clicks; **derived** = read from the base templates, not rendered yet.
 
-**Capture-back convention.** Anything in this file that is not fully certain carries a `<!-- capture-back: … -->` comment plus a 🧪 callout saying what to record. `grep -n "capture-back" references/layout-options.md` lists them. When a build applies a marked recipe and its Step 17b check passes, **you must propose the capture in the hand-off** (SKILL.md Step 18): the flag flip, the measured values, the site and date — as an edit to this file, made on the operator's approval (the `Capture` gate, SKILL.md Step 18) and committed by them. Never leave the learning in private memory only (SKILL.md rule 11; `${CLAUDE_PLUGIN_ROOT}/docs/wiki/cheat-sheets/` gets the platform-generic patterns, this file gets the recipe status and the field log).
+**Capture-back convention.** Anything in this file that is not fully certain carries a `<!-- capture-back: … -->` comment plus a 🧪 callout saying what to record. `grep -n "capture-back" references/layout-options.md` lists them. When a build applies a marked recipe and its Step 17b check passes, **you must propose the capture in the hand-off** (SKILL.md Step 18): the flag flip, the measured values, the site and date — as an exact edit to this file, passed on after the operator's approval (the `Capture` gate, SKILL.md Step 18). Never edit the installed copy, the next update overwrites it: `${CLAUDE_PLUGIN_ROOT}/docs/hand-off.md` → *Learnings for the plugin*. Never leave the learning in private memory only (SKILL.md rule 11; `${CLAUDE_PLUGIN_ROOT}/docs/wiki/cheat-sheets/` gets the platform-generic patterns, this file gets the recipe status and the field log).
 
 ## How a request reaches this file
 
@@ -36,11 +36,11 @@ Requests arrive in three places only: a `Layout:` line on the card, the operator
 The recipe is **always the first attempt** — verified or derived, apply it verbatim. The Step 17b rendered check for that recipe (list at the end of this file) is the **QA gate**. Pass → done (plus capture-back if the recipe is marked). Fail → do **not** tweak values by feel and do **not** report "couldn't be done": run this loop.
 
 1. **Diagnose with evidence, not by eye.** Record what failed in measurable terms: the computed style that didn't apply (`getComputedStyle(el).<prop>` before/after), the element that wasn't found (`querySelector` → `null`), the console error, or the DOM structure that differs from what the recipe assumes (dump `outerHTML` of the element, 300 chars). This evidence goes into the report whatever happens next.
-2. **Read the design first.** Grep the failing selector / class / token in the extracted `resultStyles.css`, `resultTemplate.liquid` and `initializationCode.js` (`references/mcp-flow.md` → *Work on disk*) and read the rules and handlers around it. Most failures are a base rule with higher specificity or `!important`, a wrapper the recipe didn't expect, or a handler that re-renders / closes what you added. Fix the recipe's assumption, not the base (foundation rule: append, never rewrite).
+2. **Read the design first.** Grep the failing selector / class / token in the extracted `resultStyles.css`, `resultTemplate.liquid` and `initializationCode.js` (`references/mcp-flow.md` → *Work on disk*) and read the rules and handlers around it. Most failures are a base rule with higher specificity or `!important`, a wrapper the recipe didn't expect, or a handler that re-renders / closes what you added. Fix the recipe's assumption, and never rewrite or delete base rules.
 3. **Then the rest of the knowledge base, in this order:** the other `references/*.md` of this skill → `${CLAUDE_PLUGIN_ROOT}/docs/wiki/cheat-sheets/search/*.md` (platform-agnostic first, then the platform file) → `${CLAUDE_PLUGIN_ROOT}/docs/wiki/onboarding/search-templates.md`. Use Grep on the failing class name and on the behaviour ("sticky", "re-render", "dropdown"), not on the recipe's ID.
 4. **A shipped implementation beats everything.** If the field log below names a site that ships this option, ask the operator for that site's `website-uuid` and read its LIVE design with `search_getDesign` — one MCP call, no browser archaeology. Diff the relevant rules against the recipe.
 5. **Only then the internet.** `WebSearch` / `WebFetch` for the **generic mechanism**, never for the customer: e.g. "position sticky not working inside overflow auto flex child", "CSS grid subgrid alignment two containers". Trusted sources only — MDN, web.dev, the CSS/HTML specs, caniuse — and every technique found is checked against the design (step 2) before it is applied. Never paste code from a forum answer unread; never send customer URLs, keys or design code to a search engine.
-6. **Apply the alternative additively and re-run the same QA gate.** The foundation rule still holds (append with higher specificity, value edits, the sanctioned Liquid moves only). The operator's intent is fixed: if filters-left fails, the alternative is a working filters-left — not "sticky filters instead" — unless the operator agrees to the change. **Cap: two alternatives.** After the second failed re-check, stop and hand it to the operator with the evidence from step 1, what you tried, and the additive options that remain (MISSING DATA / approval item). Never push an unverified alternative and never leave the failed first attempt in the draft.
+6. **Apply the alternative additively and re-run the same QA gate.** The foundation rule still holds (changed values, added rules, the sanctioned Liquid moves only). The operator's intent is fixed: if filters-left fails, the alternative is a working filters-left — not "sticky filters instead" — unless the operator agrees to the change. **Cap: two alternatives.** After the second failed re-check, stop and hand it to the operator with the evidence from step 1, what you tried, and the additive options that remain (MISSING DATA / approval item). Never push an unverified alternative and never leave the failed first attempt in the draft.
 7. **Capture-back, both ways.** A working alternative is proposed in the hand-off as an edit to this file — as the new recipe, or as a variant keyed on the condition that broke the first one (theme, platform, variant) — with a field-log row saying which site failed the first recipe and why. A loop that ends without a solution is logged too (site, variant, symptom, what was tried), so the next build starts from that instead of from zero.
 
 ## The scroll model these recipes depend on
@@ -86,7 +86,7 @@ Base: `{{ captured_filters }}` renders inside `.hr-products` (grep `{{ captured_
 
 Keep the `.hr-content` element and its attributes exactly as they were — the base CSS, the close-on-click handler and the content-column strings all key on it.
 
-`resultStyles`, appended after TILE FILL. Copy as-is; the only token is `general_border_color`, which every desktop variant declares.
+`resultStyles`. Keep the values as they are; the only token is `general_border_color`, which every desktop variant declares.
 
 ```css
 .hr-overlay-search .hr-sidebar {
@@ -316,7 +316,7 @@ In the `{% capture captured_filters %}` block change the opening tag `<div class
 <div class="hr-filters" data-label-more="{{ label_show_more_options }}" data-label-fewer="{{ label_show_fewer_options }}" data-label-search="{{ label_search_options }}">
 ```
 
-**2. `resultStyles`**, appended after TILE FILL. Copy as-is:
+**2. `resultStyles`**. Keep the values as they are:
 
 ```css
 .hr-overlay-search .aw-filter-tag-list.hr-options-collapsed > .hr-option:nth-of-type(n+7) { display: none; }   /* 6 visible → n+7; keep in sync with VISIBLE */
@@ -447,7 +447,7 @@ All four are value edits on declarations the base already has; the map, defaults
 </div>
 ```
 
-`resultStyles`, appended. Both tokens exist in the mobile design's `resultStyles` (`filter_button_background_color`, `filter_button_border_radius_px`):
+`resultStyles`. Both tokens exist in the mobile design's `resultStyles` (`filter_button_background_color`, `filter_button_border_radius_px`):
 
 ```css
 .hr-overlay-search .hr-nav.hr-nav-inline {
@@ -568,7 +568,7 @@ One row per build that applied a recipe. Site names and layout numbers only — 
 
 ## Self-check
 
-- [ ] Capture-back: every `capture-back` marker whose recipe this build applied → flag flip / field-log row / deviation proposed to the operator in the hand-off (Step 18); this file edited on approval, nothing kept only in memory.
+- [ ] Capture-back: every `capture-back` marker whose recipe this build applied → flag flip / field-log row / deviation proposed to the operator in the hand-off (Step 18) and passed on after approval; the installed copy not edited, nothing kept only in memory.
 - [ ] Recipe applied verbatim as the first attempt; on a failed rendered check the fallback loop ran in order (evidence → base templates → rest of the KB → shipped implementation via `search_getDesign` → web), at most two alternatives, same QA gate re-run, operator's intent unchanged, failed attempt removed from the draft; the outcome (fix or no fix) logged for capture-back.
 - [ ] Recipe applied only because the operator named it (card `Layout:` line, round-2 reply, or feedback) — never proposed, never inferred from the site; the *team-recommended answers* quoted only when asked for a recommendation.
 - [ ] Every `<…>` placeholder filled with a token, a fixed default, or a number measured with the command given; the measured numbers appear in the report.

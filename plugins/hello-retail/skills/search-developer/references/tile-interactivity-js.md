@@ -82,7 +82,7 @@ These behaviors vary customer-to-customer (a 3rd-party app or a bespoke solution
 3. **Discuss** — present the plan to the operator and get the precise re-init call / snippet for anything unclear. **Don't guess** — this is the riskiest wiring and a wrong handler can silently break tracking or double-fire.
 4. **Execute** — wire it after every `fix_links`, scoped + idempotent, exactly like ATC.
    **Prove it by its state, not its request.** A control that relies on the theme's own delegated handler (no binding from you) still has to pass a real-click test in the overlay: click it, read its state, click it again, read it again, and compare with the same clicks on a native tile. The request firing is not the pass — a wishlist heart can send its request and still show "add", with the second click doing nothing (field case 2026-10, a WooCommerce wishlist plugin: native toggled each click, the overlay copy did not). A control that fails here is an Analyze → Plan → Discuss item, never a silent hand-off.
-5. **Capture** — once it works on a real onboarding and it isn't already in the KB, **ask the operator to approve a cheat-sheet entry** (`AskUserQuestion`, header `Cheat sheet`: *Write the cheat-sheet entry* / *Not this time*, neither recommended) and write it to `${CLAUDE_PLUGIN_ROOT}/docs/wiki/cheat-sheets/<swatches|reviews|wishlist>/<lib>.md`. Never file the learning only in private memory — the cheat-sheet is the shared, team-visible source of truth.
+5. **Capture** — once it works on a real onboarding and it isn't already in the KB, **ask the operator to approve a cheat-sheet entry** (`AskUserQuestion`, header `Cheat sheet`: *Pass on the cheat-sheet entry* / *Not this time*, neither recommended). Its place is `wiki/cheat-sheets/<swatches|reviews|wishlist>/<lib>.md`; how it gets there, never by editing the installed plugin: `${CLAUDE_PLUGIN_ROOT}/docs/hand-off.md` → *Learnings for the plugin*. Never file the learning only in private memory — the cheat-sheet is the shared, team-visible source of truth.
 
 If a behavior is **undocumented and the binding can't be clarified**, leave the markup unbound and add a MISSING DATA line (same rule as an undocumented ATC platform).
 
@@ -114,4 +114,4 @@ If a behavior is **undocumented and the binding can't be clarified**, leave the 
 
 **Capture target**
 
-- `${CLAUDE_PLUGIN_ROOT}/docs/wiki/cheat-sheets/<swatches|reviews|wishlist>/` — where to capture *new* per-library patterns from future onboardings (operator-approved)
+- `wiki/cheat-sheets/<swatches|reviews|wishlist>/` — the place for *new* per-library patterns from future onboardings (operator-approved, passed on as `${CLAUDE_PLUGIN_ROOT}/docs/hand-off.md` → *Learnings for the plugin* says)

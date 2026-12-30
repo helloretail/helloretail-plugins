@@ -42,12 +42,12 @@ While you run this skill, watch for a step the hello-retail MCP cannot do: no to
 
 | Field | Example | Notes |
 |---|---|---|
-| Storefront domain **or** `website-uuid` | `example-shop.com` / `0f3c…` | One resolves the other via `website_getInfo`. Multi-website companies: one document per website |
+| `website-uuid` **or** `company-id` | `0f3c…` / `12345` | No tool looks up a website by its domain. With a company ID, pick the website from `website_listForCompany` by its domain. A pasted my.helloretail.com link has both IDs in it (`/company/app/<companyId>/websites/<websiteUuid>/`). Multi-website companies: one document per website |
 | ClickUp card (URL or ID) | `https://app.clickup.com/t/…` | **Ask once.** "None" is acceptable only when the operator says so — then §2 reads `no card (operator confirmed)` |
 | What just finished, and its stage | "recom-developer build, REVIEW draft pushed" → stage `recommendations` | Usually known from the session; otherwise ask |
 | Mode | **record** (default) or **close** ("close the onboarding", "final handoff") | See *Two modes* in `references/sources.md` |
 
-If the domain/UUID is missing, ask before doing anything else. Everything else is gathered by
+If neither ID is known from the session, ask for one before doing anything else, also when a domain was given. Everything else is gathered by
 tools first and asked only when the tools come back empty (Step 3).
 
 ## Where the document lives — and where it never goes
@@ -94,7 +94,7 @@ not offering it. When that happens:
 
 ### Step 1 — Locate or create the document
 
-1. Resolve the domain ↔ `website-uuid` pair with `website_getInfo` (also `companyId`); multi-site
+1. Get the domain and `companyId` with `website_getInfo` (it takes the `website-uuid` only); multi-site
    companies: `website_listForCompany` for the company folder's README.
 2. Resolve the root (`references/sources.md`): `$HR_HANDOFF_ROOT`, else `output/handoffs/` — create
    it. Git checkout → `git pull --ff-only`.

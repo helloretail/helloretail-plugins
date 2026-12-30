@@ -12,8 +12,7 @@ hardcoded and the heading is computed once. Read them to understand a design tha
 ## What to ask the operator (on yes)
 
 1. **Threshold** — the cart value where free shipping starts, in the website's currency
-   (`website_getInfo`). One design can serve several domains, so it's a dashboard field per
-   domain, not a constant.
+   (`website_getInfo`). One design can serve several websites: ask for the value on each.
 2. **Text below the threshold**, with `{amount}` where the remaining amount goes —
    "Køb for {amount} mere og få gratis fragt", "Add {amount} more for free shipping".
 3. **Text once reached** — "Du har gratis fragt", or empty to fall back to the normal headline.
@@ -22,20 +21,28 @@ hardcoded and the heading is computed once. Read them to understand a design tha
    point at the product-lines subtotal instead, or use the wiki's subtract-shipping variant.
 
 The normal `{% input headline %}` stays: it's what the box shows until the cart is read, when the
-total can't be read, and on a domain where the free-shipping fields are left empty.
+total can't be read, and on a website that has no free-shipping texts in the design.
 
 ## Template — `templateCode`
 
-**1. Three hidden dashboard fields,** right after the base `<h2>` (additive; the `<h2>` itself is
-unchanged). Rendering them into hidden elements, instead of into a JavaScript string, keeps any
-text the operator types — quotes included — from breaking the script.
+**1. Three hidden elements with the threshold and texts,** right after the base `<h2>` (additive; the
+`<h2>` itself is unchanged). They are written in the design, not as `{% input %}` fields
+(`fixed-texts.md`). Hidden elements, instead of a JavaScript string, keep quotes in a text from
+breaking the script.
 
 ```liquid
 <h2>{% input headline %}</h2>
-<span hidden data-hr-fs="threshold">{% input free_shipping_threshold %}</span>
-<span hidden data-hr-fs="left">{% input free_shipping_left %}</span>
-<span hidden data-hr-fs="reached">{% input free_shipping_reached %}</span>
+<span hidden data-hr-fs="threshold">499</span>
+<span hidden data-hr-fs="left">Køb for {amount} mere og få gratis fragt</span>
+<span hidden data-hr-fs="reached">Du har gratis fragt</span>
 ```
+
+**The design serves several websites** → set `free_shipping_threshold`, `free_shipping_left`,
+`free_shipping_reached`, `free_shipping_locale` and `free_shipping_currency` per language in the block
+from `fixed-texts.md`, print the first three here (`{{ free_shipping_threshold }}`, …) and write
+`var LOCALE = "{{ free_shipping_locale }}", CURRENCY = "{{ free_shipping_currency }}";` in the script.
+Two websites that share a language but not a threshold need a branch each. A website without free
+shipping gets an empty threshold.
 
 **2. The script,** appended to the design's `<script>` after the swiper init. Set `LOCALE` and
 `CURRENCY` from `website_getInfo`, and on a non-Shopify shop the two selectors from step 4.
@@ -49,7 +56,7 @@ text the operator types — quotes included — from breaking the script.
   var read = function (name) { var el = root.querySelector('[data-hr-fs="' + name + '"]'); return el ? el.textContent.trim() : ""; };
   var threshold = parseFloat(read("threshold").replace(",", "."));
   var textLeft = read("left"), textReached = read("reached");
-  if (!heading || !threshold || textLeft.indexOf("{amount}") < 0) return;   // not set up on this domain → plain headline
+  if (!heading || !threshold || textLeft.indexOf("{amount}") < 0) return;   // no threshold for this website → plain headline
   var fallback = heading.textContent;
 
   var LOCALE = "da-DK", CURRENCY = "DKK";                            // ← from website_getInfo
@@ -118,11 +125,9 @@ With the box shown through the staff widget (SKILL.md Step 7.5):
 - **Add, remove and change a quantity without reloading** → the amount updates each time (AJAX
   carts).
 - **A cart over 1,000** in the shop's currency → still the right amount (the thousands separator).
-- **A domain with the fields left empty** → the plain headline, no errors in the console.
+- **A website without a threshold in the design** → the plain headline, no errors in the console.
 
 ## Hand-off
 
-The three fields are dashboard inputs: the MCP writes the design, not their values. List per box
-and domain the values the operator enters — `free_shipping_threshold` = `499`,
-`free_shipping_left` = "Køb for {amount} mere og få gratis fragt", `free_shipping_reached` = "Du har
-gratis fragt" — next to the `headline` value.
+The threshold and texts are in the design, so there is nothing for the operator to fill in. List them
+per website next to the `headline` value, and say that a new threshold means a change to the design.

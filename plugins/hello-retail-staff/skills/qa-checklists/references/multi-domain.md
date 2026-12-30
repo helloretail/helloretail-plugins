@@ -41,8 +41,10 @@ boxes, and possibly its own designs — never assume the designs are shared.
   - **Different** → run the full code pass for that domain's design too (this is the expected
     case).
 
-  pages-qa runs no code pass yet (the `pages_*` design-read tools are new), so it has no
-  "identical design → run once" shortcut. For every skill, the **rendered pass is never
+  pages-qa: Pages designs belong to the company, so two domains often use the very same one. The
+  same `designKey` in `pages_listConfigs` → grade the design once and repeat its findings in both
+  reports; different keys → compare the fields as above. The page settings (filters, boosts,
+  out-of-stock) are per website: read them on every domain. For every skill, the **rendered pass is never
   skipped** per domain — placements, locale strings, currency/price formatting, trigger
   selectors, category structures and feed data differ even when templates match, and each
   recom domain has its own box inventory.

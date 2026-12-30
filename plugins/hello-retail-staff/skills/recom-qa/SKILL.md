@@ -130,6 +130,9 @@ Supervisor-adjacent checks without touching the Supervisor UI):
 - `recoms_getPlacement(websiteUuid, key)` and `recoms_getContextCrawlConfig(websiteUuid, key)`
   for **every LIVE box** — the placement selector and the crawl settings feed the "Every LIVE
   box can render" check in the Code QA checklist.
+- `recoms_getGeneralSettings(websiteUuid, key)` and `recoms_getAlgorithm(websiteUuid, key)` for
+  every box in scope — load order (`priority`), product count, `locked`, and the steps and filters
+  that pick the products.
 - `feeds_list` + `feeds_getLatestRun` — the feed-health line for the report header
   (`../qa-checklists/SKILL.md` Step 2.3). When the feed is failing, a price, sale-price or
   stock mismatch on a tile points to the feed first, not to the design.
@@ -321,6 +324,32 @@ pre-launch onboarding where everything is DRAFT, a clean logged-out page showing
 **Empty boxes (0 slides):** flag them. Even though the box is 0px tall, any CSS margin/padding on
 its container can leave dead whitespace on the page. Note which design it likely maps to (e.g.
 recently-viewed is empty for first-time visitors — re-check after clicking a few products).
+
+**Find out why a box is empty before you write the finding.** A product is shown only once per page,
+so a box that loads earlier may have taken the products this box could show. Request the box alone,
+with the URL of the page you are on:
+
+```js
+await fetch("https://core.helloretail.com/serve/recoms", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({
+    websiteUuid: "<websiteUuid>",
+    trackingUserId: document.cookie.match(/hello_retail_id=([^;]+)/)?.[1],
+    requests: [{ key: "<box key>", format: "json", fields: ["title"], context: { urls: [location.href] } }]
+  })
+}).then(r => r.json());
+```
+
+`countAfterSource` in the answer shows how many products the box had after each step.
+
+- **Products come back** → an earlier box took them. Compare the load order (`priority`) of the boxes
+  on the page. It can be intended: name the box that loads first and ask, not FAIL.
+- **Still empty** → check the box's filters with `recoms_getAlgorithm`: a filter on a field that this
+  product does not have, or that the feed no longer sends, leaves nothing to show.
+- **Never blame missing sales.** The Top products step also works on a new site without orders.
+- The request returns the published version, so it says nothing about a draft that was never
+  published.
 
 **Desktop + mobile pairs:** some sites implement the same recom as two boxes (`show-for-medium` /
 `hide-for-medium`). They share one design — count them as one in the inventory, note the pairing,
@@ -817,9 +846,8 @@ scripts), then judge the differences it lists.
       sampled box for `inStock: false` products (cross-check suspicious tiles via
       `productData_get`): "never show OOS in recoms" is a standing HR rule, not a judgment
       call, and any OOS tile that does appear must carry the sold-out state with its ATC
-      disabled (real case: OOS products in recoms with clickable ATC, store-CH ×2). The
-      dashboard OOS-filter/boost setting itself stays on the OPERATOR list — this item checks
-      the rendered symptom.
+      disabled (real case: OOS products in recoms with clickable ATC, store-CH ×2). This item
+      checks the rendered symptom; the setting is *OOS handling* below.
 
 ### CTA Buttons & Tracking
 
@@ -949,17 +977,25 @@ scripts), then judge the differences it lists.
 
 **Product page (PDP / "Alternatives"):**
 
-- [ ] **Load order** — the 'Alternatives' recom should have the **lowest load order**, meaning
-      it receives the **first batch of products** from the engine. **Load order controls product
+- [ ] **Load order** — a Retargeted box loads first (1). The 'Alternatives' box loads first when the
+      page has no Retargeted box, and second (2) when it has one. Loading first means getting the
+      **first batch of products** from the engine. **Load order controls product
       allocation, NOT visual position** — which box sits higher on the PDP says nothing about it
       in either direction, so never report rendered stacking as a load-order defect (real
       retired finding, 2026-08-19: "Purchased together renders above Alternatives" was graded a
-      load-order contradiction; the visual order was the customer's own Figma spec). It's a
-      per-box Supervisor/dashboard field, not a template setting — field-verified twice
-      (store-IT, 2026-07-29 and 2026-08-10): nothing resembling an order/priority field in
-      `templateCode`/`templateStyles`, and `recoms_list` doesn't expose one either —
-      so the check itself is **OPERATOR** (dashboard: Alternatives carries the lowest
-      load-order value).
+      load-order contradiction; the visual order was the customer's own Figma spec). **Read it, never infer it:** `priority` in
+      `recoms_getGeneralSettings`, one call per box; 1 loads first, 10 last. It is not in the
+      template and not in `recoms_list`. Put every box on the page with its value in the report,
+      then grade:
+      - Retargeted (first step `RETARGETED` in `recoms_getAlgorithm`) has the lowest value and
+        Alternatives the next one, or Alternatives the lowest without a Retargeted box → PASS. The
+        order counts, not the exact numbers.
+      - The card or the operator asked for another order → PASS (by spec).
+      - Two boxes on the page share a value → **WARN**: they load in no fixed order, so the
+        products in each can change from visit to visit.
+      - Any other order → **WARN** with the values: Alternatives before Retargeted, or another box
+        before either of them.
+      - No `website-uuid` → operator manual list.
 - [ ] **Visual box order on the PDP** — a separate, customer-owned decision: "Alternatives
       above the others" is HR's recommendation, not a rule. Grade the top-to-bottom order only
       against the ClickUp card / Figma (Step 1.5 brief); ticket silent → WARN + operator
@@ -970,25 +1006,25 @@ scripts), then judge the differences it lists.
 
 **Category recom:**
 
-- [ ] **Placement relative to the category's own content** — the accepted convention is above
-      the product grid but **below** the category's own H1/title and filter/sort row. A recom
-      that displaces the category title, breadcrumb, or product count downward is **WARN +
-      operator confirm** against the ClickUp card — never a unilateral PASS or FAIL (two
-      2026-07-31 runs graded the same rendering opposite ways). Say precisely what the box
-      sits above/below so the operator can rule on intent. **"Above the product grid" is not
-      the same claim as "below the filter/sort row" — measure both separately with
-      `getBoundingClientRect().top` on the H1, the filter/sort row, and the recom box, don't
-      eyeball just the grid.** A store-IT recom-qa run (2026-08-10) graded this PASS from
-      "renders above the product grid" alone; a separately-supplied report actually measured
-      all three positions (H1 593 < recom 853 < sort/grid row 1440) and correctly flagged it
-      WARN — the box sits above the grid **and** above the filter/sort row, which is the
-      condition this item exists to catch.
+- [ ] **Placement relative to the category's own content** — the standard spot is **above the
+      filter/sort row** and below the category's own title: the recom usually cannot follow the
+      shopper's filters, so it sits outside the filtered list. Measure it with
+      `getBoundingClientRect().top` on the H1, the filter/sort row, the grid and the recom box; don't
+      judge by eye. Filters in a side column → the box sits above the block that holds the column and
+      the grid.
+      - Title < recom < filters → PASS.
+      - Another spot that the card or the operator asked for → PASS (by spec).
+      - Between the filters and the grid, below the grid, or above the title or breadcrumb, and the
+        card is silent → **WARN** + operator confirm, never a unilateral FAIL. Say exactly what the
+        box sits above and below.
 - [ ] **Hidden when < 12 products** — the recom is NOT shown on category pages listing fewer than
-      12 products; and the visibility logic does **not** use the nested `:has(eq:)` selector
+      12 products, unless the card or the operator chose another number or not to hide it; and the
+      visibility logic does **not** use the nested `:has(eq:)` selector
 - [ ] **Correct category levels only** — shown ONLY on category pages that actually display
       products (not on intermediate/landing category levels)
-- [ ] **Hidden when filters active** — if the customer has category-page filters, the recom is
-      NOT shown while filters are applied
+- [ ] **While filters are active** — a box above the filters stays visible: that is correct, never a
+      finding. Only a box **below** the filters, or one the card wants hidden, must be gone while a
+      filter is applied
 - [ ] **Dynamic headline** — if requested: correct translation AND fetches the correct page title
 - [ ] **Hierarchies selector present** — a hierarchies-selector is configured so the box shows
       (popular) products from the category you're currently on, not site-wide
@@ -1107,15 +1143,21 @@ drawer → *then* enable Show). Judge it against the drawer, not the category gr
       (`../qa-checklists/references/setup-and-data.md` → Tracking); otherwise one line
       "N/A — not part of this onboarding", never a FAIL
 
+### Box settings — read via MCP (requires website-uuid)
+
+Without a `website-uuid` they go on the operator manual list.
+
+- [ ] **Correct algorithms** (`recoms_getAlgorithm`) — the steps of each box match the logic the
+      ClickUp card describes (others-also-bought, popular-in-category, recently-viewed, …). Name
+      steps by their number, as the dashboard does. Card silent → list the steps as a NOTE
+- [ ] **OOS handling** (`recoms_getAlgorithm`) — a filter `inStock` = `true` for the whole box, or on
+      every step. Missing → WARN, and FAIL when an out-of-stock product shows in the box
+
 ### Dashboard — OPERATOR (manual)
 
-These cannot be verified via automation. They go on the operator manual list.
+No tool returns these. They go on the operator manual list.
 
-- [ ] **Correct algorithms** — each box uses the logic the ClickUp card describes
-      (others-also-bought, popular-in-category, recently-viewed, …) and shows the "correct
-      products" accordingly
-- [ ] **OOS handling** — out-of-stock products filtered or negatively boosted
-- [ ] **Personalization boosts** — `product.hierarchies` = `2`, `product.brand` = `2`
+- [ ] **Personalization boosts** — category and brand both `2`
 - [ ] **Banner / Retail Media** — banner slide appears in the right position if configured
 
 ### Supervisor — OPERATOR (manual; MCP supports naming/state detection)
@@ -1125,7 +1167,8 @@ Never automate the Supervisor UI (the no-dashboard-automation rule) or the my.he
 Where the MCP exposes the same fact, verify it there; otherwise flag for a manual check.
 
 - [ ] **Nothing 'live with pending changes' or 'locked'** when sent to QA — check box states
-      (`recoms_list` shows LIVE/DRAFT; lock state is a manual check)
+      (`recoms_list` lists a live box with unpublished changes twice, as LIVE and as its draft;
+      `locked` is in `recoms_getGeneralSettings`)
 - [ ] **Internal naming removed** — no `[NOTE]`-style internal tags left in design names
       (`recoms_listDesigns` returns titles — scan them)
 - [ ] **No duplicate recom engines** for this domain
@@ -1174,14 +1217,13 @@ Checks against `templateCode` / `templateStyles` that the rendered pass can't se
       `on: { afterInit }` (or uses delegated handlers), so loop-mode clone slides and re-renders
       don't produce dead or double-firing buttons.
 - [ ] **Load order** — **do not expect to find this in the template, and do not infer it from
-      rendered position.** It's a per-box Supervisor/dashboard field controlling which box
+      rendered position.** It's a per-box setting controlling which box
       receives the **first batch of products** — not visual stacking, so the rendered order
       (which box's `top` is smaller) is evidence about placement, never about load order (see
       the PDP item above; a rendered-order "load order" finding was retired 2026-08-19).
-      Confirmed absent from `templateCode`/`templateStyles` and `recoms_list`
-      (store-IT, 2026-07-29 and 2026-08-10) — the whole item goes to the operator list.
+      Read `priority` with `recoms_getGeneralSettings` and grade it as the PDP item says.
 - [ ] **Category visibility logic** — the <12-products rule is implemented **without** the nested
-      `:has(eq:)` selector; the filters-active rule is present if the site has filters.
+      `:has(eq:)` selector; a filters-active rule is only expected for a box below the filters.
 - [ ] **Hierarchies / urls / productNumber selectors** — present in the relevant category/cart/
       upsell configurations.
 - [ ] **Swiper config sane** — version pinned, breakpoints match the native grid, `loop` matches
@@ -1206,6 +1248,11 @@ Checks against `templateCode` / `templateStyles` that the rendered pass can't se
       language; no stray English in a non-English store (or vice-versa). A wrong-language
       string that never reaches the live storefront — neither visible nor in the rendered DOM —
       is not reported at all, not even LATENT (`../qa-checklists/SKILL.md` Step 3).
+      Texts written in the design are the convention, not a defect; `{% input headline %}` is the
+      only input a design needs. A design used on websites in several languages needs a text per
+      language (Liquid `case` or a JavaScript object): a language in use without its texts, or a
+      label missing from one branch → FAIL. Older designs with more `{% input %}` fields: FAIL only
+      when one shows empty.
 - [ ] **Liquid gotchas** — price uses an HR price filter: `| price` + `| currencySymbol`,
       `| priceWithCurrencySymbol`, or `| priceWithCurrency: product.currency` — **any of these is
       fine when the rendered format matches the customer's; never flag a working
@@ -1406,9 +1453,9 @@ Decisions / Declined / Known-open are on record.
   3. *Measured a breakpoint against the box's own config instead of against native.* Tablet
      tiles-per-view matched the swiper config's own default and were graded PASS without ever
      checking what native itself shows at that width (see the Breakpoints checklist item).
-  4. *Graded "above the grid" as sufficient for a "below the filter row" claim.* The two are
-     different measurements; only checking the first missed that the box also sat above the
-     filter/sort row, the actual condition the checklist item names (see the Category recom
+  4. *Graded "above the grid" without checking the filter row.* The two are
+     different measurements; the first does not say whether the box is above or
+     below the filter/sort row, which is what the checklist item asks (see the Category recom
      checklist item).
   5. *Attributed a rendered box by headline text when two boxes share one, by design.* A
      deliberately mutually-exclusive "list"/"custom" box pair render identical CSM-typed headline

@@ -26,7 +26,7 @@ Offer it **once per session, at the end of the task** (not mid-step), when any o
 
 | Gap | Example |
 |---|---|
-| No MCP tool for a step | No tool writes a recom box's algorithm, so the operator had to do it in the dashboard |
+| No MCP tool for a step | No tool changes a content feed, so the operator had to do it in the dashboard |
 | A tool failed or cannot do what the step needs | `search_updateDesign` returned a 500; a getter does not return the field the step reads |
 | No skill covers the task | Operator asked for a Retail Media build and no developer skill exists |
 | A skill was wrong | The skill named a field or selector that does not exist; a step had to be skipped |

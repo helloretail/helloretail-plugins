@@ -2,7 +2,8 @@
 # Blocks a design write that puts CSS into a markup field.
 #   PreToolUse on pages_updateDesign / search_updateDesign / recoms_updateDesign.
 #   Denies the call when a markup field it sends (templateHtml, resultTemplate, inputTemplate,
-#   templateCode) contains a <style> element. CSS belongs in the stylesheet field of the same
+#   templateCode), or the newText of a search edit in RESULT_TEMPLATE / INPUT_TEMPLATE, contains
+#   a <style> element. CSS belongs in the stylesheet field of the same
 #   call (templateCss, resultStyles, templateStyles).
 # Reads the hook JSON on stdin; prints hook JSON on stdout only when it denies.
 set -euo pipefail
@@ -14,6 +15,15 @@ markup_fields='templateHtml|resultTemplate|inputTemplate|templateCode'
 # Each markup field's JSON string value, escapes kept ("..." with \" and \\ inside).
 values=$(printf '%s' "$input" |
   grep -oE "\"($markup_fields)\"[[:space:]]*:[[:space:]]*\"([^\"\\\\]|\\\\.)*\"" || true)
+
+# Partial search edits: {"field": "RESULT_TEMPLATE", "oldText": "...", "newText": "..."}, any order.
+str='"([^"\\]|\\.)*"'
+member="[[:space:]]*${str}[[:space:]]*:[[:space:]]*($str|null)[[:space:]]*"
+edits=$(printf '%s' "$input" | tr '\n' ' ' |
+  grep -oE "\{$member(,$member)*\}" |
+  grep -E '"field"[[:space:]]*:[[:space:]]*"(RESULT_TEMPLATE|INPUT_TEMPLATE)"' |
+  grep -oE "\"newText\"[[:space:]]*:[[:space:]]*$str" || true)
+values=$(printf '%s\n%s' "$values" "$edits" | sed '/^$/d')
 
 [ -z "$values" ] && exit 0
 

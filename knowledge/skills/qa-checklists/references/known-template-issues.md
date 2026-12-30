@@ -18,7 +18,8 @@ domains yet missed on two others in the same period.
    when one reproduces, tag it `template-level — inherited from the default template` (Step 3
    attribution rule), route it to the base-template owners' sub-block, and keep it out of the
    onboarding's defect counts — the onboarding didn't introduce it.
-3. **POST-QA — log new template-level finds back here.** When a run's attribution check traces
+3. **POST-QA — pass new template-level finds on for this file** (`${CLAUDE_PLUGIN_ROOT}/docs/hand-off.md` → *Learnings for the plugin*; never edit the installed
+   copy). When a run's attribution check traces
    a defect to the shared base (identical code in the design a fresh `search_createConfig` attaches, in
    `${CLAUDE_PLUGIN_ROOT}/docs/wiki/base-templates/`, or in an untouched `standard: true` design), add an entry: defect, feature(s), how to verify, date + first
    domain class observed. Generic content only — **no customer SKUs, prices, or per-customer
@@ -121,7 +122,7 @@ domains yet missed on two others in the same period.
 - **Verify:** rendered scan of every sampled box for `inStock: false` products (cross-check
   suspicious tiles via `productData_get`); any OOS tile must carry the sold-out state with ATC
   disabled — "never show OOS in recoms" is a standing HR rule, not a judgment call. The
-  dashboard OOS-filter/boost setting itself stays OPERATOR; the rendered symptom is checkable.
+  setting behind it is readable: `recoms_getAlgorithm` → a filter on `inStock` for the whole box.
 
 ### T9 · Removing one applied filter removes the wrong one (or leaves the price filter behind)
 
@@ -189,6 +190,23 @@ T-entries: nothing is wrong, so nothing goes to the base-template owners.
   stay set, the dropdown does not close or apply after the first field, and the result set
   changes. Only the lost focus itself is accepted. This is the **price** field; losing focus
   in the **search** input while typing stays a defect.
+
+---
+
+## Looks like a defect, is not — never report
+
+Normal Hello Retail behaviour. These get no manifest row and no line in the report.
+
+- **A tooltip or `title="aw_source=…"` on product links** (Search, Recommendations). It is only added
+  for a browser that is logged in to Hello Retail, which a QA browser always is. Shoppers never see it.
+- **More results for every word added to a search.** The search is set to "Match any word" in its
+  phrase settings. It is a choice per config, made in the dashboard. No MCP tool shows it, so write
+  "check the phrase setting" on the operator's list if the counts look unwanted.
+- **The search text in lowercase**, as in "Your search for sofa" after typing "Sofa". Hello Retail
+  returns the text in lowercase; it does not come from the template or the CSS.
+- **A blank page at 0 results when the search has no initial content.** Check with
+  `search_getInitialContent`: no entries means blank is expected. With entries, a blank page is a
+  defect.
 
 ---
 

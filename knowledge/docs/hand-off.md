@@ -18,8 +18,24 @@ fill, placement divs, capture-back) are in the skill's own hand-off step.
    once the feed is corrected"). Operators may ask for code comments to be stripped, so this is
    where that knowledge survives.
 4. **A short build retro**, two to four bullets, in chat only: how many diff / approval rounds
-   it took, what the operator corrected (categories, not quotes), and whether anything landed in
-   `${CLAUDE_PLUGIN_ROOT}/docs/wiki/cheat-sheets/` as a result.
+   it took, what the operator corrected (categories, not quotes), and whether anything was
+   passed on for the plugin (*Learnings for the plugin* below).
+
+## Learnings for the plugin
+
+Something this build taught that the next build needs (a recipe confirmed or corrected, a new
+pattern for a widget, a defect in a base template) belongs in the plugin's own files. **Never edit
+the files under `${CLAUDE_PLUGIN_ROOT}`:** that is the installed copy, and the next plugin update
+overwrites it without a warning.
+
+- **The working folder is a checkout of the plugin repository** (it has `knowledge/` and
+  `scripts/`): show the exact edit and, after the operator's approval, make it under `knowledge/`.
+  Then run `npm run sync`. The operator commits it.
+- **Everywhere else:** after the operator's approval, send the exact edit to the plugin team with
+  the `plugin-feedback` skill: the file, the section, the new text. Not sent → put it in the
+  hand-off message.
+
+Write it without customer names, domains or UUIDs: platform, theme, variant and date are enough.
 
 ## The record
 

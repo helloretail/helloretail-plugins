@@ -3,9 +3,9 @@
 The team standard for writing a skill. It's written so two audiences can use it:
 
 - **A person** following the steps by hand, and
-- **Claude** — you can say *"use the authoring playbook in `AUTHORING.md` to scaffold a `recom-self-qa` skill"* and Claude will follow this doc to generate the folder, `SKILL.md`, and reference files.
+- **Claude** — you can say *"use the authoring playbook in `AUTHORING.md` to scaffold a `recom-qa` skill"* and Claude will follow this doc to generate the folder, `SKILL.md`, and reference files.
 
-The reference example throughout is [`hr-feed-setup/`](./skills/feed-setup/) — read its `SKILL.md` alongside this; it's the cleanest example of the structure we want. For the catalogue of existing skills and how teammates run them, see the plugin [README](../plugins/hello-retail/README.md).
+The reference example throughout is [`feed-setup/`](./skills/feed-setup/) — read its `SKILL.md` alongside this; it's the cleanest example of the structure we want. For the catalogue of existing skills and how teammates run them, see the plugin [README](../plugins/hello-retail/README.md).
 
 ## 0. Decide whether it should be a skill at all
 
@@ -36,7 +36,7 @@ The `description` is **not documentation** — it's the trigger the model matche
 
 ```yaml
 ---
-name: hr-feed-setup
+name: feed-setup
 description: >
   Set up a Hello Retail V2 product feed from scratch — fetch the feed, inspect its schema,
   build an explicit field mapping, generate human-readable transformation code, and create
@@ -52,19 +52,19 @@ A strong description has four moves, all visible above:
 1. **What it does**, in one breath (the action verbs).
 2. **Literal trigger phrases** users actually type — *"set up a feed", "new feed for [platform]"*.
 3. **A low-bar trigger** — *"Trigger even if the user only provides a URL…"* — so it fires on partial input instead of waiting for perfect input.
-4. **Boundaries** where skills overlap — state what it does **not** do (see how `search-ui-developer` ends with *"Does NOT handle HR Recommendations — that's the separate recom-ui-developer skill"*). This stops two skills fighting over the same request.
+4. **Boundaries** where skills overlap — state what it does **not** do (see how `search-developer` ends with *"Does NOT handle HR Recommendations — that's the separate recom-developer skill"*). This stops two skills fighting over the same request.
 
 Only `name` and `description` are required. `name` must match the folder name.
 
-## 3. Write the body — follow the hr-feed-setup shape
+## 3. Write the body — follow the feed-setup shape
 
 The body is **agent-facing instructions**: imperative voice ("Fetch the feed", "Map every field"), deterministic, no marketing. The proven structure, in order:
 
 1. **One-line purpose** — what this skill turns input X into output Y.
 2. **A preconditions gate** — *"What you need from the user before starting"*, ideally a table of required inputs with examples, ending with *"If any of these are missing, ask before proceeding."* This is what makes a skill safe to fire on partial input.
-3. **A numbered execution flow** — `Step 1 … Step N`, each step a single concrete action ending in a clear outcome. The last step is almost always **confirm / report**, and states the safe default (hr-feed-setup: *"Feeds are always left `INACTIVE` — never activate unless the user explicitly asks."*).
-4. **Reference tables** for anything the model would otherwise guess — field names, types, allowed values (hr-feed-setup's "Native HR fields" table).
-5. **Style / output rules** — the exact shape of what to produce, with a copy-paste template (hr-feed-setup's "Transform code style guide").
+3. **A numbered execution flow** — `Step 1 … Step N`, each step a single concrete action ending in a clear outcome. The last step is almost always **confirm / report**, and states the safe default (feed-setup: *"Feeds are always left `INACTIVE` — never activate unless the user explicitly asks."*).
+4. **Reference tables** for anything the model would otherwise guess — field names, types, allowed values (feed-setup's "Native HR fields" table).
+5. **Style / output rules** — the exact shape of what to produce, with a copy-paste template (feed-setup's "Transform code style guide").
 6. **A verification / safe-default step** — what "done correctly" looks like, and what must never happen without explicit user say-so.
 
 ### Questions to the operator — the `AskUserQuestion` tool
@@ -95,7 +95,7 @@ prose and move over as they are next touched.
 
 ## 4. Push deep detail into `references/`
 
-Keep `SKILL.md` scannable. Anything long or platform-specific — per-platform quirks, big snippet libraries — goes in `references/<topic>.md`, and the body tells the model when to read it: hr-feed-setup ends with *"Read the relevant file before writing transformation code: WooCommerce → `references/woocommerce.md`…"*. The model loads reference files on demand, so this keeps the main instructions cheap and focused. We organise by **job** (Search, Recom, Feed, QA), not by platform — platform nuance is a reference file inside the relevant skill, never a separate platform skill.
+Keep `SKILL.md` scannable. Anything long or platform-specific — per-platform quirks, big snippet libraries — goes in `references/<topic>.md`, and the body tells the model when to read it: feed-setup ends with *"Read the relevant file before writing transformation code: WooCommerce → `references/woocommerce.md`…"*. The model loads reference files on demand, so this keeps the main instructions cheap and focused. We organise by **job** (Search, Recom, Feed, QA), not by platform — platform nuance is a reference file inside the relevant skill, never a separate platform skill.
 
 ## 5. Wire it to the repo's knowledge, not to copies
 
@@ -167,5 +167,5 @@ Read before <task>: <platform> → `references/<platform>.md`
 - [ ] `name` matches the folder; `description` names what it does, real trigger phrases, a low-bar trigger, and its boundary vs. neighbouring skills.
 - [ ] Body has a preconditions gate, a numbered flow, and a final confirm/safe-default step.
 - [ ] Deep detail is in `references/`; shared knowledge is linked via `${CLAUDE_PLUGIN_ROOT}/docs/wiki/…`, not pasted.
-- [ ] Any MCP write path is gated (review draft + approval), and the three rules above are honoured.
-- [ ] Bumped the plugin `version`, and the plugin README's skill table is updated.
+- [ ] Any MCP write path is gated (review draft + approval), and the hard rules in §6 are honoured.
+- [ ] Release note added as a new file in each affected plugin's `changelog.d/`; the plugin README's skill table is updated. Do **not** change a plugin's `version`: the Release workflow does that after the merge.

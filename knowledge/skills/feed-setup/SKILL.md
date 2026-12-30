@@ -141,6 +141,10 @@ Map feed fields here whenever possible — they are more powerful than extraData
 Only set a native field when the feed actually contains that value — don't set it to
 an empty string or null just to fill the slot.
 
+**Sorting by name (A–Z):** `title` itself cannot be indexed, so it cannot be sorted on. Add
+`sortByTitle: <the title>` to `extraData` on every platform. When the shop offers sorting by name,
+the field also has to be indexed (`dataFields_updateProductFieldsIndexing`) after the first run.
+
 ### `oldPrice`, not `previousPrice`
 
 The strikethrough price is **one underlying HR data field** that carries two different
@@ -262,6 +266,17 @@ can look fine on products that were imported while it still worked. Stale values
 evidence of nothing — always check a product that was (re)imported *after* the mapping
 changed.
 
+### Values in the wrong language
+
+A colour, material or other value that arrives in the wrong language ("Blauw" on an English site)
+is for the customer to correct: the feed should send it in the right language from the start.
+
+1. Look for a translated field the feed already sends, and map that one.
+2. None → tell the operator which field and which values the customer has to translate.
+3. **Last resort:** a list of translations in the transform (`{ "Blauw": "Blue" }`), only when the
+   customer cannot send the right values **and** the operator says yes. Tell them that every new value
+   has to be added by hand.
+
 ---
 
 ## Pagination defaults
@@ -327,6 +342,13 @@ an earlier copy overwrites any edit someone made in the dashboard meanwhile.
 4. Confirm with `feeds_listRuns` that a `FULL` run completed after your edit.
 5. Verify with `productData_get` — a product that was previously wrong, and a product that
    was previously right (to catch regressions).
+
+### Turning a feed off is a dashboard step
+
+`feeds_update` with `state: "INACTIVE"` answers as if it worked, but the feed stays ACTIVE and keeps
+running. Ask the operator to change it in the dashboard, then read it back with `feeds_get`. Never
+report a feed as turned off from the answer of `feeds_update`. The same goes for the rest of the MCP:
+it cannot unpublish anything, or publish anything that has a Publish button in the dashboard.
 
 ### Reading the source payload
 

@@ -94,7 +94,7 @@ Several of these are filed under a key that is **not** the base default's Englis
 | Initial content subtitle | You might be interested in | `Top 10 most popular products` — the number is part of the text; if the initial content count is not 10, adjust the number and say so |
 | Sort option on `price` | — | `sort: Lowest price` (ascending) · `sort: Highest price` (descending) |
 | Sort option on `created` | — | `sort: Newest first` · `sort: Oldest first` |
-| Sort option on `title` | — | `sort: A-Z` · `sort: Z-A` |
+| Sort option on `extraData.sortByTitle` (sorting by name) | — | `sort: A-Z` · `sort: Z-A` |
 | Filter / content-feed title for categories | Categories | `Categories` (`Hierarchies/Categories` is the dashboard label, not shopper copy) |
 | Filter titles | — | `Brand`, `Price`, `Color`, `Size`, `Gender`, `Material`, `Collections`, `Season`, `(Created) Date`, `In stock (Out of stock)`, `On sale` |
 | BOOLEAN filter `trueText` / `falseText` | — | `Yes` / `No` |

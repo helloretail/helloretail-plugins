@@ -194,7 +194,7 @@ Touch drag keeps working — Swiper handles swipe regardless of the arrows.
 
 Recommendation algorithms have **no "minimum number of products" setting**. Steps only fill up to the box's product count, a box with fewer products simply renders fewer, and an empty step list reads back as a default Top products box — so neither the algorithm nor the general settings can hide a box that came back short.
 
-The standard fix is in the design: wrap the design's markup **and** its `<script>` in a size check, on the shared design, placed after the `{% input %}` captures:
+The standard fix is in the design: wrap the design's markup **and** its `<script>` in a size check, on the shared design, placed after the language block when the design has one (`fixed-texts.md`):
 
 ```liquid
 {% if products.size >= 4 %}
@@ -231,6 +231,6 @@ Diagnose by fetching the theme's stylesheet and locating the rules that style th
 
 **`{{ CUSTOM_STYLING_BLOCK }}` stays empty.** A recom slider is injected **into the live storefront**, so the customer's own theme CSS already styles the tile — *provided* the tile skill preserved the tile's classes and structure verbatim (it does). Writing CSS (overriding ratios, clamps, badge positions, heights) is the exact thing that breaks tiles. The base scaffold already handles slider/tile height (`.hr-product { height: 100% }` + `.swiper-slide { height: unset !important }`).
 
-> **Search is no different.** The tile skill authors no CSS for any surface; the Search shell merely has its own sanctioned edits for the overlay's base CSS. You tell the tile skill **`target surface = recom`** when you invoke it (SKILL.md Step 3) so that it emits the fixed texts as `{% input %}` blocks — the same mechanism as `{% input headline %}`, so they need no declaration anywhere and simply appear as dashboard fields — and `templateStyles` goes back unchanged. The tile skill's cell-level PARENT HOOKS go on the `.hr-product` cell, container hooks on the `#hello-retail-{{ key }}` wrapper (scope classes only, never width or layout classes).
+> **Search is no different.** The tile skill authors no CSS for any surface; the Search shell merely has its own sanctioned edits for the overlay's base CSS. You tell the tile skill **`target surface = recom`** when you invoke it (SKILL.md Step 3) together with the languages the design serves (`fixed-texts.md`), and `templateStyles` goes back unchanged. The tile skill's cell-level PARENT HOOKS go on the `.hr-product` cell, container hooks on the `#hello-retail-{{ key }}` wrapper (scope classes only, never width or layout classes).
 
 **If the tile genuinely looks broken inside the slider** despite identical structure: first check whether it's the scoping problem above — a theme rule that can't reach the slider, fixable by restating the theme's own values (see *Theme CSS that doesn't reach the slider*). Only when it is **not** a provable scoping gap: do **not** invent CSS. Add a NOTES / MISSING DATA line describing what looks off and which selector, and let the operator decide whether to add a targeted rule by hand. Flag, don't fix. See `${CLAUDE_PLUGIN_ROOT}/docs/wiki/cheat-sheets/recoms/layout-troubleshooting.md`.

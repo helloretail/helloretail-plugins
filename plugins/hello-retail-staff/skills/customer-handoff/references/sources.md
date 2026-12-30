@@ -121,7 +121,7 @@ own.
 
 | Field | Source |
 |---|---|
-| Domain(s), Website UUID, Company ID | `website_getInfo` (domain → uuid → companyId); multi-domain: `website_listForCompany` |
+| Domain(s), Website UUID, Company ID | `website_getInfo` (uuid → domain and companyId); only a company ID, or multi-domain: `website_listForCompany` |
 | Platform, theme, SPA, language | `detected` (SPA: client-side routing without full reload; language: `<html lang>` + TLD) |
 | Implementation (Script / API) | `MCP search_listConfigs` — `target: NONE` configs and no served design mean API; else Script. Confirm from the card when both appear |
 | Integrations | `productAgents_getChannels` (Klaviyo), card description |
