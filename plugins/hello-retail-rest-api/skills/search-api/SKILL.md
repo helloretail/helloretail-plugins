@@ -44,10 +44,16 @@ Full field-by-field reference: [reference/endpoints.md](reference/endpoints.md).
 2. The site must have a search configuration with a `key`. If one doesn't exist yet,
    it's created from My Hello Retail (or via the `search_createConfig` MCP tool with
    `target: NONE` for a bare, design-less config).
-3. A config only serves live traffic once it is in state `LIVE` with `draft: false`.
-   A freshly created or edited config sits in Draft until someone publishes it from
-   My Hello Retail. If your requests return no results or stale results, check the
-   config's state before debugging your request body.
+3. A config only serves live traffic once it has a published LIVE version. A newly
+   created config has none until someone publishes it from My Hello Retail. If your
+   requests return no results or old settings, check the config with
+   `search_listConfigs` before debugging your request body. It returns one row per
+   config, and shows the draft when there is one:
+   - `state: LIVE` - published, with no unpublished changes.
+   - `draft: true` - a LIVE version **exists and is being served**; the row shows
+     a newer draft whose changes are not live yet.
+   - `state: REVIEW` or `INTERNAL_REVIEW` with `draft: false` - never published, so
+     it serves no live traffic.
 4. Every request needs `query` (use `"*"` as a wildcard to match everything when
    there's no free-text search term - e.g. a "shop all brands" typeahead panel -
    but never for category listing pages; those belong to the Pages solution, not
@@ -244,7 +250,9 @@ extra query the backend has to run.
 ## When something doesn't work
 
 - No results at all, or results that don't match what's configured in My Hello
-  Retail → check the config is `LIVE` and `draft: false`, not still in Draft. Use
+  Retail → check the config with `search_listConfigs`. A draft state with
+  `draft: false` has never been published. `draft: true` means a LIVE version is
+  served, but the latest changes are still only in the draft. Use
   `auditLog_getEntries` (`resourceType: SEARCH_CONFIG`) to confirm it was actually
   published rather than assuming - see
   [troubleshooting-with-hello-retail-mcp](../troubleshooting-with-hello-retail-mcp/SKILL.md).

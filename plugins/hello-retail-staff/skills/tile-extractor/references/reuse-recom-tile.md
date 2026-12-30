@@ -34,10 +34,11 @@ below fails, say which one under ASSUMPTIONS and run the normal workflow from st
 Copy the non-banner branch's contents (the card, not the `<div class="hr-product">` around it, not
 the swiper slide) and change only what the target surface requires:
 
-- **`{% input %}` blocks → the words they render.** Recom designs turn every fixed text into an
-  `{% input %}` (Output Rule 16); Search and Pages keep the words. Replace each block with the text the
+- **`{% input %}` fields and label variables → the words they render.** Older recom designs have an
+  `{% input %}` per fixed text, and designs in several languages a label variable (Output Rule 16);
+  Search and Pages keep the words. Replace each one with the text the
   live box renders for it (read it from the rendered recom DOM, never guess), and list them under
-  TEXT INPUTS as `none — texts copied verbatim (from recom inputs: <name> = "…")`.
+  TEXT LABELS as `none — texts copied verbatim (from the recom: <name> = "…")`.
 - **`| escape` on attribute text.** A recom tile has none on raw product data (recom data arrives already escaped); Search and
   Pages need it. Add `| escape` as the last filter on product data inside attributes (`alt`,
   `aria-label`, `title`) — `liquid-rules.md` → *Attribute text*.
@@ -51,7 +52,7 @@ the swiper slide) and change only what the target surface requires:
 
 Save the result as `tile.liquid` in the session scratch folder. Run the unbound-token gate on it as
 you would on `bind-tile.mjs` output: no `[TEXT:`, `[ATTR:`, `[URL:` or `<!--HR-IF:` tokens, and no
-`{% input` left.
+`{% input` and no `{{ …_label }}` left.
 
 ## 3. Steps that still run
 

@@ -408,7 +408,8 @@ API-based — that's why Signal 1 is the strongest:
      algorithms behind the API.
    - Search: `search_listConfigs`. A config with no design attached (the `target=NONE` pattern)
      is the API-based signature.
-   - Pages (no MCP design tool exists — the widget substitutes for Signal 1): the HR widget's
+   - Pages (`pages_listConfigs` does not say whether a page is API-based, so the widget is
+     Signal 1 here): the HR widget's
      **Pages tab labels the solution explicitly** — a heading of **"Pages (API)"** is the
      API-based signature; a plain "Pages" heading is the script-rendered product. Corroborate
      via the storefront source (Signal 2): API-based Pages embeds
@@ -797,12 +798,9 @@ available, so resolve it up front:
   claim a screenshot is saved unless you've confirmed the file
   exists. **However, Claude in Chrome CAN persist files via the GIF-export recipe** — see
   Evidence screenshots below — so a Chrome-only session still produces on-disk evidence.
-- **Claude in Chrome + Playwright both connected** — run the rendered pass on Claude in Chrome
-  (the default backend) and take each FAIL/WARN evidence capture via Playwright
-  `browser_take_screenshot` (direct PNG, simpler than the GIF recipe — see Evidence
-  screenshots below).
-- **Only Playwright connected** — proceed on Playwright; every FAIL/WARN gets a real
-  screenshot file.
+- **Playwright connected, with or without Claude in Chrome** — run the rendered pass on
+  Playwright and take every FAIL/WARN screenshot there with `browser_take_screenshot`, which
+  writes a real file.
 - **Only claude-in-chrome / Control Chrome connected** — proceed on Claude in Chrome and
   capture each FAIL/WARN via the **GIF-export recipe** (Evidence screenshots below): the
   export downloads a real `.gif` file cross-platform (macOS and Windows alike), which you move
@@ -931,13 +929,12 @@ Each item is verified through one of three channels:
 1. **Rendered** — the live storefront in the browser (the default for untagged items).
 2. **MCP** — the `hello-retail` MCP, when the user provides `website-uuid` / design keys.
    Sections tagged **MCP-verifiable** name the tools to use. This includes **code reads**:
-   `search_getDesign` (search-key) and `recoms_getDesign` (design-key) return the
+   `search_getDesign` (search-key), `recoms_getDesign` and `pages_getDesign` (design-key) return the
    design's Liquid/CSS/JS — use them whenever an item is only visible in code (click tracking,
    leftover placeholders, `isBanner` / Retail Media markup, Liquid gotchas) or to explain *why*
    a rendered symptom happens. A real design is tens of KB and can overflow a tool result —
-   extract only the regions the item needs, never dump the whole design. **Pages has no
-   design-read MCP tool** — Pages code items stay rendered/operator. For the full systematic
-   code pass, `search-qa` / `recom-qa` are the dedicated skills. If the
+   extract only the regions the item needs, never dump the whole design. For the full systematic
+   code pass, `search-qa` / `recom-qa` / `pages-qa` are the dedicated skills. If the
    coordinates are missing, treat MCP items as operator-manual instead.
 3. **Operator-manual** — sections/items tagged **OPERATOR** live in the my.helloretail.com
    dashboard, the Supervisor UI, or ClickUp and have **no automated coverage**. Never attempt

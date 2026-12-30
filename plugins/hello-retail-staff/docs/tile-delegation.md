@@ -39,7 +39,7 @@ which slot the body goes into and what its surface adds.
 | **PARENT HOOKS** | Products-container hooks go on the shell's container, cell-level hooks on the tile's cell. Scope classes only, never width or layout classes. |
 | **BINDINGS**, **PARITY TABLE** | Into the build record. |
 | **PRICE BASIS** | The feed field the visible price binds to (`price` or `priceExVat`). Missing → ask the tile skill, never assume `price`. |
-| **TEXT INPUTS** | Recommendations only: the `{% input %}` names with their native values. Nothing to declare — they become dashboard fields — but they are carried into the hand-off so the operator fills each per domain. `none` for Search — fixed texts are copied verbatim. |
+| **TEXT LABELS** | Only for a recommendation design in several languages: the label variables with the text of the surveyed page. The shell sets each one per language at the top of the design (`recom-developer/references/fixed-texts.md`). `none` in all other cases — fixed texts are copied verbatim. |
 | **MISSING DATA**, **OPEN QUESTIONS**, **ASSUMPTIONS** | Carried into your own output. The two open questions for the operator go out with the diff, asked with `AskUserQuestion` unless already answered — *Sized images*: *Yes, the feed will carry them* / *No, one URL for every slot*; *Global CSS*: *Yes, the customer makes it global* / *No, copy the customer's own rules*. |
 
 ## What the shell never does

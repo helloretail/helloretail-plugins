@@ -139,7 +139,8 @@ Work through Part A (and B1 / C1–C2) against the template text. Concrete techn
   `{% break %}`, `cart_url`, `include_voucher`, both `{% block %}`s) matches its default.
 - **A2 Dynamic-ness:** collect the marker names (`{# (text|multiline|number|color|font|
   boolean|choice) name = … #}`); grep every `{{ name }}` / `{{name}}` reference; report
-  declared-unused and used-undeclared. Grep the CSS for literal hex colours and `px` values and
+  declared-unused and used-undeclared. A tile without a button is allowed: its unused `button_*`
+  markers are not a finding. Grep the CSS for literal hex colours and `px` values and
   check each against the marker list — a literal where a marker exists is a FAIL. Validate every
   hex default (`#` + 3 or 6 hex digits). Check every `{% if <marker> [<>] %}` for a missing
   `| plus: 0`. Read both branches of every boolean.

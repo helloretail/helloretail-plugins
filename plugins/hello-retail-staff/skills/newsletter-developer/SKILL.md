@@ -250,7 +250,7 @@ Adapt the default into the customer's look. **Every rule for this step is in the
 | Strip the banner branch | *A newsletter tile is one product — no banner branch* |
 | Block flow and `inline-block` only; no flex / grid, SVG, icon fonts, emoji, JS; a web-safe font fallback | *The renderer is limited — avoid these* |
 | Alignment and what shares a row, as the live tile has it; only the elements it shows | *Match the live tile's layout* |
-| A CTA only if the tile has one, as a text button with the shop's label | *CTA: only if the tile has one* |
+| A button is usual but not required: follow the live tile, or what the operator asks for; a text button with the shop's label | *The button: usual, not required* |
 | Sale styling from a real on-sale tile | *Sale styling: copy the real on-sale tile* |
 | Fill the canvas, with every derived size still derived | *Fill the canvas* |
 | One border; no arithmetic left behind for a removed element | *Avoid a double border*, *Remove an element, remove its arithmetic* |
@@ -284,8 +284,8 @@ error and per-tile image-load failures. Render **before** any save:
 
 The browser-injection preview (resolve the Liquid with a sample product's
 values, inject into a blank tab, zoom-screenshot —
-`${CLAUDE_PLUGIN_ROOT}/docs/email-tile-inspection.md` → *2. Check the render in a browser*; for a newsletter tile also check that a CTA is there only
-if the shop's tile has one and is a text button, and that a rating shows as a number) remains useful for quick side-by-side comparison
+`${CLAUDE_PLUGIN_ROOT}/docs/email-tile-inspection.md` → *2. Check the render in a browser*; for a newsletter tile also check that a button, if there is one, is
+a text button with the shop's label, and that a rating shows as a number) remains useful for quick side-by-side comparison
 against the live tile while iterating, and is the fallback when the
 `newsletterContent_*` tools are unavailable — but it is a browser, not the
 render host: fonts and CSS support differ, so never ship on a browser preview
@@ -354,7 +354,7 @@ have to scroll to the reference sections to remember them:
   `bannerImages` / `hrBImage` / `BANNER_SIZE_NAME_PLACEHOLDER` entirely; the
   container holds the product directly.
 - **Only include elements the live tile shows** → no CTA button if the storefront
-  tile has none, and never invent CTA copy (use the real label or omit it).
+  tile has none, unless the operator or the card asks for one; never invent CTA copy.
 - Flexbox/grid aren't reliably supported by the renderer → a flex row drops to
   stacked blocks (CTA falls under the price). Use `inline-block` +
   `vertical-align:middle` in a `white-space:nowrap` parent for same-line rows.
@@ -481,11 +481,14 @@ Use the default's `background-image` with `background-size:contain` (no
 distortion), or a real `<img>` with `width:100%; height:auto`. Never force a fixed
 pixel height on a real `<img>` — it squashes the product shot.
 
-## CTA: only if the tile has one — text button, never invented copy
+## The button: usual, not required — text button, never invented copy
 
-Only add a CTA if the storefront tile shows one. Many tiles have no visible
+Most newsletter tiles have a button, but a tile without one is a finished tile. Follow the storefront
+tile, unless the card or the operator says otherwise. Many tiles have no visible
 button (the add-to-cart is a hover-only quick-add, or there's none at all); in
-that case the newsletter tile has no button either. When there is one, storefront
+that case the newsletter tile has no button either. If the operator still wants one, take the label
+from the shop's product page. Without a button, leave the `button_*` variables where they are (they do
+nothing) and tell the operator that those dashboard fields have no effect. When there is one, storefront
 cart icons can't render (no SVG/icon fonts), so use a text button (a styled
 `<div>`/`<a>`) in the shop's button colour, with the shop's **actual** label —
 never made-up text. To match a price-left / cart-right tile, `float:right` the

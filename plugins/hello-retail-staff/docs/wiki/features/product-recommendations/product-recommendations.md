@@ -80,16 +80,18 @@ A box's load order (`priority` in the MCP, 1 loads first) decides which box on a
 products first — with [one product per page](#one-product-per-page-across-all-boxes), the box that
 loads first gets the first choice. It is about product allocation, not the box's position on the page.
 
-The team's usual values:
+The general rule (a special case on the card can differ):
 
 | Box | Load order |
 |---|---|
 | Retargeted (products the visitor has looked at) | **1**, so it loads first and gets the visitor's retargeted products before other boxes take them |
-| Every other type | **4 or 5**, depending on the kind of recommendation |
+| Alternatives | **1**, or **2** when the page also has a Retargeted box |
+| Every other type | after those, usually **4 or 5** |
 
 A box drafted from a best-practice algorithm may get a fitting value, but a box drafted from scratch
-gets **5** — so a new Retargeted box has to be set to 1 by hand, or it competes on equal terms with
-the page's other boxes. Two Retargeted boxes on one page compete for the same products: whichever
+gets **5** — so a new Retargeted or Alternatives box has to be set by hand, or it competes on equal terms
+with the page's other boxes. Adding a Retargeted box to a page where Alternatives has 1 means moving
+Alternatives to 2. Two Retargeted boxes on one page compete for the same products: whichever
 loads first takes them, so give them different values on purpose.
 
 **Give every recom on a page its own load order.** Recoms that share a value load in no fixed

@@ -165,7 +165,7 @@ deletes that reset in every design, and Recom and Pages never had it — so the 
 a badge still looks squashed in the visual check, that is a shell-side rule to report under
 SHELL CSS NOTES, never an inline style to add.
 
-### Fixed texts — copied as they appear, `{% input %}` blocks for Recom
+### Fixed texts — copied as they appear, label variables for a Recom in several languages
 
 Static words inside the tile ("Add to cart", "Sold out", "From", a unit label, a delivery text)
 are copied exactly as the surveyed page shows them, in that page's language — never translated by
@@ -173,23 +173,26 @@ hand, never taken from a list (Output Rule 16).
 
 - `target = search` or `pages`: keep the words. One design serves one domain and language; when the
   design is copied to another market, the copy gets its translations.
-- `target = recom`: the same design is reused across domains, so every fixed text becomes a dashboard
-  input like the headline, and the native value goes under TEXT INPUTS for the operator to fill per
-  domain. `{% input %}` has no default-value syntax; the words live in the dashboard field.
+- `target = recom`, one language: keep the words too.
+- `target = recom`, several languages (the caller says so): every fixed text becomes a label variable,
+  and the surveyed text goes under TEXT LABELS. `recom-developer` sets each label per language at the
+  top of the design (`../../recom-developer/references/fixed-texts.md`).
+- Never an `{% input %}` field for a tile text. The MCP cannot fill it in, so the button or badge
+  stays empty until somebody does it by hand on every box.
 
 ```liquid
 <button type="submit" class="product-card__add" onclick="hrq.push(['trackClick','{{ product.trackingCode }}'])">
-  {% input add_to_cart_label %}
+  {{ add_to_cart_label }}
 </button>
 {% if product.inStock == false %}
-  <span class="product-card__badge product-card__badge--soldout">{% input sold_out_label %}</span>
+  <span class="product-card__badge product-card__badge--soldout">{{ sold_out_label }}</span>
 {% endif %}
 ```
 
-Name inputs in snake_case after the role (`add_to_cart_label`, `sold_out_label`, `from_label`), not
-after the current wording, so the same design reads correctly on every domain. In the bind-by-table
+Name labels in snake_case after the role (`add_to_cart_label`, `sold_out_label`, `from_label`), not
+after the current wording, so the name stays right in every language. In the bind-by-table
 flow these come from the diff snippet's `FIXED_TEXTS` setting (`survey-snippets.md` → MULTI-TILE
-DIFF): each listed text becomes an `[INPUT:name]` token that the script turns into `{% input name %}`.
+DIFF): each listed text becomes an `[INPUT:name]` token that the script turns into `{{ name }}`.
 
 ### JSON parse — ALWAYS `jsonParse`, NEVER `parse_json`
 

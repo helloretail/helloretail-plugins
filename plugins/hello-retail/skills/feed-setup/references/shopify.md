@@ -6,7 +6,7 @@ Format: `JSON`, `itemsPath: items`
 
 **Shopify has a maintained default transform** — see [Default transform](#default-transform)
 below. Start from it rather than writing a mapping from scratch, and edit only the four
-marked spots.
+spots listed there.
 
 **Two feed helpers — set up only the V2 one.** Everything in this file describes
 `…/shopify/V2/products.py`. The older `…/shopify/products.py` (no `V2/`) calls a different
@@ -213,9 +213,9 @@ let autoMap = {
 	shopifyOptions: false,
 	shopifyProductLevelMetafields: false,
 	shopifyVariantLevelMetafields: false,
-	metafieldKey: "label", // the metafield's key as shown in Shopify admin under Settings → Custom data
+	metafieldValueFrom: ["color-pattern:color", "label"],
 	useTranslations: true,
-	locale: "it",
+	locale: "en",
 }
 ```
 
@@ -224,7 +224,7 @@ let autoMap = {
 | `shopifyOptions` | Shopify product options (Size, Colour, …) → `PO_` keys |
 | `shopifyProductLevelMetafields` | product metafields → `PM_` keys |
 | `shopifyVariantLevelMetafields` | variant metafields → `VM_` keys |
-| `metafieldKey` | which field to read out of a **metaobject** reference (see below) |
+| `metafieldValueFrom` | which field to read out of a **metaobject** reference, first match wins (see below) |
 | `useTranslations` | prefer the translated value over the primary-locale one |
 | `locale` | the locale suffix used for `product.translations` lookups |
 
@@ -232,7 +232,7 @@ All three auto-map flags are **off by default** — turn on only what the custom
 Requires `metafields=true` on the feed URL for the metafield flags to see anything.
 
 `locale` must be **lowercase** and must match the feed URL's `locale=` parameter (the URL
-takes `IT`, the translation keys are `body_html_it`). `"it"` in the block above is a
+takes `IT`, the translation keys are `body_html_it`). `"en"` in the block above is a
 placeholder — set it per feed.
 
 ### Key prefixes
@@ -245,9 +245,15 @@ Auto-mapped keys are namespaced so they never collide with hand-written fields:
 | `PM_` | **P**roduct **M**etafield |
 | `VM_` | **V**ariant **M**etafield |
 
-Key names are run through `attributesObjectKeySanitizer`, which transliterates Danish
-characters (`ø`→`oe`, `æ`→`ae`, `å`→`aa`), drops everything that isn't a letter,
-underscore or space, and converts spaces to underscores.
+Key names are run through `attributesObjectKeySanitizer`: special letters are written out
+(`ø`→`oe`, `ä`→`ae`, `ü`→`ue`, `é`→`e`), and everything that isn't a letter, digit, `_` or `$`
+becomes an underscore: `color-pattern` → `PM_color_pattern`.
+
+**Feeds made with an older template can have other names for the same field**: there, digits and
+hyphens were dropped (`PM_colorpattern`) and `ä` / `ö` / `ü` too. Before you put this template on an
+existing feed that has an auto-map flag on, compare the `PO_` / `PM_` / `VM_` names with the ones in
+its product data (`dataFields_getProductFields`). A renamed field breaks every design, filter and
+sorting option that uses the old name: keep that feed's own `attributesObjectKeySanitizer`.
 
 ### Where each value lands
 
@@ -271,26 +277,25 @@ Metafield values arrive as strings. `parseIfJson` tries `JSON.parse` and returns
 string on failure — but it short-circuits on `"true"` / `"false"` first:
 
 ```js
-if(/^false$|^true$/.test(property)) return property;
+if (/^(true|false)$/.test(property)) return property;
 ```
 
-Without that guard, `JSON.parse("true")` yields a **boolean**, which passes `!isNaN()`
-and gets stored as the number `1` (or `0`) in `extraDataNumber` instead of a readable
-`"true"` in `extraData`.
+Without that guard, `JSON.parse("true")` yields a **boolean**: `"false"` would disappear, or
+both would be stored as the numbers `1` and `0`, instead of a readable `"true"` / `"false"` in
+`extraData`.
 
 ### Known edges in the auto-mapper
 
 Read from the code, worth knowing before you debug something odd:
 
-- **`HIERARCHIES_BLACKLIST` accumulates across the run.** It's declared at module scope
-  and `push`ed on every product, so it's never reset — by the end of a catalogue run it
-  holds every vendor seen so far, and a hierarchy exactly equal to *another* product's
-  brand gets stripped. Exact (`===`) matching keeps the blast radius small, but it's a
-  real reason not to switch that comparison to `includes`.
+- **The product's own brand is removed from its `hierarchies`**, on top of `HIERARCHIES_BLACKLIST`.
+  Feeds made with an older template do `HIERARCHIES_BLACKLIST.push(product.vendor)` instead: the list
+  then keeps every brand seen so far, and a collection named after *another* product's brand is
+  removed too.
 - **`!isNaN()` treats `""` as numeric.** An empty metafield value routes to
   `extraDataNumber` as `0` rather than to `extraData` as an empty string.
-- **`altImage` dereferences `featured_image.url` unguarded** inside its filter. A product
-  with `productimages` but no `featured_image` throws.
+- **`altImage` without a `featured_image`** is the first of `productimages`. In an older template,
+  `product.featured_image.url` without `?.` throws on such a product.
 
 ### This deviates from the `SKILL.md` style guide
 
@@ -333,7 +338,7 @@ value.
 
 | `type` | Where the value is |
 |---|---|
-| `metaobject_reference` | `metafield.reference.fields[metafieldKey].value` |
+| `metaobject_reference` | `metafield.reference.fields.<field>.value`, the field chosen by `metafieldValueFrom` |
 | `list.metaobject_reference` | `metafield.references[]` — an **array** of the above, mapped |
 | anything else | `metafield.value`, through `parseIfJson` |
 
@@ -385,19 +390,28 @@ When `type` is `"metaobject_reference"`, the referenced object is expanded under
 
 So the correct order is: translation first (the locale override for this feed's
 `locale=`), then `fields` as the primary-locale fallback. That's exactly what the default
-does — `autoMap.metafieldKey` is the `<fieldKey>` it reads out of `fields`:
+does — `metafieldValueSelector` picks the `<fieldKey>` it reads out of `fields`:
 
 ```js
 metafieldValue = (autoMap.useTranslations && metafield.reference.translations && Object.values(metafield.reference.translations).length)
   ? Object.values(metafield.reference.translations)[0]?.value
-  : metafield.reference.fields[autoMap.metafieldKey]?.value;
+  : metafieldValueSelector(metafield.key, metafield.reference.fields);
 ```
 
-**`metafieldKey` is global to the transform** — one key name for every metaobject in the
-feed. That works because Shopify metaobject definitions in this context conventionally
-expose a display field of the same name (`"label"` by default). If the customer's
-metaobjects use different field names, the auto-mapper can't cover all of them and you
-map those by hand — the key is the one shown in Shopify admin under Settings → Custom data.
+**`metafieldValueFrom` is a list, tried in order.** Each entry is one of two forms:
+
+- `"label"` — read the field `label`, for every metafield. Metaobjects used here conventionally have
+  a display field with that name.
+- `"color-pattern:color"` — read the field `color`, only for the metafield with the key
+  `color-pattern`. Put these before the general names.
+
+A customer whose metaobjects use another field name → add it to the list. The names are the keys
+shown in Shopify admin under Settings → Custom data. No entry matches → the field is left out.
+
+**A translation wins over this list.** With `useTranslations: true` and a translated metaobject, the
+first translation is used, whichever field it belongs to: `color-pattern` then gives "Rød" instead of
+the colour code. Need the code → map that one by hand:
+`colorCode: product.metafields?.["color-pattern"]?.reference?.fields?.color?.value`.
 
 ### The diagnostic trap
 
@@ -408,8 +422,7 @@ aren't, suspect the `fields` path first, and check which locale is primary.
 
 Always guard `.reference` with `?.` when writing your own helper — an unresolved or
 deleted metaobject reference makes it `null`, and an unguarded `.reference.translations`
-is a TypeError rather than an empty value. (The default reads `metafield.reference`
-unguarded in the singular branch; a deleted reference will throw there.)
+is a TypeError rather than an empty value. The default skips such a metafield.
 
 ---
 
@@ -496,192 +509,17 @@ section in `SKILL.md`.
 
 ## Default transform
 
-The maintained Shopify V2 default. Paste it as-is and edit only these four things:
+**The code is in `shopify-transform.ts`, next to this file.** `feed-setup` and `feed-migration` both
+use it: a fix goes there once. Paste it as it is and edit only these four things:
 
-1. **`autoMap`** — turn on the flags the customer needs, set `metafieldKey` and set
-   `locale` to the feed URL's locale (lowercase).
-2. **`HIERARCHIES_BLACKLIST`** — the customer's internal collections.
+1. **`autoMap`** — turn on the flags the customer needs, extend `metafieldValueFrom` when their
+   metaobjects need it, and set `locale` to the feed URL's locale (lowercase).
+2. **`HIERARCHIES_BLACKLIST`** — the customer's internal collections, or `[]`.
 3. **`url`** — replace the placeholder domain with the customer's storefront domain.
 4. **`extraData` / `extraDataNumber` / `extraDataList`** — add any hand-mapped fields
    alongside the spreads.
 
-Everything above the `transform` function is machinery — leave it alone.
-
-```js
-let autoMap = {
-	shopifyOptions: false,
-	shopifyProductLevelMetafields: false,
-	shopifyVariantLevelMetafields: false,
-	metafieldKey: "label", // the metafield's key as shown in Shopify admin under Settings → Custom data
-	useTranslations: true,
-	locale: "it",
-}
-
-const HIERARCHIES_BLACKLIST = [ // Remove any breadcrumb path that contains one of the words listed in this array.
-	"Hierarchy to be removed 1",
-	"Hierarchy to be removed 2",
-	"Hierarchy to be removed 3",
-];
-
-function attributesObjectKeySanitizer(key){
-	return key
-	.replace(/ø/gi,"oe")
-	.replace(/æ/gi,"ae")
-	.replace(/å/gi,"aa")
-	.replace(/[^a-zA-Z\_\s ]/g,"")
-	.replace(/\s/g,"_")
-}
-
-function parseIfJson(property) {
-	if(/^false$|^true$/.test(property)) return property; // if property is simply true or false in a string, we don't want to parse it, as it then becomes 0 or 1.
-    try {
-        return JSON.parse(property);
-    } catch (error) {
-        return property;
-    }
-}
-
-function transform(product:any): TransformationResult {
-
-	if(product.vendor){
-		HIERARCHIES_BLACKLIST.push(product.vendor); // add the products brand to the list of words being removed from hierarchies (remove brand from hierarchies).
-	}
-
-	let shopifyOptionsObject = {
-		extraData: {},
-		extraDataNumber: {},
-		extraDataList: {}
-	};
-
-	if(autoMap.shopifyOptions && product.options){
-		(typeof product.options === 'object' ? Object.values(product.options) : product.options).forEach((option) => { // determine whether options property is an array or Object. If an object, convert to array.
-			if(Array.isArray(option.values)){
-				shopifyOptionsObject.extraDataList[`PO_${attributesObjectKeySanitizer(option.name)}`] = option.values;
-			}
-			else if(!isNaN(option.values)){
-				shopifyOptionsObject.extraDataNumber[`PO_${attributesObjectKeySanitizer(option.name)}`] = Number(option.values);
-			}
-			else{
-				shopifyOptionsObject.extraData[`PO_${attributesObjectKeySanitizer(option.name)}`] = option.values;
-			}
-		});
-	};
-
-	if(autoMap.shopifyProductLevelMetafields && product.metafields){
-		Object.values(product.metafields).forEach((metafield) => { // product metafields are stored as whatever the value of the data type assigned it as.
-
-			let metafieldValue;
-
-			if(metafield["type"] === "list.metaobject_reference"){ // if metafield is a metaobject reference of the array type.
-				if(Array.isArray(metafield.references) && metafield.references.length){
-					metafieldValue = metafield.references.map(reference => (autoMap.useTranslations && reference.translations && Object.values(reference.translations).length) ? Object.values(reference.translations)[0]?.value : reference.fields[autoMap.metafieldKey]?.value)
-				}
-			}
-			else if(metafield["type"] === "metaobject_reference"){
-				metafieldValue = (autoMap.useTranslations && metafield.reference.translations && Object.values(metafield.reference.translations).length) ? Object.values(metafield.reference.translations)[0]?.value : metafield.reference.fields[autoMap.metafieldKey]?.value;
-			}
-			else{
-				metafieldValue = parseIfJson((autoMap.useTranslations && metafield.translations && Object.values(metafield.translations).length) ? Object.values(metafield.translations)[0]?.value : metafield.value);
-			}
-
-			if(Array.isArray(metafieldValue)){
-				metafieldValue = metafieldValue.map(value => typeof value === "object" ? JSON.stringify(value) : value); // if content of parsed array is object, stringify objects to allow them in our system.
-				shopifyOptionsObject.extraDataList[`PM_${attributesObjectKeySanitizer(metafield.key)}`] = metafieldValue;
-			}
-			else if(!isNaN(metafieldValue)){
-				shopifyOptionsObject.extraDataNumber[`PM_${attributesObjectKeySanitizer(metafield.key)}`] = Number(metafieldValue);
-			}
-			else if(typeof metafieldValue === 'object'){
-				shopifyOptionsObject.extraData[`PM_${attributesObjectKeySanitizer(metafield.key)}`] = JSON.stringify(metafieldValue);
-			}
-			else if(metafieldValue){
-				shopifyOptionsObject.extraData[`PM_${attributesObjectKeySanitizer(metafield.key)}`] = metafieldValue;
-			}
-		});
-	};
-
-	if(autoMap.shopifyVariantLevelMetafields && product.productvariants){
-		product.productvariants.forEach((variant) => { // variant metafields are *ALWAYS* stored as an array value, in order to push additional values of the same name, as opposed to overwriting them.
-			if(!variant.metafields) return;
-			Object.values(variant.metafields).forEach((metafield) => {
-				
-				let metafieldValue;
-
-				if(metafield["type"] === "list.metaobject_reference"){ // if metafield is a metaobject reference of the array type.
-					if(Array.isArray(metafield.references) && metafield.references.length){
-						metafieldValue = metafield.references.map(reference => (autoMap.useTranslations && reference.translations && Object.values(reference.translations).length) ? Object.values(reference.translations)[0]?.value : reference.fields[autoMap.metafieldKey]?.value)
-					}
-				}
-				else if(metafield["type"] === "metaobject_reference"){
-					metafieldValue = (autoMap.useTranslations && metafield.reference.translations && Object.values(metafield.reference.translations).length) ? Object.values(metafield.reference.translations)[0]?.value : metafield.reference.fields[autoMap.metafieldKey]?.value;
-				}
-				else{
-					metafieldValue = parseIfJson((autoMap.useTranslations && metafield.translations && Object.values(metafield.translations).length) ? Object.values(metafield.translations)[0]?.value : metafield.value);
-				}
-				
-				if(Array.isArray(metafieldValue)){
-					metafieldValue = metafieldValue.map(value => typeof value === "object" ? JSON.stringify(value) : value); // if content of parsed array is object, stringify objects to allow them in our system.
-				}
-				else if(typeof metafieldValue === "object"){
-					metafieldValue = JSON.stringify(metafieldValue);
-				}
-
-				const list = (shopifyOptionsObject.extraDataList[`VM_${attributesObjectKeySanitizer(metafield.key)}`] = shopifyOptionsObject.extraDataList[`VM_${attributesObjectKeySanitizer(metafield.key)}`] || []);
-				if (Array.isArray(metafieldValue)){
-					list.push(...metafieldValue);
-				} 
-				else if(metafieldValue){
-					list.push(metafieldValue);
-				}
-			});
-		});
-	};
-
-	if(Object.keys(shopifyOptionsObject.extraDataList).length){
-		shopifyOptionsObject.extraDataList = Object.fromEntries(Object.entries(shopifyOptionsObject.extraDataList).map(([key, value]) => [key, [...new Set(value)]])); // loops through shopifyOptionsObject.extraDataList and ensures that nested arrays has no duplicate values.
-	}
-
-	return {
-		url: `https://shopify-v2-hr-feed-v2.com/products/${product.handle}`,
-		imgUrl: product.featured_image?.url?.replace(/(\.[a-z]{3,4}\?)/i, "_600x$1"),
-		title: product.title,
-		price: product.contextual_pricing?.min_variant_pricing.price.amount,
-		oldPrice: product.contextual_pricing?.min_variant_pricing.compare_at_price?.amount ?? product.contextual_pricing?.min_variant_pricing.price.amount,
-		productNumber: product.legacy_resource_id,
-		variantProductNumbers: product.productvariants?.map(variant => variant.legacy_resource_id),
-		inStock: product.tracks_inventory === false || ((product.variants_sellable?.some(v => /^continue$/gi.test(v.inventory_policy) || v.inventory_quantity > 0) ?? product.productvariants?.some(v => /^continue$/gi.test(v.inventory_policy) || v.inventory_quantity > 0)) ?? (/^continue$/gi.test(product.main_variant?.inventory_policy) || product.main_variant?.inventory_quantity > 0)),
-		created: new Date(product.published_at),
-		keywords: product.tags?.join(" "),
-		hierarchies: product.hierarchies
-        ?.filter(item => !HIERARCHIES_BLACKLIST // remove nested array if it contains word in blacklist.
-            .some(disallowed => Array.isArray(item)
-                // ? item.join(",").toLowerCase().includes(disallowed.toLowerCase()) // default matching using "includes", because in scenarios where the array entry has many different words joined on comma, you still want the entire entry removed.
-				// : item.toLowerCase().includes(disallowed.toLowerCase()))), // default matching using "includes". Entries here can only be strings, so technically no need to use includes, but was decided upon for the sake of consistency.
-				? item.join(",").toLowerCase() === disallowed.toLowerCase() // custom matching using "===", because an entry in the HIERARCHIES_BLACKLIST on "All" inadverdently removed "Alle Accessoires" as it matched part of the phrase.
-				: item.toLowerCase() === disallowed.toLowerCase())), // custom matching using "===", just for the sake of consistency. It makes no difference here.
-		brand: product.vendor,
-		description: (autoMap.useTranslations && product.translations?.[`body_html_${autoMap.locale}`]) 
-		? new DOMParser().parseFromString(product.translations[`body_html_${autoMap.locale}`].value, "text/html").textContent 
-		: product.description_html 
-		? new DOMParser().parseFromString(product.description_html, "text/html").textContent 
-		: null,
-		extraData: {
-			...shopifyOptionsObject.extraData,
-			id: product.main_variant?.legacy_resource_id, // default variant id, the cart id for add-to-cart and wishlist buttons.
-			altImage: product.productimages?.filter(image => image.url != product.featured_image.url)[0]?.url, // find all images that aren't the same as the featured image, and use the first of the images found as the altImage.
-			sortByTitle: product.title,
-			hasVariants: !product.has_only_default_variant, // drives every variant condition in the tiles ("choose variant" vs "add to cart").
-		},
-		extraDataNumber: {
-			...shopifyOptionsObject.extraDataNumber
-		},
-		extraDataList: {
-			...shopifyOptionsObject.extraDataList,
-			categoryIds: product.collection_ids
-		}
-	};
-}
-```
+The rest is machinery — leave it alone. It is TypeScript; the sandbox strips the types.
 
 ---
 

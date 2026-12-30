@@ -29,6 +29,8 @@ Liquid template that iterates `extraDataList.sizes` and shows only the sizes wit
 
 ### _Hide category recom box when a filter is active_
 
+Only for a box below the filters. The standard spot is above them, where the box stays visible.
+
 Listen for filter checkbox clicks and toggle the HR box based on whether the URL has a query string.
 
 ```javascript

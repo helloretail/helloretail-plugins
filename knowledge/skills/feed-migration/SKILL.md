@@ -19,8 +19,8 @@ navigate a document.
 The output is two things — a `transformationCode` and the feed's configuration — plus a
 written summary of what was carried over, what changed, and what needs a human.
 
-Shopify feeds are the one exception: their transform is a fixed template (Step 7b,
-Appendix D), and the migration is three edits to it, not a translation.
+Shopify feeds are the one exception: their transform is a fixed template (Step 7b),
+and the migration is four edits to it, not a translation.
 
 ---
 
@@ -71,7 +71,7 @@ What never changes: which source field a value comes from (Step 3), and the pric
 The feed's url, auth and run settings all come out of the V1 config — it carries the url,
 any bearer token or API key, the interval and the cache-busting flag. You do not need
 anything else, and you do not download the feed. A Shopify feed needs nothing extra either:
-its transform is the template in Appendix D, applied as Step 7b says.
+its transform is the shared template, applied as Step 7b says.
 
 ---
 
@@ -89,7 +89,7 @@ read what it offers with `docs_get`:
 
 `docs_list` is the source of truth for what exists; read it rather than assuming this list
 is complete. The appendices below cover what the MCP docs do not: the V1 DSL function by
-function (A), the recurring idioms (B), a worked example (C) and the Shopify template (D).
+function (A), the recurring idioms (B) and a worked example (C).
 
 Never answer a question about V2 behaviour from memory when a doc settles it.
 
@@ -274,7 +274,8 @@ Recognise the platform from the url and use these rather than probing:
 
 All of these start at **0**. WooCommerce has never had a `paged` parameter: page two repeats page one, so the run stops after one page. On PrestaShop, `start`/`length`, `limit`/`offset` and `pageSize`
 on its own all return the whole catalogue with `last-page-number="0"` — a valid-looking
-feed, which is why a wrong name there is never noticed. Starting at 1 skips the first page — a page of products missing, with
+feed, which is why a wrong name there is never noticed. Only a shop that also ignores
+`page=0&pageSize=2` gets `SINGLE_REQUEST`. Starting at 1 skips the first page — a page of products missing, with
 no error anywhere.
 
 For a platform not listed, work the parameters out against the live url and record what you
@@ -603,9 +604,12 @@ Appendix C is a finished transform in this style.
 
 Recognise one by its url: `feed-helper.addwish.com/shopify/V2/products.py`. V1 type `JSON`,
 itemSelector `items > items` or `root > items > items`. Everything the V1 crawl strings did,
-the Shopify template in Appendix D already does — options, product and variant metafields,
+the shared Shopify template `../feed-setup/references/shopify-transform.ts`
+already does — options, product and variant metafields,
 metaobject references, translations, brand collections kept out of hierarchies. **Do not
-write a transform for a Shopify feed.** Take the template and change exactly three things.
+write a transform for a Shopify feed.** Read that file, take the
+template and change exactly four things. What its settings do is in
+`../feed-setup/references/shopify.md` → *Auto-mapping*.
 
 ### Settings
 
@@ -638,7 +642,7 @@ write a transform for a Shopify feed.** Take the template and change exactly thr
 | `options values[l='1']` | `Object.values(product.options ?? {}).flatMap(o => o.values)` |
 | `variants > variants`, `variants_sellable` | not emitted by the helper; `productvariants` is the variant list |
 
-### The three things that change
+### The four things that change
 
 1. **The domain.** `https://shopify-v2-hr-feed-v2.com/products/` becomes the customer's.
 
@@ -650,20 +654,23 @@ write a transform for a Shopify feed.** Take the template and change exactly thr
    that a new "gave" collection has to be added by hand. When V1 removed nothing:
    `const HIERARCHIES_BLACKLIST = [];`
 
-3. **The customer's own extra data.** Every `extraData.*`, `extraDataList.*` and
+3. **`autoMap.locale`** — the `locale=` of the feed url, in lowercase (`en` when the url has none).
+
+4. **The customer's own extra data.** Every `extraData.*`, `extraDataList.*` and
    `extraDataNumber.*` the V1 config named goes in **by hand, under the V1 name**, appended
    inside the template's `extraData` / `extraDataList` / `extraDataNumber` blocks after the
    template's own keys. The `autoMap` detector names attributes `PO_`/`PM_`/`VM_`, never the
    name a customer's templates already use, so the flags stay `false` unless someone asks
-   for the extra metafields as well. Keep the template's four-space indentation, align the
+   for the extra metafields as well. Keep the template's tab indentation, align the
    added keys as a block, comment only where the V1 rule is not obvious:
 
 ```js
         extraData: {
             ...shopifyOptionsObject.extraData,
-            altImage: product.productimages?.filter(image => image.url != product.featured_image.url)[0]?.url, // …
+            id: product.main_variant?.legacy_resource_id, // …
+            altImage: product.productimages?.filter(image => image.url != product.featured_image?.url)[0]?.url, // …
             sortByTitle: product.title,
-            id:              product.main_variant?.legacy_resource_id,
+            hasVariants: !product.has_only_default_variant, // …
             productType:     product.product_type,
             altImg:          product.productimages?.[0]?.url?.replace(/(\.[a-z]{3,4}\?)/i, "_300x$1"),
             isBestselger:    product.tags?.some(tag => /bestselger/.test(tag)),
@@ -680,7 +687,13 @@ write a transform for a Shopify feed.** Take the template and change exactly thr
         }
 ```
 
-**Nothing else in the template is edited.** Not the vendor push into the blacklist, not the
+A V1 name that the template already has (`id`, `altImage`, `sortByTitle`, `hasVariants`) with another
+value → keep one line, the V1 one, and name it in the summary.
+
+**Overwriting an existing V2 feed that has an auto-map flag on** can rename its `PO_` / `PM_` / `VM_`
+fields: check first, as in `../feed-setup/references/shopify.md` → *Key prefixes*.
+
+**Nothing else in the template is edited.** Not the removal of the product's own brand, not the
 `===` matching, not its helpers, not its layout. Steps 5 and 7 do not apply inside it: the
 template parses its own descriptions and its style is its own.
 
@@ -696,7 +709,8 @@ lists it as a deviation for the customer to accept, with a count when you have o
 | `keywords` | tags | tags + option values + collection names + product type + SKUs. A shop with few tags loses most of its keywords — say how many products have none |
 | `imgUrl` | `_600x` | `_300x` |
 | `hierarchies` | the collection named after the vendor is dropped | kept |
-| `inStock` | any variant sellable | `main_variant.available_for_sale`, or total quantity > 0 |
+| `description` | the translated text when the shop has one for the feed's locale | the untranslated text |
+| `inStock` | any variant sellable, or stock not tracked | `main_variant.available_for_sale`, or total quantity > 0 |
 | `url` | built from `handle` | `online_store_url`; a product without one was dropped, now it is published |
 | skip rules | none | a zero price or a blacklisted category blanked the url |
 
@@ -1034,244 +1048,3 @@ Example Office Chair listing was kept out by blanking its title; V2 has `return 
 booleans and are used as they are. And `feature(id)` is a helper because five fields read
 the numbered features; the category walk is one because two fields read it and it is three
 calls long. Nothing else is.
-
----
-
-# Appendix D — The Shopify template
-
-Used as-is for every Shopify feed (Step 7b): only the domain in `url`, the
-`HIERARCHIES_BLACKLIST` entries and the customer's own extra-data keys change. It is
-TypeScript; the sandbox strips the types. The vendor push into the blacklist, the
-whole-name matching and everything else stay exactly as written.
-
-```ts
-let autoMap = {
-    shopifyOptions: false,
-    shopifyProductLevelMetafields: false,
-    shopifyVariantLevelMetafields: false,
-    metafieldValueFrom: ["color-pattern:color","label"], // Any metafield by the name of "color-pattern" will use the "color" object of the fields object to derive the value, because "color-pattern:color" exists before "label". Any metafield not named "color-pattern" will use "label" to derive the value.
-    // How to determine the value of metafieldValueFrom: https://explain.helloretail.com/019ffb3c-814e-7164-ae66-d040b2e2794d 
-    // metafieldValueFrom array will only be considered if the useTranslations property is configured as false, or if, despite useTranslations being true, no translation values existed for a given metafield value. 
-    // metafieldValueFrom values will be considered in the order of the metafieldValueFrom array.
-    // metafieldValueFrom values are by default used globally across all metafields, but can be specified for specific metafields through the colon syntax: metafield.key:metafieldValueFrom.
-    useTranslations: false,
-    locale: "en",
-}
-
-const HIERARCHIES_BLACKLIST = [ // Remove any breadcrumb path that contains one of the words listed in this array.
-    "Hierarchy to be removed 1",
-    "Hierarchy to be removed 2",
-    "Hierarchy to be removed 3",
-];
-
-const KEY_TRANSLITERATIONS = {
-    'æ': 'ae', 'Æ': 'Ae',
-    'ø': 'oe', 'Ø': 'Oe',
-    'å': 'aa', 'Å': 'Aa',
-    'ä': 'ae', 'Ä': 'Ae',
-    'ö': 'oe', 'Ö': 'Oe',
-    'ü': 'ue', 'Ü': 'Ue',
-    'ß': 'ss',
-    'é': 'e', 'è': 'e', 'ê': 'e', 'ë': 'e',
-    'á': 'a', 'à': 'a', 'â': 'a',
-    'í': 'i', 'ì': 'i', 'î': 'i',
-    'ó': 'o', 'ò': 'o', 'ô': 'o',
-    'ú': 'u', 'ù': 'u', 'û': 'u',
-    'ñ': 'n', 'ç': 'c',
-};
-
-function attributesObjectKeySanitizer(key){
-    // 1. Transliterate known special characters so meaning is retained.
-    let result = key.replace(/[æØøåÆÅäÄöÖüÜßéèêëáàâíìîóòôúùûñç]/g,
-        (ch) => KEY_TRANSLITERATIONS[ch] ?? ch
-    );
-
-    // 2. Normalize remaining accented characters via Unicode decomposition,
-    //    then strip the combining marks left behind (e.g. "š" -> "s").
-    result = result.normalize('NFKD').replace(/[̀-ͯ]/g, '');
-
-    // 3. Replace anything still illegal in an identifier with '_'.
-    result = result.replace(/[^A-Za-z0-9_$]/g, '_');
-
-    // 4. Identifiers can't start with a digit.
-    if (/^[0-9]/.test(result)) {
-        result = '_' + result;
-    }
-
-    // 5. Guard against an empty result (input was entirely illegal chars).
-    if (result === '') {
-        result = '_';
-    }
-
-    return result;
-}
-
-function metafieldValueSelector(metafield, fields) {
-  const matchedKey = autoMap.metafieldValueFrom.find((key) => {
-    if (key.includes(":")) {
-      const [target, source] = key.split(":");
-      return target === metafield && fields[source]?.value !== undefined;
-    }
-    return fields[key]?.value !== undefined;
-  });
-
-  if (!matchedKey) return undefined;
-
-  const lookupKey = matchedKey.includes(":") 
-    ? matchedKey.split(":")[1] 
-    : matchedKey;
-
-  return fields[lookupKey]?.value;
-}
-
-function parseIfJson(property) {
-    try {
-        return JSON.parse(property);
-    } catch (error) {
-        return property;
-    }
-}
-
-function transform(product:any): TransformationResult {
-
-    if(product.vendor){
-        HIERARCHIES_BLACKLIST.push(product.vendor); // add the products brand to the list of words being removed from hierarchies (remove brand from hierarchies).
-    }
-
-    let shopifyOptionsObject = {
-        extraData: {},
-        extraDataNumber: {},
-        extraDataList: {}
-    };
-
-    if(autoMap.shopifyOptions && product.options){
-        (typeof product.options === 'object' ? Object.values(product.options) : product.options).forEach((option) => { // determine whether options property is an array or Object. If an object, convert to array.
-            if(Array.isArray(option.values)){
-                shopifyOptionsObject.extraDataList[`PO_${attributesObjectKeySanitizer(option.name)}`] = option.values;
-            }
-            else if(!isNaN(option.values)){
-                shopifyOptionsObject.extraDataNumber[`PO_${attributesObjectKeySanitizer(option.name)}`] = Number(option.values);
-            }
-            else{
-                shopifyOptionsObject.extraData[`PO_${attributesObjectKeySanitizer(option.name)}`] = option.values;
-            }
-        });
-    };
-
-    if(autoMap.shopifyProductLevelMetafields && product.metafields){
-        Object.values(product.metafields).forEach((metafield) => { // product metafields are stored as whatever the value of the data type assigned it as.
-
-            let metafieldValue;
-
-            if(metafield["type"] === "list.metaobject_reference"){ // if metafield is a metaobject reference of the array type.
-                if(Array.isArray(metafield.references) && metafield.references.length){
-                    metafieldValue = metafield.references.map(reference => (autoMap.useTranslations && reference.translations && Object.values(reference.translations).length) ? Object.values(reference.translations)[0]?.value : metafieldValueSelector(metafield.key,reference.fields))
-                }
-            }
-            else if(metafield["type"] === "metaobject_reference"){
-                if(metafield.reference){
-                    metafieldValue = (autoMap.useTranslations && metafield.reference.translations && Object.values(metafield.reference.translations).length) ? Object.values(metafield.reference.translations)[0]?.value : metafieldValueSelector(metafield.key,metafield.reference.fields);
-                }
-            }
-            else{
-                metafieldValue = parseIfJson((autoMap.useTranslations && metafield.translations && Object.values(metafield.translations).length) ? Object.values(metafield.translations)[0]?.value : metafield.value);
-            }
-
-            if(Array.isArray(metafieldValue)){
-                metafieldValue = metafieldValue.map(value => typeof value === "object" ? JSON.stringify(value) : value); // if content of parsed array is object, stringify objects to allow them in our system.
-                shopifyOptionsObject.extraDataList[`PM_${attributesObjectKeySanitizer(metafield.key)}`] = metafieldValue;
-            }
-            else if(typeof metafieldValue != 'boolean' && !isNaN(metafieldValue)){
-                shopifyOptionsObject.extraDataNumber[`PM_${attributesObjectKeySanitizer(metafield.key)}`] = Number(metafieldValue);
-            }
-            else if(typeof metafieldValue === 'object'){
-                shopifyOptionsObject.extraData[`PM_${attributesObjectKeySanitizer(metafield.key)}`] = JSON.stringify(metafieldValue);
-            }
-            else if(metafieldValue){
-                shopifyOptionsObject.extraData[`PM_${attributesObjectKeySanitizer(metafield.key)}`] = metafieldValue;
-            }
-        });
-    };
-
-    if(autoMap.shopifyVariantLevelMetafields && product.productvariants){
-        product.productvariants.forEach((variant) => { // variant metafields are *ALWAYS* stored as an array value, in order to push additional values of the same name, as opposed to overwriting them.
-            if(!variant.metafields) return;
-            Object.values(variant.metafields).forEach((metafield) => {
-                
-                let metafieldValue;
-
-                if(metafield["type"] === "list.metaobject_reference"){ // if metafield is a metaobject reference of the array type.
-                    if(Array.isArray(metafield.references) && metafield.references.length){
-                        metafieldValue = metafield.references.map(reference => (autoMap.useTranslations && reference.translations && Object.values(reference.translations).length) ? Object.values(reference.translations)[0]?.value : metafieldValueSelector(metafield.key,reference.fields))
-                    }
-                }
-                else if(metafield["type"] === "metaobject_reference"){
-                    if(metafield.reference){
-                        metafieldValue = (autoMap.useTranslations && metafield.reference.translations && Object.values(metafield.reference.translations).length) ? Object.values(metafield.reference.translations)[0]?.value : metafieldValueSelector(metafield.key,metafield.reference.fields);
-                    }
-                }
-                else{
-                    metafieldValue = parseIfJson((autoMap.useTranslations && metafield.translations && Object.values(metafield.translations).length) ? Object.values(metafield.translations)[0]?.value : metafield.value);
-                }
-                
-                if(Array.isArray(metafieldValue)){
-                    metafieldValue = metafieldValue.map(value => typeof value === "object" ? JSON.stringify(value) : value); // if content of parsed array is object, stringify objects to allow them in our system.
-                }
-                else if(typeof metafieldValue === "object"){
-                    metafieldValue = JSON.stringify(metafieldValue);
-                }
-
-                const list = (shopifyOptionsObject.extraDataList[`VM_${attributesObjectKeySanitizer(metafield.key)}`] = shopifyOptionsObject.extraDataList[`VM_${attributesObjectKeySanitizer(metafield.key)}`] || []);
-                if (Array.isArray(metafieldValue)){
-                    list.push(...metafieldValue);
-                } 
-                else if(metafieldValue){
-                    list.push(metafieldValue);
-                }
-            });
-        });
-    };
-
-    if(Object.keys(shopifyOptionsObject.extraDataList).length){
-        shopifyOptionsObject.extraDataList = Object.fromEntries(Object.entries(shopifyOptionsObject.extraDataList).map(([key, value]) => [key, [...new Set(value)]])); // loops through shopifyOptionsObject.extraDataList and ensures that nested arrays has no duplicate values.
-    }
-
-    return {
-        url: `https://shopify-v2-hr-feed-v2.com/products/${product.handle}`,
-        imgUrl: product.featured_image?.url?.replace(/(\.[a-z]{3,4}\?)/i, "_600x$1"),
-        title: product.title,
-        price: product.contextual_pricing?.min_variant_pricing.price.amount,
-        oldPrice: product.contextual_pricing?.min_variant_pricing.compare_at_price?.amount ?? product.contextual_pricing?.min_variant_pricing.price.amount,
-        productNumber: product.legacy_resource_id,
-        variantProductNumbers: product.productvariants?.map(variant => variant.legacy_resource_id),
-        inStock: (product.variants_sellable?.some(v => /^continue$/gi.test(v.inventory_policy) || v.inventory_quantity > 0) ?? product.productvariants?.some(v => /^continue$/gi.test(v.inventory_policy) || v.inventory_quantity > 0)) ?? (/^continue$/gi.test(product.main_variant?.inventory_policy) || product.main_variant?.inventory_quantity > 0),
-        created: new Date(product.published_at),
-        keywords: product.tags?.join(" "),
-        hierarchies: product.hierarchies
-        ?.filter(item => !HIERARCHIES_BLACKLIST // remove nested array if it contains word in blacklist.
-            .some(disallowed => Array.isArray(item)
-                // ? item.join(",").toLowerCase().includes(disallowed.toLowerCase()) // default matching using "includes", because in scenarios where the array entry has many different words joined on comma, you still want the entire entry removed.
-                // : item.toLowerCase().includes(disallowed.toLowerCase()))), // default matching using "includes". Entries here can only be strings, so technically no need to use includes, but was decided upon for the sake of consistency.
-                ? item.join(",").toLowerCase() === disallowed.toLowerCase() // custom matching using "===", because an entry in the HIERARCHIES_BLACKLIST on "All" inadverdently removed "Alle Accessoires" as it matched part of the phrase.
-                : item.toLowerCase() === disallowed.toLowerCase())), // custom matching using "===", just for the sake of consistency. It makes no difference here.
-        brand: product.vendor,
-        description: (autoMap.useTranslations && product.translations?.[`body_html_${autoMap.locale}`]) 
-        ? new DOMParser().parseFromString(product.translations[`body_html_${autoMap.locale}`].value, "text/html").textContent 
-        : product.description_html 
-            ? new DOMParser().parseFromString(product.description_html, "text/html").textContent 
-            : null,
-        extraData: {
-            ...shopifyOptionsObject.extraData,
-            altImage: product.productimages?.filter(image => image.url != product.featured_image.url)[0]?.url, // find all images that aren't the same as the featured image, and use the first of the images found as the altImage.
-            sortByTitle: product.title,
-        },
-        extraDataNumber: {
-            ...shopifyOptionsObject.extraDataNumber
-        },
-        extraDataList: {
-            ...shopifyOptionsObject.extraDataList,
-            categoryIds: product.collection_ids
-        }
-    };
-}
-```
