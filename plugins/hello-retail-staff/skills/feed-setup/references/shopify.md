@@ -288,15 +288,14 @@ both would be stored as the numbers `1` and `0`, instead of a readable `"true"` 
 
 Read from the code, worth knowing before you debug something odd:
 
-- **`HIERARCHIES_BLACKLIST` accumulates across the run.** It's declared at module scope
-  and `push`ed on every product, so it's never reset — by the end of a catalogue run it
-  holds every vendor seen so far, and a hierarchy exactly equal to *another* product's
-  brand gets stripped. Exact (`===`) matching keeps the blast radius small, but it's a
-  real reason not to switch that comparison to `includes`.
+- **The product's own brand is removed from its `hierarchies`**, on top of `HIERARCHIES_BLACKLIST`.
+  Feeds made with an older template do `HIERARCHIES_BLACKLIST.push(product.vendor)` instead: the list
+  then keeps every brand seen so far, and a collection named after *another* product's brand is
+  removed too.
 - **`!isNaN()` treats `""` as numeric.** An empty metafield value routes to
   `extraDataNumber` as `0` rather than to `extraData` as an empty string.
-- **`altImage` dereferences `featured_image.url` unguarded** inside its filter. A product
-  with `productimages` but no `featured_image` throws.
+- **`altImage` without a `featured_image`** is the first of `productimages`. In an older template,
+  `product.featured_image.url` without `?.` throws on such a product.
 
 ### This deviates from the `SKILL.md` style guide
 

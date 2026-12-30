@@ -86,9 +86,7 @@ function parseIfJson(property) {
 
 function transform(product:any): TransformationResult {
 
-	if(product.vendor){
-		HIERARCHIES_BLACKLIST.push(product.vendor); // add the products brand to the list of words being removed from hierarchies (remove brand from hierarchies).
-	}
+	const hierarchiesToRemove = product.vendor ? [...HIERARCHIES_BLACKLIST, product.vendor] : HIERARCHIES_BLACKLIST; // the blacklist plus this product's own brand.
 
 	let shopifyOptionsObject = {
 		extraData: {},
@@ -200,7 +198,7 @@ function transform(product:any): TransformationResult {
 		created: new Date(product.published_at),
 		keywords: product.tags?.join(" "),
 		hierarchies: product.hierarchies
-		?.filter(item => !HIERARCHIES_BLACKLIST // remove nested array if it contains word in blacklist.
+		?.filter(item => !hierarchiesToRemove // remove nested array if it contains word in blacklist.
 			.some(disallowed => Array.isArray(item)
 				// ? item.join(",").toLowerCase().includes(disallowed.toLowerCase()) // default matching using "includes", because in scenarios where the array entry has many different words joined on comma, you still want the entire entry removed.
 				// : item.toLowerCase().includes(disallowed.toLowerCase()))), // default matching using "includes". Entries here can only be strings, so technically no need to use includes, but was decided upon for the sake of consistency.
@@ -215,7 +213,7 @@ function transform(product:any): TransformationResult {
 		extraData: {
 			...shopifyOptionsObject.extraData,
 			id: product.main_variant?.legacy_resource_id, // default variant id, the cart id for add-to-cart and wishlist buttons.
-			altImage: product.productimages?.filter(image => image.url != product.featured_image.url)[0]?.url, // find all images that aren't the same as the featured image, and use the first of the images found as the altImage.
+			altImage: product.productimages?.filter(image => image.url != product.featured_image?.url)[0]?.url, // find all images that aren't the same as the featured image, and use the first of the images found as the altImage.
 			sortByTitle: product.title,
 			hasVariants: !product.has_only_default_variant, // drives every variant condition in the tiles ("choose variant" vs "add to cart").
 		},

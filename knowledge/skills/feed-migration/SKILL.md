@@ -667,7 +667,7 @@ template and change exactly four things. What its settings do is in
         extraData: {
             ...shopifyOptionsObject.extraData,
             id: product.main_variant?.legacy_resource_id, // …
-            altImage: product.productimages?.filter(image => image.url != product.featured_image.url)[0]?.url, // …
+            altImage: product.productimages?.filter(image => image.url != product.featured_image?.url)[0]?.url, // …
             sortByTitle: product.title,
             hasVariants: !product.has_only_default_variant, // …
             productType:     product.product_type,
@@ -692,7 +692,7 @@ value → keep one line, the V1 one, and name it in the summary.
 **Overwriting an existing V2 feed that has an auto-map flag on** can rename its `PO_` / `PM_` / `VM_`
 fields: check first, as in `../feed-setup/references/shopify.md` → *Key prefixes*.
 
-**Nothing else in the template is edited.** Not the vendor push into the blacklist, not the
+**Nothing else in the template is edited.** Not the removal of the product's own brand, not the
 `===` matching, not its helpers, not its layout. Steps 5 and 7 do not apply inside it: the
 template parses its own descriptions and its style is its own.
 
