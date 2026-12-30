@@ -747,6 +747,15 @@ For an XML feed, state the outcome of the **number conversion check** (Step 6b):
 elements scanned and the hits, or that the feed body was not available and the check is
 the operator's.
 
+Two more things to say when they apply:
+
+- **The old feed has to be turned off by a person in the dashboard.** The MCP cannot do it, although
+  `feeds_update` answers as if it did (`../feed-setup/SKILL.md` → *Turning a feed off is a dashboard
+  step*).
+- **Values in the wrong language** are for the customer to correct at the source. Do not add a list
+  of translations on your own initiative (`../feed-setup/SKILL.md` → *Values in the wrong language*).
+  One that the V1 config already had is carried over and named in the summary.
+
 ---
 
 ## Step 9 — Create or update

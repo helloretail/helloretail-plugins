@@ -192,6 +192,23 @@ T-entries: nothing is wrong, so nothing goes to the base-template owners.
 
 ---
 
+## Looks like a defect, is not — never report
+
+Normal Hello Retail behaviour. These get no manifest row and no line in the report.
+
+- **A tooltip or `title="aw_source=…"` on product links** (Search, Recommendations). It is only added
+  for a browser that is logged in to Hello Retail, which a QA browser always is. Shoppers never see it.
+- **More results for every word added to a search.** The search is set to "Match any word" in its
+  phrase settings. It is a choice per config, made in the dashboard. No MCP tool shows it, so write
+  "check the phrase setting" on the operator's list if the counts look unwanted.
+- **The search text in lowercase**, as in "Your search for sofa" after typing "Sofa". Hello Retail
+  returns the text in lowercase; it does not come from the template or the CSS.
+- **A blank page at 0 results when the search has no initial content.** Check with
+  `search_getInitialContent`: no entries means blank is expected. With entries, a blank page is a
+  defect.
+
+---
+
 ## Retired entries
 
 *(none yet — move entries here with the date and the base-template change that fixed them)*

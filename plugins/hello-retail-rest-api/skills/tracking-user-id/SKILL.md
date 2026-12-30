@@ -241,6 +241,22 @@ to have it**, so this race - if it's going to happen at all for this
 particular site - shows up and can be evaluated before shipping, rather than
 being discovered later, silently, in production traffic.
 
+## Critical gotcha: requests sent from your own server
+
+When your server fetches recommendations, Pages or search results (server-side
+rendering), Hello Retail only sees your server, not the shopper. Two things
+have to be handled in your code:
+
+- **Send the shopper's own ID with every request.** Read the `hello_retail_id`
+  cookie from the incoming page request and pass its value as `trackingUserId`.
+  Without it the request still succeeds, but nothing is personalized and
+  retargeted products stay empty. No cookie yet (first visit) → send the request
+  without the ID; the next page view has it. Opted-out shoppers get the sentinel
+  described in the next section.
+- **Never show one shopper's response to another.** A cached page or API
+  response that holds personalized products must not be shared between shoppers.
+  Leave that part out of the shared cache, or fetch it in the browser.
+
 ## Respecting a shopper's tracking opt-out
 
 Everything above assumes minting is always the right move once a cookie is

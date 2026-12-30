@@ -356,7 +356,8 @@ hierarchies use the `$`-separated encoding (`kids$shoes` = Kids > Shoes).
    set). Every filter/sorting entry maps a REAL field — verify with
    `dataFields_getProductFields` / `dataFields_getContentFields` first; pick the
    filter type (LIST/OBJECT/BOOLEAN/RANGE) from the field's shape, per the live tool
-   schema. Hide irrelevant filters
+   schema. Sorting by name (A–Z) uses `extraData.sortByTitle`, never `title`, which cannot be
+   indexed; not in the feed yet → it has to be added there first (`feed-setup`). Hide irrelevant filters
    (`${CLAUDE_PLUGIN_ROOT}/docs/wiki/cheat-sheets/pages/general.md` has the field-proven snippet), and
    structure `extraDataList` values per the same cheat sheet's `data-filters` note.
 

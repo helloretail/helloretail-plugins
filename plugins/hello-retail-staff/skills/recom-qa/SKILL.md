@@ -325,6 +325,32 @@ pre-launch onboarding where everything is DRAFT, a clean logged-out page showing
 its container can leave dead whitespace on the page. Note which design it likely maps to (e.g.
 recently-viewed is empty for first-time visitors — re-check after clicking a few products).
 
+**Find out why a box is empty before you write the finding.** A product is shown only once per page,
+so a box that loads earlier may have taken the products this box could show. Request the box alone,
+with the URL of the page you are on:
+
+```js
+await fetch("https://core.helloretail.com/serve/recoms", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({
+    websiteUuid: "<websiteUuid>",
+    trackingUserId: document.cookie.match(/hello_retail_id=([^;]+)/)?.[1],
+    requests: [{ key: "<box key>", format: "json", fields: ["title"], context: { urls: [location.href] } }]
+  })
+}).then(r => r.json());
+```
+
+`countAfterSource` in the answer shows how many products the box had after each step.
+
+- **Products come back** → an earlier box took them. Compare the load order (`priority`) of the boxes
+  on the page. It can be intended: name the box that loads first and ask, not FAIL.
+- **Still empty** → check the box's filters with `recoms_getAlgorithm`: a filter on a field that this
+  product does not have, or that the feed no longer sends, leaves nothing to show.
+- **Never blame missing sales.** The Top products step also works on a new site without orders.
+- The request returns the published version, so it says nothing about a draft that was never
+  published.
+
 **Desktop + mobile pairs:** some sites implement the same recom as two boxes (`show-for-medium` /
 `hide-for-medium`). They share one design — count them as one in the inventory, note the pairing,
 and verify **both** IDs populate.

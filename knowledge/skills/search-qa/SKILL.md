@@ -698,6 +698,11 @@ These are the most important checks — get these right.
       keystroke(s) (real 2026-07 case: "planteringslåda" became "ringslåda" — wrong results,
       no visible error; fix before publish). In a 2026-10 15-storefront run, (c) sent the
       reopened query to the hidden header field on several domains.
+      **Letters missing? Repeat it at human speed before grading:** load the page once before, click
+      the field, wait 1 second, then type with about 150 ms between the keys. Playwright starts typing
+      milliseconds after the click, before Hello Retail has started, which no shopper does. Still
+      missing at human speed → grade as above. Missing only at automation speed → **Low**, written as
+      "only at automation speed", and ask the operator before anyone builds a fix.
 
 ### Initial State (before typing)
 
