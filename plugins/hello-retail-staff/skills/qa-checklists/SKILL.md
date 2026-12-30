@@ -798,12 +798,9 @@ available, so resolve it up front:
   claim a screenshot is saved unless you've confirmed the file
   exists. **However, Claude in Chrome CAN persist files via the GIF-export recipe** — see
   Evidence screenshots below — so a Chrome-only session still produces on-disk evidence.
-- **Claude in Chrome + Playwright both connected** — run the rendered pass on Claude in Chrome
-  (the default backend) and take each FAIL/WARN evidence capture via Playwright
-  `browser_take_screenshot` (direct PNG, simpler than the GIF recipe — see Evidence
-  screenshots below).
-- **Only Playwright connected** — proceed on Playwright; every FAIL/WARN gets a real
-  screenshot file.
+- **Playwright connected, with or without Claude in Chrome** — run the rendered pass on
+  Playwright and take every FAIL/WARN screenshot there with `browser_take_screenshot`, which
+  writes a real file.
 - **Only claude-in-chrome / Control Chrome connected** — proceed on Claude in Chrome and
   capture each FAIL/WARN via the **GIF-export recipe** (Evidence screenshots below): the
   export downloads a real `.gif` file cross-platform (macOS and Windows alike), which you move

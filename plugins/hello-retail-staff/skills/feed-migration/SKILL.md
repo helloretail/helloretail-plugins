@@ -274,7 +274,8 @@ Recognise the platform from the url and use these rather than probing:
 
 All of these start at **0**. WooCommerce has never had a `paged` parameter: page two repeats page one, so the run stops after one page. On PrestaShop, `start`/`length`, `limit`/`offset` and `pageSize`
 on its own all return the whole catalogue with `last-page-number="0"` — a valid-looking
-feed, which is why a wrong name there is never noticed. Starting at 1 skips the first page — a page of products missing, with
+feed, which is why a wrong name there is never noticed. Only a shop that also ignores
+`page=0&pageSize=2` gets `SINGLE_REQUEST`. Starting at 1 skips the first page — a page of products missing, with
 no error anywhere.
 
 For a platform not listed, work the parameters out against the live url and record what you

@@ -124,10 +124,15 @@ The `getHierarchies()` function in the template handles this automatically via t
 
 ## Pagination
 
-Standard pagination applies (`page` starting at 0). However, some PrestaShop installs
-may return all products in a single page regardless of pagination parameters — if the
-feed's `last-page-number` attribute is `0`, `SINGLE_REQUEST` may be more appropriate.
-Check with the user if unsure.
+Use `PAGE_BASED` with `page` (starting at 0) and `pageSize` (200).
+
+**`last-page-number="0"` means everything came back on one page. Check the parameter names
+first.** `start`/`length`, `limit`/`offset` and `pageSize` without `page` are ignored, and the feed
+then returns the whole catalogue. Test with `page=0&pageSize=2`:
+
+- Two products come back → pagination works; keep `PAGE_BASED`.
+- The whole catalogue still comes back → this shop ignores pagination. Use `SINGLE_REQUEST` and
+  tell the user why.
 
 ---
 

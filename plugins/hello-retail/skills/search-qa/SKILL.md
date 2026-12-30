@@ -196,9 +196,12 @@ don't have to wait for publish — a REVIEW draft is a valid QA target.
   is unpublished, the widget renders it in your browser session — run the normal rendered pass
   (steps 1–6) against it; the toggle is a session-local preview, not a config change. **Never
   skip the rendered pass, or report it as blocked pending publish, because nothing is LIVE.**
-  When the widget doesn't surface the draft (typically a draft sitting on top of an
-  already-LIVE config — the storefront and widget keep serving the published version), **use
-  the body-level injection harness** (verified on a live onboarding, 2026-07):
+  **A draft on top of a LIVE config** has its own **Review** (or **Internal review**) row in the
+  widget, next to the Live row: switch Show ON for that row and run the normal rendered pass
+  (`../qa-checklists/SKILL.md` Step 3 → *One key, two rows*).
+  **Only when the browser is logged in to Hello Retail and the widget still has no row for the
+  draft**, use the body-level injection harness (verified on a live onboarding, 2026-07), and say
+  so in the report. A logged-out browser is never a reason to use it: log in first.
   1. Take the draft's tile Liquid (from `search_getDesign`) and hand-render it with **real feed
      rows** (`productData_get` on representative products: normal, sale, multi-swatch,
      missing-extras) — this exercises the template's branches with true data.
